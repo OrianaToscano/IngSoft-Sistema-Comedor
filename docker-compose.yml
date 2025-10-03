@@ -1,3 +1,6 @@
+volumes:
+  n8n_data:
+
 services:
   ingress:
     build: ./ingress
@@ -50,3 +53,41 @@ services:
       - db
     ports:
       - "${ADMINER_EXTERNAL_PORT}:8080"
+
+  n8n_postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: n8n
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${DB_N8N_PASSWORD}
+    volumes:
+      - "${VOLUME_DIR}/n8n_db:/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n -d n8n"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  n8n:
+    image: n8nio/n8n:latest
+    environment:
+      N8N_BASIC_AUTH_ACTIVE: "true"
+      N8N_HOST: "${N8N_HOST}"
+      N8N_PROTOCOL: "${N8N_PROTOCOL}"
+      N8N_DATABASE_TYPE: postgresdb
+      N8N_DATABASE_POSTGRESDB_HOST: n8n_postgres
+      N8N_DATABASE_POSTGRESDB_PORT: 5432
+      N8N_DATABASE_POSTGRESDB_DATABASE: n8n
+      N8N_DATABASE_POSTGRESDB_USER: n8n
+      N8N_DATABASE_POSTGRESDB_PASSWORD: "${DB_N8N_PASSWORD}"
+      N8N_EDITOR_BASE_URL: "${N8N_EXTERNAL_URL}"
+      N8N_RUNNERS_ENABLED: "true"
+      WEBHOOK_TUNNEL_URL: "${N8N_EXTERNAL_URL}"
+      WEBHOOK_URL: "${N8N_EXTERNAL_URL}"
+    ports:
+      - "${N8N_EXTERNAL_PORT}:5678"
+    depends_on:
+      n8n_postgres:
+        condition: service_healthy
+    volumes:
+      - n8n_data:/home/node/.n8n
