@@ -61,8 +61,8 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
 const LoggedOutLinks = () => {
     return (
         <>
-            <Link href="/login">Log in</Link>
-            <Link href="/signup">Sign Up</Link>
+            <Link href={"/login"}>Log in</Link>
+            <Link href={"/signup"}>Sign Up</Link>
         </>
     );
 };
@@ -76,15 +76,19 @@ const LoggedInLinks = () => {
 
     return (
         <>
-            <Link href="/ver-menu" className="text-sm font-medium text-primary hover:underline">
+            <Link href={"/ver-menu"} className="text-sm font-medium text-primary hover:underline">
                 Ver menú
             </Link>
 
             {/*
-            <Link href="/mis-pedidos" className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+            <Link href={"/mis-pedidos"} className="text-sm font-medium text-foreground hover:text-primary hover:underline">
                 Mis pedidos
             </Link>
             */}
+
+            <Link href={"/gestionar-menu"} className="text-sm font-medium text-primary hover:underline">
+                Gestionar menú
+            </Link>
 
             <Button onClick={() => logOut()}>
                 Log out
