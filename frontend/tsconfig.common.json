@@ -3,7 +3,6 @@
     "target": "ES2022",
     "skipLibCheck": true,
     "useDefineForClassFields": true,
-
     /* Bundler mode */
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -12,17 +11,17 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-
     /* Imports */
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ]
     }
   }
 }

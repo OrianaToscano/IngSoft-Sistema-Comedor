@@ -1,20 +1,20 @@
-import { Brand } from "@/models/Brand";
+import {Brand} from "@/models/Brand";
 
 type Props = {
-  brand: Brand;
+    brand: Brand;
 };
 
-export const BrandDetail = ({ brand }: Props) => {
-  return (
-    <ul>
-      {Object.entries(brand).map((entry) => {
-        const [key, value] = entry;
-        return (
-          <li key={key}>
-            {key}: {value}
-          </li>
-        );
-      })}
-    </ul>
-  );
+export const BrandDetail = ({brand}: Props) => {
+    return (
+        <ul>
+            {Object.entries(brand).map((entry) => {
+                const [key, value] = entry;
+                return (
+                    <li key={key}>
+                        {key}: {value}
+                    </li>
+                );
+            })}
+        </ul>
+    );
 };
