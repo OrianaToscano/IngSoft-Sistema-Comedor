@@ -2,10 +2,11 @@ package ar.uba.fi.ingsoft1.buffet.purchasables;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/purchasables")
+@RequestMapping("/api/v1/purchasables")
 @Validated
 @RequiredArgsConstructor
 public class PurchasableRestController {
@@ -13,18 +14,18 @@ public class PurchasableRestController {
     private final PurchasableService purchasableService;
 
     // list Purchasables
-    @GetMapping
+    //@GetMapping
 
     // Get purchasable by id
-    @GetMapping("/{purchasableId}")
+    //@GetMapping("/{purchasableId}")
 
     // add new purchasable
-    @PostMapping
+    //@PostMapping
 
     // remove purchasable
     // considerar el try para catchear el PurchasableNotFoundException y poder devolver 404 para q front sepa q a donde redirigir
-    @DeleteMapping("/{purchasableId}")
+    //@DeleteMapping("/{purchasableId}")
 
     // update purchasable price
-    @PatchMapping("/{purchasableId}")
+    //@PatchMapping("/{purchasableId}")
 }

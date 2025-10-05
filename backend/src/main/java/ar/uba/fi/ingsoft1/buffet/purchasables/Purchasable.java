@@ -1,19 +1,48 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
-public interface Purchasable {
-    long getId();
+import jakarta.persistence.*;
 
-    String getName();
+@Entity
+@Table(name = "Purchasables")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "type", discriminatorType = DiscriminatorType.STRING)
+public abstract class Purchasable {
 
-    String getDescription();
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_purchasable")
+    private Long id;
 
-    boolean isAvailable();
+    protected String name;
+    protected String description;
+    protected String category;
+    protected Float price;
 
-    String getCategory();
+    public Long getId() {
+        return id;
+    }
 
-    float getPrice();
+    public String getName() {
+        return name;
+    }
 
-    void setPrice(float newPrice);
+    public String getDescription() {
+        return description;
+    }
 
-    boolean hasActiveRelationships();
+    public String getCategory() {
+        return category;
+    }
+
+    public Float getPrice() {
+        return price;
+    }
+
+    public void setPrice(float newPrice) {
+        price = newPrice;
+    }
+
+    public abstract boolean isAvailable();
+
+    public abstract boolean hasActiveRelationships();
 }

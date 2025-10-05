@@ -1,73 +1,44 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables.products;
 
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
 
-public class Product implements Purchasable {
+@Entity
+@DiscriminatorValue("product")
+@NoArgsConstructor
+@AllArgsConstructor
+public class Product extends Purchasable {
 
+    private static final String RELATIONSHIP_TABLE = "Product_Ingredients";
+    private static final String OWN_ID = "id_product";
+    private static final String COMPONENT_ID = "id_ingredient";
+    private static final String COMPONENT_AMOUNT = "ingredient_amount";
 
-    @Id
-    @GeneratedValue
-    private Long id;
+    @ElementCollection
+    @CollectionTable(
+            name = RELATIONSHIP_TABLE,
+            joinColumns = @JoinColumn(name = OWN_ID))
+    @MapKeyColumn(name = COMPONENT_ID)
+    @Column(name = COMPONENT_AMOUNT)
+    private Map<Long, Integer> ingredients;
 
-    private final String name;
-
-    private final String description;
-
-    private float price;
-
-    private final String category;
-
-    private final Map<Long, Integer> ingredients;
-
-    public Product(String name, String description, String category, Map<Long, Integer> ingredients, float price) {
+    public Product(String name, String description, String category, Float price, Map<Long, Integer> ingredients) {
         this.name = name;
         this.description = description;
         this.category = category;
-        this.ingredients = ingredients;
         this.price = price;
+        this.ingredients = ingredients;
     }
 
-    @Override
-    public void setPrice(float newPrice) {
-        price = newPrice;
-    }
-
-    @Override
-    public boolean hasActiveRelationships() {
-        return false;
-    }
-
-    @Override
-    public long getId() {
-        return 0;
-    }
-
-    @Override
-    public String getName() {
-        return "";
-    }
-
-    @Override
-    public String getDescription() {
-        return "";
-    }
-
-    @Override
     public boolean isAvailable() {
         return false;
     }
 
-    @Override
-    public String getCategory() {
-        return "";
-    }
-
-    @Override
-    public float getPrice() {
-        return 0;
+    public boolean hasActiveRelationships() {
+        return false;
     }
 }

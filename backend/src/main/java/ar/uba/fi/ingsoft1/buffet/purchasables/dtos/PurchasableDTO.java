@@ -3,13 +3,13 @@ package ar.uba.fi.ingsoft1.buffet.purchasables.dtos;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 
 public record PurchasableDTO(
-        long id,
+        Long id,
         String name,
-        float price,
         String description,
-        String category
+        String category,
+        Float price
 ) {
     public PurchasableDTO(Purchasable purchasable) {
-        this(purchasable.getId(), purchasable.getName(), purchasable.getPrice(), purchasable.getDescription(), purchasable.getCategory());
+        this(purchasable.getId(), purchasable.getName(), purchasable.getDescription(), purchasable.getCategory(), purchasable.getPrice());
     }
 }

@@ -1,17 +1,63 @@
 package ar.uba.fi.ingsoft1.buffet.ingredients;
 
-public interface Ingredient {
-    long getId();
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-    String getName();
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Ingredient {
 
-    int getStock();
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    void setStock(int newStock);
+    private String name;
 
-    boolean hasActiveRelationships();
+    private int stock;
 
-    String getUnit();
+    private String unit;
 
-    int getMinimumStock();
+    private int minimumStock;
+
+    public Ingredient(String name, int stock, String unit, int minimumStock) {
+        this.name = name;
+        this.unit = unit;
+        this.minimumStock = minimumStock;
+        this.stock = stock;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int newStock) {
+        stock = newStock;
+    }
+
+    public boolean hasActiveRelationships() {
+        return false;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public int getMinimumStock() {
+        return minimumStock;
+    }
 }

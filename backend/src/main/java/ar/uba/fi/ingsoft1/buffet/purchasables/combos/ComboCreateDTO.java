@@ -6,12 +6,12 @@ import java.util.Map;
 
 public record ComboCreateDTO(
         @NonNull String name,
-        @NonNull String category,
-        @NonNull String description,
-        @NonNull float price,
+        String descrption,
+        String category,
+        @NonNull Float price,
         @NonNull Map<Long, Integer> products
 ) {
     public Combo asCombo() {
-        return new Combo(name, description, category, products, price);
+        return new Combo(name, descrption, category, price, products);
     }
 }
