@@ -32,9 +32,9 @@ public class PurchasableRestController {
     @GetMapping("/{purchasableId}")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<PurchasableDTO> getPurchasableById(
-            @PathVariable long pruchasableId
+            @PathVariable long purchasableId
     ) {
-        return purchasableService.getPurchasableById(pruchasableId)
+        return purchasableService.getPurchasableById(purchasableId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }

@@ -43,9 +43,21 @@ public class IngredientService {
     public void deleteIngredient(long id) {
         Ingredient ingredient = ingredientRepository.findById(id)
                 .orElseThrow(() -> new IngredientNotFoundException("Ingredient not found"));
-        if (ingredient.hasActiveRelationships()) {
+        if (isIngredientDependentOnProducts(id)) {
             throw new IngredientInUseException("Ingredient is in use");
         }
         ingredientRepository.delete(ingredient);
+    }
+
+    public List<Long> getIngredientDependentProductsIds(long id) {
+        // TODO
+        //  returns a list with the id of each product that depends on the ingredient of the given id
+        return null;
+    }
+
+    private boolean isIngredientDependentOnProducts(long id) {
+        // TODO
+        //  checks if the ingredient is dependent on any product
+        return false;
     }
 }

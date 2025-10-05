@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.buffet.purchasables.products;
 
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 
 import java.util.Map;
@@ -10,7 +9,6 @@ import java.util.Map;
 @Entity
 @DiscriminatorValue("product")
 @NoArgsConstructor
-@AllArgsConstructor
 public class Product extends Purchasable {
 
     private static final String RELATIONSHIP_TABLE = "Product_Ingredients";
@@ -34,11 +32,9 @@ public class Product extends Purchasable {
         this.ingredients = ingredients;
     }
 
-    public boolean isAvailable() {
-        return false;
-    }
-
-    public boolean hasActiveRelationships() {
-        return false;
+    public Map<Long, Integer> getComponents() {
+        // TODO
+        //  returns the map with the information of its ingredients
+        return null;
     }
 }

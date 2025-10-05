@@ -34,11 +34,9 @@ public class Combo extends Purchasable {
         this.products = products;
     }
 
-    public boolean isAvailable() {
-        return false;
-    }
-
-    public boolean hasActiveRelationships() {
-        return false;
+    public Map<Long, Integer> getComponents() {
+        // TODO
+        //  returns the map with the information of its products
+        return null;
     }
 }

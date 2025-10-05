@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.buffet.purchasables;
 
 import jakarta.persistence.*;
 
+import java.util.Map;
+
 @Entity
 @Table(name = "Purchasables")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -42,7 +44,5 @@ public abstract class Purchasable {
         price = newPrice;
     }
 
-    public abstract boolean isAvailable();
-
-    public abstract boolean hasActiveRelationships();
+    public abstract Map<Long, Integer> getComponents();
 }

@@ -46,9 +46,21 @@ public class PurchasableService {
 
     public void deletePurchasable(long id) {
         Purchasable purchasable = purchasableRepository.findById(id).orElseThrow(() -> new PurchasableNotFoundException(":("));
-        if (purchasable.hasActiveRelationships()) {
+        if (isProductDependentOnCombos(id)) {
             throw new PurchasableInUseException(":(");
         }
         purchasableRepository.delete(purchasable);
+    }
+
+    public List<Long> getProductDependentCombosIds(long id) {
+        // TODO
+        //  returns a list with the id of each combo that depends on the product of the given id
+        return null;
+    }
+
+    private boolean isProductDependentOnCombos(long id) {
+        // TODO
+        //  checks if the product is dependent on any combo
+        return false;
     }
 }
