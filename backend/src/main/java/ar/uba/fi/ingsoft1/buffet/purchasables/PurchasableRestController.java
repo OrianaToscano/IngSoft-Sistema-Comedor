@@ -1,9 +1,13 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/purchasables")
@@ -28,4 +32,15 @@ public class PurchasableRestController {
 
     // update purchasable price
     //@PatchMapping("/{purchasableId}")
+    @PatchMapping("/{purchasableId}")
+    public ResponseEntity<PurchasableDTO> updatePurchasablePrice(
+            @PathVariable Long purchasableId,
+            @RequestBody PurchasableUpdateDTO updateDTO
+    ) {
+        Optional<PurchasableDTO> updatedPurchasable = purchasableService.updatePurchasable(purchasableId, updateDTO);
+
+        return updatedPurchasable
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 }
