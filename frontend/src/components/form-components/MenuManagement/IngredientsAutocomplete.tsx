@@ -2,11 +2,15 @@ import type React from "react"
 import {useEffect, useRef, useState} from "react"
 import {useIngredientStock} from "@/services/IngredientsServices"
 import type {Ingredient} from "@/models/Ingredient"
-import {X} from "lucide-react"
+import {Minus, Plus, X} from "lucide-react"
+
+export interface IngredientWithQuantity extends Ingredient {
+    quantity: number
+}
 
 interface IngredientsAutocompleteProps {
-    selectedIngredients: Ingredient[]
-    onSelectedIngredientsChange: (ingredients: Ingredient[]) => void
+    selectedIngredients: IngredientWithQuantity[]
+    onSelectedIngredientsChange: (ingredients: IngredientWithQuantity[]) => void
     label: string
     placeholder?: string
 }
@@ -73,19 +77,49 @@ export function IngredientsAutocomplete({
         }
     }
 
-    const handleRemove = (ingredientToRemove: Ingredient) => {
+    const handleRemove = (ingredientToRemove: IngredientWithQuantity) => {
         onSelectedIngredientsChange(selectedIngredients.filter((ingredient) => ingredient.id !== ingredientToRemove.id))
     }
 
     const handleSelect = (ingredient: Ingredient) => {
-        onSelectedIngredientsChange([...selectedIngredients, ingredient])
+        const newIngredientWithQuantity: IngredientWithQuantity = {
+            ...ingredient, quantity: 1,
+        }
+        onSelectedIngredientsChange([...selectedIngredients, newIngredientWithQuantity])
         setSearchQuery("")
         setIsOpen(true)
         inputRef.current?.focus()
     }
 
+    const handleQuantityChange = (ingredientId: number, newQuantity: number) => {
+        const safeQuantity = Math.max(0, newQuantity)
+
+        const updatedIngredients = selectedIngredients.map((ing) => {
+            if (ing.id === ingredientId) {
+                return {...ing, quantity: safeQuantity}
+            }
+            return ing
+        })
+
+        onSelectedIngredientsChange(updatedIngredients)
+    }
+
+    const handleIncrement = (ingredientId: number) => {
+        const ingredient = selectedIngredients.find(ing => ing.id === ingredientId)
+        if (ingredient) {
+            handleQuantityChange(ingredientId, ingredient.quantity + 1)
+        }
+    }
+
+    const handleDecrement = (ingredientId: number) => {
+        const ingredient = selectedIngredients.find(ing => ing.id === ingredientId)
+        if (ingredient) {
+            handleQuantityChange(ingredientId, ingredient.quantity - 1)
+        }
+    }
+
     return (<div className="relative" ref={dropdownRef}>
-        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor={label}>
+        <label className="block text-sm font-medium mb-1" htmlFor={label}>
             {label}
         </label>
         <div
@@ -93,9 +127,36 @@ export function IngredientsAutocomplete({
             {selectedIngredients.map((ingredient) => (<div key={ingredient.id}
                                                            className="flex items-center bg-gray-200 text-gray-800 text-sm font-medium px-2 py-1 rounded-full">
                 <span>{ingredient.name}</span>
+                <div className="flex items-center space-x-1">
+                    <button
+                        type="button"
+                        className="ml-2 text-gray-6 00 hover:text-gray-800"
+                        onClick={() => handleDecrement(ingredient.id)}
+                        disabled={ingredient.quantity <= 0}
+                    >
+                        <Minus size={14}/>
+                    </button>
+
+                    <input
+                        type="number"
+                        min="0"
+                        className="w-8 appearance-none text-center bg-transparent border-0 p-0 text-gray-800 font-medium focus:ring-0"
+                        value={ingredient.quantity.toString()}
+                        onChange={(e) => handleQuantityChange(ingredient.id, Number.parseInt(e.target.value) || 0)}
+                    />
+
+                    <button
+                        type="button"
+                        className="ml-2 text-gray-600 hover:text-gray-800"
+                        onClick={() => handleIncrement(ingredient.id)}
+                    >
+                        <Plus size={14}/>
+                    </button>
+                </div>
+
                 <button
                     type="button"
-                    className="ml-2 text-gray-500 hover:text-gray-800"
+                    className="ml-2 text-gray-600 hover:text-gray-800"
                     onClick={() => handleRemove(ingredient)}
                 >
                     <X size={14}/>

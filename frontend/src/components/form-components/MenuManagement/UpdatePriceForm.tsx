@@ -34,7 +34,7 @@ export default function UpdatePriceForm() {
         <ProductAutocomplete
             value={productId}
             onValueChange={setProductId}
-            label="Producto"
+            label="Producto a actualizar"
             placeholder="Seleccionar producto..."
         />
 
