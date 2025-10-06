@@ -1,17 +1,32 @@
 import type React from "react"
 import {useState} from "react"
 
+import {IngredientsAutocomplete} from "./IngredientsAutocomplete"
+import {useToast} from "@/hooks/use-toast"
+import type {Ingredient} from "@/models/Ingredient"
+
 export default function AddProductForm() {
     const [productName, setProductName] = useState("")
     const [price, setPrice] = useState("")
-    const [ingredients, setIngredients] = useState("")
+    const [ingredients, setIngredients] = useState<Ingredient[]>([])
+    const {toast} = useToast()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        console.log("New product:", {productName, price})
+        if (Number.parseFloat(price) < 0) {
+            toast({variant: "destructive", title: "Error", description: "El precio no puede ser negativo."})
+            return
+        }
+
+        const ingredientIds = ingredients.map(ing => ing.id);
+        console.log("New product:", {productName, price, ingredientIds});
+
+        toast({title: "Producto agregado con éxito", description: `${productName} fue agregado al menú.`})
+
         setProductName("")
         setPrice("")
+        setIngredients([])
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">
@@ -33,6 +48,7 @@ export default function AddProductForm() {
                 id="price"
                 type="number"
                 step="0.01"
+                // min="0"
                 className="border rounded-md p-2 w-full"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -40,19 +56,18 @@ export default function AddProductForm() {
             />
         </div>
 
-        <div>
-            <label className="block text-sm font-medium mb-1" htmlFor="ingredients">Ingredientes</label>
-            <input
-                id="ingredients"
-                type="text"
-                className="border rounded-md p-2 w-full"
-                value={ingredients}
-                onChange={(e) => setIngredients(e.target.value)}
-                required
-            />
-        </div>
+        <IngredientsAutocomplete
+            selectedIngredients={ingredients}
+            onSelectedIngredientsChange={setIngredients}
+            label="Ingredientes"
+            placeholder="Buscar y agregar ingredientes..."
+        />
 
-        <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+        <button
+            type="submit"
+            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!productName || !price}
+        >
             Agregar producto
         </button>
     </form>)
