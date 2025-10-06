@@ -14,7 +14,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/v1/ingredients")
+@RequestMapping("/ingredients")
 @Validated
 @RequiredArgsConstructor
 public class IngredientRestController {

@@ -14,8 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/purchasables")
-@Validated
+@RequestMapping("/purchasables")
 @RequiredArgsConstructor
 public class PurchasableRestController {
 
