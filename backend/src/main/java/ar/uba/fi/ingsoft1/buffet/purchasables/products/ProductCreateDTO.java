@@ -6,12 +6,12 @@ import java.util.Map;
 
 public record ProductCreateDTO(
         @NonNull String name,
-        String descrption,
+        String description,
         String category,
         @NonNull Float price,
         @NonNull Map<Long, Integer> ingredients
 ) {
     public Product asProduct() {
-        return new Product(name, descrption, category, price, ingredients);
+        return new Product(name, description, category, price, ingredients);
     }
 }

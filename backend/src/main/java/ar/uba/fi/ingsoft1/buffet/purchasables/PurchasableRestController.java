@@ -1,17 +1,22 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
+import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.Field;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateRequest;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateRequest;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/purchasables")
@@ -41,21 +46,33 @@ public class PurchasableRestController {
 
     // add new purchasables
     // add new product
-    @PostMapping("/product")
+    @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
-    public PurchasableDTO addNewPurchasable(
-            @NonNull @RequestBody ProductCreateDTO data
+    public ResponseEntity<Map<String, Object>> addNewPurchasable(
+            @NonNull @RequestBody ProductCreateRequest data
     ) {
-        return null;
+        ProductCreateDTO productDTO = formatPurchasableCreateRequestDataToDTO(data);
+        PurchasableDTO savedProduct = purchasableService.createPurchasable(productDTO);
+
+        URI locationHeader = URI.create("/purchasables/" + savedProduct.id());
+        ApiResponse response = createSuccessfulResponse("Product created successfully.");
+
+        return ResponseEntity.created(locationHeader).body(response.getResponse());
     }
 
     // add new combo
-    @PostMapping("/combo")
+    @PostMapping("/combos")
     @ResponseStatus(HttpStatus.CREATED)
-    public PurchasableDTO addNewPurchasable(
-            @NonNull @RequestBody ComboCreateDTO data
+    public ResponseEntity<Map<String, Object>> addNewPurchasable(
+            @NonNull @RequestBody ComboCreateRequest data
     ) {
-        return null;
+        ComboCreateDTO comboDTO = formatPurchasableCreateRequestDataToDTO(data);
+        PurchasableDTO savedCombo = purchasableService.createPurchasable(comboDTO);
+
+        URI locationHeader = URI.create("/purchasables/" + savedCombo.id());
+        ApiResponse response = createSuccessfulResponse("Combo created successfully.");
+
+        return ResponseEntity.created(locationHeader).body(response.getResponse());
     }
 
     // remove purchasable
@@ -63,7 +80,7 @@ public class PurchasableRestController {
     @DeleteMapping("/{purchasableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePurchasable(
-            @PathVariable long pruchasableId
+            @PathVariable long purchasableId
     ) {
         return;
     }
@@ -72,8 +89,30 @@ public class PurchasableRestController {
     @PatchMapping("/{purchasableId}")
     @ResponseStatus(HttpStatus.OK)
     public PurchasableDTO updatePurchasable(
+            @PathVariable long purchasableId,
             @NonNull @RequestBody PurchasableUpdateDTO data
     ) {
         return null;
+    }
+
+    private ComboCreateDTO formatPurchasableCreateRequestDataToDTO(ComboCreateRequest comboData) {
+        Map<Long, Integer> productsAmount = comboData.formatProductsAmount();
+
+        return new ComboCreateDTO(comboData.name(), comboData.description(), comboData.category(), comboData.price(), productsAmount);
+    }
+
+    private ProductCreateDTO formatPurchasableCreateRequestDataToDTO(ProductCreateRequest productData) {
+        Map<Long, Integer> ingredientsAmount = productData.formatIngredientsAmount();
+
+        return new ProductCreateDTO(productData.name(), productData.description(), productData.category(), productData.price(), ingredientsAmount);
+    }
+
+    private ApiResponse createSuccessfulResponse(String message) {
+        List<Field> responseFields = List.of(
+                new Field("message", message),
+                new Field("success", true)
+        );
+
+        return new ApiResponse(responseFields);
     }
 }
