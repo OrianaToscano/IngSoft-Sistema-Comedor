@@ -34,7 +34,7 @@ export default function UpdateStockForm() {
         <IngredientAutocomplete
             value={ingredientId}
             onValueChange={setIngredientId}
-            label="Ingrediente"
+            label="Ingrediente a actualizar"
             placeholder="Seleccionar ingrediente..."
         />
 

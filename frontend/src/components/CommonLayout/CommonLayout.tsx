@@ -67,17 +67,20 @@ const LoggedOutLinks = () => {
             </Link>
             */}
 
-            <Link href={"/gestionar-menu"}
-                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
-                Gestionar menú
-            </Link>
-
             <Link href={"/gestionar-stock"}
                   className="text-sm font-medium text-foreground hover:text-primary hover:underline">
                 Gestionar stock
             </Link>
 
+            <Link href={"/gestionar-menu"}
+                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+                Gestionar menú
+            </Link>
 
+            <Link href={"/revisar-stock"}
+                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+                Gestionar inventario
+            </Link>
         </>
     );
 };
