@@ -32,9 +32,9 @@ export function ProductAutocomplete({
 
     useEffect(() => {
         if (value === null) {
-            setSearchQuery("");
+            setSearchQuery("")
         }
-    }, [value]);
+    }, [value])
 
     useEffect(() => {
         setHighlightedIndex(0)
@@ -92,7 +92,7 @@ export function ProductAutocomplete({
     }
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newQuery = e.target.value;
+        const newQuery = e.target.value
         setSearchQuery(newQuery)
         setIsOpen(true)
         if (value !== null) {
@@ -114,7 +114,7 @@ export function ProductAutocomplete({
     }
 
     return (<div className="relative" ref={dropdownRef}>
-        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor={label}>
+        <label className="block text-sm font-medium mb-1" htmlFor={label}>
             {label}
         </label>
         <input

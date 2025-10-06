@@ -1,14 +1,14 @@
 import type React from "react"
 import {useState} from "react"
 
+import type {IngredientWithQuantity} from "./IngredientsAutocomplete"
 import {IngredientsAutocomplete} from "./IngredientsAutocomplete"
 import {useToast} from "@/hooks/use-toast"
-import type {Ingredient} from "@/models/Ingredient"
 
 export default function AddProductForm() {
     const [productName, setProductName] = useState("")
     const [price, setPrice] = useState("")
-    const [ingredients, setIngredients] = useState<Ingredient[]>([])
+    const [ingredients, setIngredients] = useState<IngredientWithQuantity[]>([])
     const {toast} = useToast()
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -19,8 +19,8 @@ export default function AddProductForm() {
             return
         }
 
-        const ingredientIds = ingredients.map(ing => ing.id);
-        console.log("New product:", {productName, price, ingredientIds});
+        const ingredientsWithQuantity = ingredients.map(ing => ({id: ing.id, quantity: ing.quantity}))
+        console.log("New product:", {productName, price, ingredientsWithQuantity})
 
         toast({title: "Producto agregado con éxito", description: `${productName} fue agregado al menú.`})
 
@@ -48,7 +48,6 @@ export default function AddProductForm() {
                 id="price"
                 type="number"
                 step="0.01"
-                // min="0"
                 className="border rounded-md p-2 w-full"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -59,7 +58,7 @@ export default function AddProductForm() {
         <IngredientsAutocomplete
             selectedIngredients={ingredients}
             onSelectedIngredientsChange={setIngredients}
-            label="Ingredientes"
+            label="Ingredientes y stock necesario"
             placeholder="Buscar y agregar ingredientes..."
         />
 
