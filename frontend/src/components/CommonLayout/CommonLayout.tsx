@@ -2,12 +2,8 @@ import React from "react";
 import {Link} from "wouter";
 
 import {ErrorBoundary} from "@/components/ErrorBoundary/ErrorBoundary";
-import {useToken} from "@/services/TokenContext";
-import {Button} from "@/components/ui/Button.tsx";
 
 export const CommonLayout = ({children}: React.PropsWithChildren) => {
-    const [tokenState] = useToken();
-
     return (
         <main className="min-h-screen bg-background">
             <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
@@ -18,7 +14,7 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
                             <p className="text-muted-foreground mt-1">Facultad de Ingeniería</p>
                         </div>
                         <nav className="flex items-center gap-6">
-                            {tokenState.state === "LOGGED_OUT" ? <LoggedOutLinks/> : <LoggedInLinks/>}
+                            <LoggedOutLinks/>
                         </nav>
                     </div>
                 </div>
@@ -61,21 +57,6 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
 const LoggedOutLinks = () => {
     return (
         <>
-            <Link href={"/login"}>Log in</Link>
-            <Link href={"/signup"}>Sign Up</Link>
-        </>
-    );
-};
-
-const LoggedInLinks = () => {
-    const [, setTokenState] = useToken();
-
-    const logOut = () => {
-        setTokenState({state: "LOGGED_OUT"});
-    };
-
-    return (
-        <>
             <Link href={"/ver-menu"} className="text-sm font-medium text-primary hover:underline">
                 Ver menú
             </Link>
@@ -86,13 +67,17 @@ const LoggedInLinks = () => {
             </Link>
             */}
 
-            <Link href={"/gestionar-menu"} className="text-sm font-medium text-primary hover:underline">
+            <Link href={"/gestionar-menu"}
+                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
                 Gestionar menú
             </Link>
 
-            <Button onClick={() => logOut()}>
-                Log out
-            </Button>
+            <Link href={"/gestionar-stock"}
+                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+                Gestionar stock
+            </Link>
+
+
         </>
     );
 };

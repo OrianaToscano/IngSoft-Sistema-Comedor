@@ -1,43 +1,42 @@
-"use client"
-
-import type {MenuItem} from "@/models/MenuItem"
-import {Card, CardContent, CardFooter, CardHeader, CardTitle} from "@/components/ui/Card"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/Card"
 import {Badge} from "@/components/ui/Badge"
-import {Button} from "@/components/ui/Button";
 
-interface MenuCardProps {
-    item: MenuItem
-    onAddToCart: (item: MenuItem) => void
+import {Purchasable} from "@/models/Purchasable";
+
+type Props = {
+    item: Purchasable;
 }
 
-export function MenuCard({item, onAddToCart}: MenuCardProps) {
+export const MenuCard = ({item}: Props) => {
     return (
-        <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-            <div className="aspect-video bg-slate-800 relative overflow-hidden">
-                <div className="absolute top-2 right-2">
-                    <Badge
-                        variant={item.available ? "success" : "destructive"}>{item.available ? "Disponible" : "Agotado"}</Badge>
-                </div>
-            </div>
-
+        <Card>
             <CardHeader>
-                <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-lg">{item.name}</CardTitle>
-                    <span className="text-xl font-bold text-teal-400 whitespace-nowrap">
-            ${item.price.toLocaleString("es-AR")}
-          </span>
+                <div className="flex items-start justify-between gap-2 mb-2">
+                    <Badge
+                        variant={item.available ? "success" : "destructive"}>
+                        {item.available ? "Disponible" : "Agotado"}
+                    </Badge>
                 </div>
+                <CardTitle className="text-lg text-pretty">{item.name}</CardTitle>
+                <CardDescription
+                    className="text-sm leading-relaxed">{item.description}</CardDescription>
             </CardHeader>
 
             <CardContent>
-                <p className="text-sm text-slate-400 line-clamp-2">{item.description}</p>
+                <div className="flex items-center justify-between gap-3">
+                    <span className="text-3xl font-bold text-primary">
+                        ${item.price.toLocaleString("es-AR")}
+                    </span>
+                    <button
+                        disabled={!item.available}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                            item.available
+                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                                : "bg-muted text-muted-foreground cursor-not-allowed"}`}>
+                        {item.available ? "Agregar al carrito" : "No disponible"}
+                    </button>
+                </div>
             </CardContent>
-
-            <CardFooter>
-                <Button onClick={() => onAddToCart(item)} disabled={!item.available} className="w-full">
-                    {item.available ? "Agregar al carrito" : "No disponible"}
-                </Button>
-            </CardFooter>
         </Card>
     )
 }
