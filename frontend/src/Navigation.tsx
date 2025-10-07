@@ -4,28 +4,56 @@ import {MenuScreen} from "@/screens/MenuScreen";
 import {MenuManagementScreen} from "@/screens/MenuManagementScreen";
 import {StockManagementScreen} from "@/screens/StockManagementScreen";
 import {IngredientStockScreen} from "@/screens/IngredientStockScreen";
+import { LoginScreen } from "@/screens/LoginScreen";
+import { SignupScreen } from "@/screens/SignupScreen";
+import { useToken } from "@/services/TokenContext";
 
 export const Navigation = () => {
-    return (
-        <Switch>
-            <Route path="/menu">
-                <MenuScreen/>
-            </Route>
-            <Route path="/gestionar-stock">
-                <IngredientStockScreen/>
-            </Route>
-            <Route path="/gestionar-menu">
-                <MenuManagementScreen/>
-            </Route>
-            <Route path="/revisar-stock">
-                <StockManagementScreen/>
-            </Route>
-            <Route path="/">
-                <MenuScreen/>
-            </Route>
-            <Route>
-                <Redirect href="/"/>
-            </Route>
-        </Switch>
-    )
+    const [tokenState] = useToken();
+    switch (tokenState.state) {
+        case "LOGGED_IN":
+        case "REFRESHING":
+            return (
+                <Switch>
+                    <Route path="/menu">
+                        <MenuScreen/>
+                    </Route>
+                    <Route path="/gestionar-stock">
+                        <IngredientStockScreen/>
+                    </Route>
+                    <Route path="/gestionar-menu">
+                        <MenuManagementScreen/>
+                    </Route>
+                    <Route path="/revisar-stock">
+                        <StockManagementScreen/>
+                    </Route>
+                    <Route path="/">
+                        <MenuScreen/>
+                    </Route>
+                    <Route>
+                        <Redirect href="/"/>
+                    </Route>
+                </Switch>
+            );
+        case "LOGGED_OUT":
+            return (
+                <Switch>
+                    <Route path="/login">
+                        <LoginScreen />
+                    </Route>
+                    <Route path="/signup">
+                        <SignupScreen />
+                    </Route>
+                    <Route path="/menu">
+                        <MenuScreen/>
+                    </Route>
+                    <Route>
+                        <Redirect href="/menu" />
+                    </Route>
+                </Switch>
+            );
+        default:
+            // Make the compiler check this is unreachable
+            return tokenState satisfies never;
+    }
 };
