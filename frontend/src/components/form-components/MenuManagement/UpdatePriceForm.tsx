@@ -1,41 +1,58 @@
 import type React from "react"
 import {useState} from "react"
 
+import {PriceUpdateSchema} from "@/models/Purchasable"
 import {ProductAutocomplete} from "./ProductAutocomplete"
 import {useToast} from "@/hooks/use-toast"
-import {usePurchasableMenu} from "@/services/PurchasableServices"
+import {useUpdatePurchasable} from "@/services/PurchasableServices"
+import {ZodError} from "zod"
 
 export default function UpdatePriceForm() {
     const [productId, setProductId] = useState<number | null>(null)
-    const [newPrice, setNewPrice] = useState("")
+    const [newPrice, setPrice] = useState("")
     const {toast} = useToast()
-    const {data: products} = usePurchasableMenu()
+
+    const update = useUpdatePurchasable()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (Number.parseFloat(newPrice) < 0) {
-            toast({variant: "destructive", title: "Error", description: "El precio no puede ser negativo"})
+        if (productId === null) {
+            toast({variant: "destructive", title: "Error", description: "Seleccioná un producto"})
             return
         }
 
-        const selectedProduct = products?.find((p) => p.id === productId)
-        const productName = selectedProduct?.name || "el producto"
+        const payload = {newPrice: Number.parseFloat(newPrice)}
 
-        console.log("Update price for product:", {productId, newPrice})
-
-        toast({title: "Precio actualizado con éxito", description: `El precio de ${productName} fue actualizado.`})
-
-        setProductId(null)
-        setNewPrice("")
+        try {
+            const validated = PriceUpdateSchema.parse(payload)
+            update.mutate({id: productId, data: validated}, {
+                onSuccess: () => {
+                    toast({title: "Precio actualizado correctamente"})
+                    setProductId(null)
+                    setPrice("")
+                }, onError: (err: any) => {
+                    toast({
+                        variant: "destructive", title: "Error al actualizar", description: String(err?.message ?? err)
+                    })
+                }
+            })
+        } catch (err) {
+            if (err instanceof ZodError) {
+                const first = err.issues?.[0]
+                toast({variant: "destructive", title: "Validación", description: first?.message ?? "Datos inválidos"})
+            } else {
+                toast({variant: "destructive", title: "Error", description: String(err)})
+            }
+        }
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">
         <ProductAutocomplete
             value={productId}
             onValueChange={setProductId}
-            label="Producto a actualizar"
-            placeholder="Seleccionar producto..."
+            label="Combo o producto a actualizar"
+            placeholder="Seleccionar combo o producto..."
         />
 
         <div>
@@ -46,17 +63,19 @@ export default function UpdatePriceForm() {
                 step="0.01"
                 className="border rounded-md p-2 w-full"
                 value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value)}
+                onChange={(e) => setPrice(e.target.value)}
                 required
             />
         </div>
 
-        <button
-            type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={productId === null || !newPrice}
-        >
-            Actualizar precio
-        </button>
+        <div>
+            <button
+                type="submit"
+                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={update.isPending || productId === null || !newPrice}
+            >
+                {update.isPending ? "Actualizando..." : "Actualizar precio"}
+            </button>
+        </div>
     </form>)
 }
