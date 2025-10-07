@@ -42,12 +42,17 @@ public class IngredientRestController {
     @PatchMapping("/{ingredientId}")
     public ResponseEntity<IngredientDTO> updateIngredient(
             @PathVariable long ingredientId,
-            @NonNull @RequestBody IngredientUpdateDTO data
+            @RequestBody IngredientUpdateDTO data
     ) {
-        return ingredientService.updateIngredient(ingredientId, data)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            return ingredientService.updateIngredient(ingredientId, data)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
     }
+
 
     @DeleteMapping("/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
