@@ -33,10 +33,9 @@ public class Combo extends Purchasable {
         this.price = price;
         this.products = products;
     }
-
+    
     public Map<Long, Integer> getComponents() {
-        // TODO
-        //  returns the map with the information of its products
-        return null;
-    }
+    return products; // devuelve el map real de productos y cantidades
+}
+
 }

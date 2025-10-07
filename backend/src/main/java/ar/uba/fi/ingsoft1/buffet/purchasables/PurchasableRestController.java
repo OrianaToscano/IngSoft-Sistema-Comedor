@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.buffet.purchasables;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.Field;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateRequest;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/purchasables")
@@ -77,13 +80,27 @@ public class PurchasableRestController {
 
     // remove purchasable
     // considerar el try para catchear el PurchasableNotFoundException y poder devolver 404 para q front sepa q a donde redirigir
+
     @DeleteMapping("/{purchasableId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deletePurchasable(
-            @PathVariable long purchasableId
-    ) {
-        return;
+    public ResponseEntity<Map<String, Object>> deletePurchasable(@PathVariable long purchasableId) {
+        try {
+            purchasableService.deletePurchasable(purchasableId);
+            return ResponseEntity.noContent().build();
+        } catch (PurchasableNotFoundException e) {
+            Map<String, Object> body = Map.of(
+                "message", "Purchasable not found",
+                "success", false
+            );
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+        } catch (PurchasableInUseException e) {
+            Map<String, Object> body = Map.of(
+                "message", "Purchasable is in use and cannot be deleted",
+                "success", false
+            );
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+        }
     }
+
 
     // update purchasable price
     @PatchMapping("/{purchasableId}")
