@@ -263,8 +263,9 @@ public class PurchasableServiceTest {
     @Test
     void testANonDependedOnProductHasNoDependentCombos() {
         Product product = new Product("new product", "some description", "some category", 1.01f, Map.of(ingredients.getFirst().getId(), 1));
+        Product savedProduct = purchasableRepository.save(product);
 
-        List<Long> retrievedCombosIds = purchasableService.getProductDependentCombosIds(product.getId());
+        List<Long> retrievedCombosIds = purchasableService.getProductDependentCombosIds(savedProduct.getId());
         assertEquals(0, retrievedCombosIds.size());
     }
 
