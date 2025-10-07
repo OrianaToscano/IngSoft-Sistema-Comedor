@@ -29,12 +29,58 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String role;
 
-    public User(String username, String password, String role) {
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String surname;
+
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private Integer age;
+
+    @Column(nullable = false)
+    private String gender;
+
+    @Column(nullable = false)
+    private String address;
+
+    public User(String username, String password, String role, String name, String surname, String email, Integer age, String gender, String address) {
         this.username = username;
         this.password = password;
         this.role = role;
+        this.name = name;
+        this.surname = surname;
+        this.email = email;
+        this.age = age;
+        this.gender = gender;
+        this.address = address;
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public String getSurname() {
+        return surname;
+    }
+    public String getEmail() {
+        return email;
+    }
+    public Integer getAge() {
+        return age;
+    }
+    public String getGender() {
+        return gender;
+    }
+    public String getAddress() {
+        return address;
+    }
+
+    // NO BORRAR
+    // Parecen innecesarios, pero lo son para que implementen la interfaz de UserDetails y UserCredentials
     @Override
     public String username() {
         return this.username;
