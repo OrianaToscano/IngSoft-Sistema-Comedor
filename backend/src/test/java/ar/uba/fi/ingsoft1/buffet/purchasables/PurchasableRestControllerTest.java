@@ -1,0 +1,289 @@
+package ar.uba.fi.ingsoft1.buffet.purchasables;
+
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.util.*;
+
+import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(controllers = PurchasableRestController.class)
+@Import({SecurityConfig.class})
+public class PurchasableRestControllerTest {
+
+    private static final String TEST_NAME = "name";
+    private static final String TEST_DESCRIPTION = "description";
+    private static final String TEST_CATEGORY = "category";
+    private static final float TEST_PRICE_MULTIPLIER = 0.5f;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private PurchasableService purchasableService;
+
+    @Test
+    @WithMockUser
+    void testGetOnePurchasableByIdSuccessfully() throws Exception {
+        final long id = 1;
+        var dto = createPurchasablesDTO((int) id).getFirst();
+
+        when(purchasableService.getPurchasableById(id)).thenReturn(Optional.of(dto));
+
+        mockMvc.perform(get("/purchasables/" + id)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.results").isArray())
+                .andExpect(jsonPath("$.results[0].id").value(id))
+                .andExpect(jsonPath("$.results[0].name").value(TEST_NAME + id))
+                .andExpect(jsonPath("$.results[0].description").value(TEST_DESCRIPTION + id))
+                .andExpect(jsonPath("$.results[0].category").value(TEST_CATEGORY + id))
+                .andExpect(jsonPath("$.results[0].price").value(TEST_PRICE_MULTIPLIER * id))
+                .andExpect(jsonPath("$.results[0].available").value(false));
+    }
+
+    @Test
+    @WithMockUser
+    void testGetOnePurchasableByIdWithInvalidParametersFails() throws Exception {
+        final long id = 1;
+        var dto = createPurchasablesDTO((int) id).getFirst();
+
+        when(purchasableService.getPurchasableById(id)).thenReturn(Optional.of(dto));
+        String parameter = "name";
+
+        mockMvc.perform(get("/purchasables/" + id)
+                .param(parameter, TEST_NAME + id)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("The parameters are invalid."))
+                .andExpect(jsonPath("$.invalidParameters").isArray())
+                .andExpect(jsonPath("$.invalidParameters[0]").value(parameter));
+    }
+
+    @Test
+    @WithMockUser
+    void testGetPurchasableByIdThatDoesNotExistShouldBeNotFound() throws Exception {
+        final long nonexistentId = 1L;
+        when(purchasableService.getPurchasableById(nonexistentId)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/purchasables/" + nonexistentId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
+    }
+
+    @Test
+    void testGetAllPurchasables() throws Exception {
+        final int amount = 10;
+        var dtos = createPurchasablesDTO(amount);
+
+        mockGetPurchasables(dtos);
+
+        ResultActions result = mockMvc.perform(get("/purchasables")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.results").isArray());
+
+        for (int i = 0 ; i < amount ; i++) {
+            String root = "$.results["+i+"]";
+            result
+                    .andExpect(jsonPath(root + ".id").value(i+1))
+                    .andExpect(jsonPath(root + ".name").value(TEST_NAME + (i+1)))
+                    .andExpect(jsonPath(root + ".description").value(TEST_DESCRIPTION + (i+1)))
+                    .andExpect(jsonPath(root + ".category").value(TEST_CATEGORY + (i+1)))
+                    .andExpect(jsonPath(root + ".price").value(closeTo(TEST_PRICE_MULTIPLIER * (i + 1), 0.001)))
+                    .andExpect(jsonPath(root + ".available").value((i+1) % 2 == 0));
+        }
+    }
+
+    @Test
+    void testGetAllPurchasablesWithInvalidParametersFails() throws Exception {
+        final int amount = 10;
+        var dtos = createPurchasablesDTO(amount);
+
+        mockGetPurchasables(dtos);
+        String parameter = "description";
+        String otherParameter = "category";
+
+        mockMvc.perform(get("/purchasables")
+                .param(parameter, "description2")
+                .param(otherParameter, "side dish")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("The parameters are invalid."))
+                .andExpect(jsonPath("$.invalidParameters").value(containsInAnyOrder(parameter, otherParameter)));
+    }
+
+    @Test
+    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
+    void testPostANewProduct() throws Exception {
+        final long id = 1L;
+        mockCreateProduct(id, true);
+
+        String body = generatePostProductBody();
+
+        mockMvc.perform(post("/purchasables/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Product created successfully."))
+                .andExpect(header().string("Location", "/purchasables/" + id));
+    }
+
+    @Test
+    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
+    void testPostANewCombo() throws Exception {
+        final long id = 1L;
+        mockCreateCombo(id, true);
+
+        String body = generatePostComboBody();
+
+        mockMvc.perform(post("/purchasables/combos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Combo created successfully."))
+                .andExpect(header().string("Location", "/purchasables/" + id));
+    }
+
+    @Test
+    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
+    void testPostedPurchasableCanBeFoundInTheGivenLocation() throws Exception {
+        final long id = 1L;
+        final boolean isAvailable = false;
+        PurchasableDTO dto = mockCreateProduct(id, isAvailable);
+        when(purchasableService.getPurchasableById(id)).thenReturn(Optional.of(dto));
+
+        String body = generatePostProductBody();
+
+        mockMvc.perform(post("/purchasables/products")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isCreated());
+
+        String root = "$.results[0]";
+        mockMvc.perform(get("/purchasables/" + id)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath(root + ".id").value(id))
+                .andExpect(jsonPath(root + ".name").value(TEST_NAME))
+                .andExpect(jsonPath(root + ".description").value(TEST_DESCRIPTION))
+                .andExpect(jsonPath(root + ".category").value(TEST_CATEGORY))
+                .andExpect(jsonPath(root + ".price").value(TEST_PRICE_MULTIPLIER))
+                .andExpect(jsonPath(root + ".available").value(isAvailable));
+    }
+
+    @Test
+    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
+    void testPostPurchasableBadRequest() throws Exception {
+        final long id = 12;
+        mockCreateCombo(id, true);
+
+        String body = generateCommonBody(); // misses products
+
+        mockMvc.perform(post("/purchasables/combos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Invalid request body."));
+    }
+
+    private String generatePostProductBody() {
+        return generateCommonBody() + """
+            "ingredients": [
+                {
+                    "ingredientId": %d,
+                    "neededAmount": %d
+                },
+                {
+                    "ingredientId": %d,
+                    "neededAmount": %d
+                }
+            ]
+        }
+        """.formatted(2, 10, 3, 5);
+    }
+
+    private String generatePostComboBody() {
+        return generateCommonBody() + """
+            "products": [
+                {
+                    "productId": %d,
+                    "neededAmount": %d
+                },
+                {
+                    "productId": %d,
+                    "neededAmount": %d
+                }
+            ]
+        }
+        """.formatted(2, 10, 3, 5);
+    }
+
+    private String generateCommonBody() {
+        return """
+        {
+            "name": "%s",
+            "description": "%s",
+            "category": "%s",
+            "price": %.2f,""".formatted(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER);
+    }
+
+    private void mockGetPurchasables(List<PurchasableDTO> dtos) {
+        when(purchasableService.getPurchasables()).thenReturn(dtos);
+    }
+
+    private PurchasableDTO mockCreateProduct(long id, boolean is_available) {
+        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, is_available);
+
+        when(purchasableService.createPurchasable(new ProductCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
+                .thenReturn(dto);
+
+        return dto;
+    }
+
+    private void mockCreateCombo(long id, boolean is_available) {
+        when(purchasableService.createPurchasable(new ComboCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
+                .thenReturn(new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, is_available));
+    }
+
+    private List<PurchasableDTO> createPurchasablesDTO(int amount) {
+        List<PurchasableDTO> dtos = new ArrayList<>();
+
+        for (int i = 1 ; i <= amount ; i++) {
+            final String name = "name" + i;
+            final String description = "description" + i;
+            final String category = "category" + i;
+            final float price = i * 0.5f;
+            final boolean available = i % 2 == 0;
+            dtos.add(new PurchasableDTO((long) i, name, description, category, price, available));
+        }
+
+        return dtos;
+    }
+}

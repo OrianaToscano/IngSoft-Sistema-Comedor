@@ -140,12 +140,13 @@ public class PurchasableServiceTest {
 
     @Test
     void testCreateANewProduct() {
-        Purchasable salad = new Product("classic salad", "lettuce and tomato salad", "salad", 8000.0f, Map.of(
+        Map<Long, Integer> productIngredients = Map.of(
                 ingredients.get(4).getId(), 120,
                 ingredients.get(5).getId(), 4
-        ));
+        );
+        Purchasable salad = new Product("classic salad", "lettuce and tomato salad", "salad", 8000.0f, productIngredients);
 
-        ProductCreateDTO saladDTO = new ProductCreateDTO(salad.getName(), salad.getDescription(), salad.getCategory(), salad.getPrice(), salad.getComponents());
+        ProductCreateDTO saladDTO = new ProductCreateDTO(salad.getName(), salad.getDescription(), salad.getCategory(), salad.getPrice(), productIngredients);
         PurchasableDTO savedSalad = purchasableService.createPurchasable(saladDTO);
 
         assertPurchasableIsEqualToAPurchasableDTO(salad, savedSalad);
@@ -153,12 +154,13 @@ public class PurchasableServiceTest {
 
     @Test
     void testCreateANewCombo() {
-        Purchasable doubleBurger = new Combo("double burger combo", "cheeseburger and vegetals burger", "combo", 17999.99f, Map.of(
+        Map<Long, Integer> comboProducts = Map.of(
                 products.get(0).getId(), 1,
                 products.get(1).getId(), 1
-        ));
+        );
+        Purchasable doubleBurger = new Combo("double burger combo", "cheeseburger and vegetals burger", "combo", 17999.99f, comboProducts);
 
-        ComboCreateDTO doubleBurgerDTO = new ComboCreateDTO(doubleBurger.getName(), doubleBurger.getDescription(), doubleBurger.getCategory(), doubleBurger.getPrice(), doubleBurger.getComponents());
+        ComboCreateDTO doubleBurgerDTO = new ComboCreateDTO(doubleBurger.getName(), doubleBurger.getDescription(), doubleBurger.getCategory(), doubleBurger.getPrice(), comboProducts);
         PurchasableDTO savedDoubleBurger = purchasableService.createPurchasable(doubleBurgerDTO);
 
         assertPurchasableIsEqualToAPurchasableDTO(doubleBurger, savedDoubleBurger);
@@ -193,7 +195,13 @@ public class PurchasableServiceTest {
 
     @Test
     void testDeleteAllPurchasablesSoNoPurchasablesExistAnymore() {
-        for (Purchasable purchasable : purchasables) {
+        for (Purchasable purchasable : combos) {
+            long purchasableId = purchasable.getId();
+
+            this.deleteAnExistingPurchasable(purchasableId);
+        }
+
+        for (Purchasable purchasable : products) {
             long purchasableId = purchasable.getId();
 
             this.deleteAnExistingPurchasable(purchasableId);
