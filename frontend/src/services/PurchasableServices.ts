@@ -10,7 +10,7 @@ import {
     Purchasable,
     PurchasableSchema,
 } from "@/models/Purchasable";
-import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext";
+import {useAccessTokenGetter} from "@/services/TokenContext";
 
 export function usePurchasableMenu() {
     return useQuery({
@@ -93,7 +93,6 @@ export const useCreateProduct = () => {
 
 export const useDeletePurchasable = () => {
     const getAccessToken = useAccessTokenGetter();
-    const handleResponse = useHandleResponse();
     const qc = useQueryClient();
 
     return useMutation({
@@ -108,14 +107,13 @@ export const useDeletePurchasable = () => {
                 return null;
             }
 
-            return handleResponse(response, (json: any) => json);
+            return response.json();
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
     });
 };
 
 export const useUpdatePurchasable = () => {
     const getAccessToken = useAccessTokenGetter();
-    const handleResponse = useHandleResponse();
     const qc = useQueryClient();
 
     return useMutation({
@@ -128,7 +126,7 @@ export const useUpdatePurchasable = () => {
                 }, body: JSON.stringify(parsed),
             });
 
-            return handleResponse(response, (json: any) => PurchasableSchema.parse(json));
+            return response.json();
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
     });
 };
