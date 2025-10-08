@@ -76,7 +76,7 @@ export default function SignupForm() {
                     <div className="md:col-span-2">
                         <button
                             type="submit"
-                            className="w-full py-3 rounded-md bg-green-600 hover:bg-green-700 transition-colors font-semibold"
+                            className="w-full py-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                         >
                             {signup.isPending ? "Creando cuenta..." : "Registrarse"}
                         </button>
@@ -110,6 +110,7 @@ function Input({
                 type={type}
                 value={value}
                 onChange={onChange}
+                required={true}
                 className="w-full px-3 py-2 rounded-md bg-neutral-800 border border-neutral-700 focus:border-green-500 outline-none transition-colors"
             />
         </div>

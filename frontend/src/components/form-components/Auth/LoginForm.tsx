@@ -61,7 +61,7 @@ export default function LoginForm() {
 
                     <button
                         type="submit"
-                        className="w-full py-3 rounded-md bg-green-600 hover:bg-green-700 transition-colors font-semibold"
+                        className="w-full py-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
                         {login.isPending ? "Ingresando..." : "Entrar"}
                     </button>

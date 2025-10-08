@@ -19,4 +19,11 @@ export const LoginSchema = z.object({
   password: z.string().min(1, "La contraseña es obligatoria"),
 });
 
-export type LoginData = z.infer<typeof LoginSchema>;
+export type LoginRequest = z.infer<typeof LoginSchema>;
+
+export const AuthResponseSchema = z.object({
+    accessToken: z.string().min(1),
+    refreshToken: z.string().min(1),
+});
+
+export type AuthResponse = z.infer<typeof AuthResponseSchema>;

@@ -13,18 +13,16 @@ import {
 import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext";
 
 export function usePurchasableMenu() {
-    const getAccessToken = useAccessTokenGetter();
-    const handleResponse = useHandleResponse();
-
     return useQuery({
         queryKey: ["purchasables"], queryFn: async (): Promise<Purchasable[]> => {
             const response = await fetch(`${BASE_API_URL}/purchasables`, {
                 method: "GET", headers: {
-                    Accept: "application/json", Authorization: `Bearer ${await getAccessToken()}`,
+                    Accept: "application/json",
                 },
             });
 
-            return handleResponse(response, (json: any) => PurchasableSchema.array().parse(json));
+            const json = await response.json();
+            return PurchasableSchema.array().parse(json.results);
         },
     });
 }
