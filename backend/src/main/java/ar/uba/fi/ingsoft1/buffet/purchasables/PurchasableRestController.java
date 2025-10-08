@@ -108,7 +108,7 @@ public class PurchasableRestController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
         }
 
-        ApiResponse response = ApiResponse.createSuccessfulResponseWithResults(List.of(updatedPurchasable.get()));
+        ApiResponse response = ApiResponse.createSuccessfulResponse("Price updated successfully");
         return ResponseEntity.ok().body(response.getResponse());
     }
 
