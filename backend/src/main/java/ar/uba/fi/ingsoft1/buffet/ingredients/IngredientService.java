@@ -33,12 +33,14 @@ public class IngredientService {
         return new IngredientDTO(ingredientRepository.save(data.asIngredient()));
     }
 
-    public Optional<IngredientDTO> updateIngredient(long id, IngredientUpdateDTO updateDTO) {
-        return ingredientRepository.findById(id)
-                .map(updateDTO::applyTo)
-                .map(ingredientRepository::save)
-                .map(IngredientDTO::new);
-    }
+    public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO updateDTO) {
+    return ingredientRepository.findById(id)
+            .map(ingredient -> {
+                updateDTO.applyTo(ingredient); 
+                ingredientRepository.save(ingredient);
+                return new IngredientDTO(ingredient);
+            });
+}
 
     public void deleteIngredient(long id) {
         Ingredient ingredient = ingredientRepository.findById(id)

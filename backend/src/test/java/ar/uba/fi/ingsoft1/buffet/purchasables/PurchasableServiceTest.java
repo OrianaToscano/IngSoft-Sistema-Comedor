@@ -14,12 +14,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class PurchasableServiceTest {
     private static final String PURCHASABLE_NOT_FOUND_MSG = "Cannot delete Purchasable because it does not exist.";
     private static final String PURCHASABLE_IN_USE_MSG = "Cannot delete Purchasable because it is used in Combos.";
@@ -140,12 +142,13 @@ public class PurchasableServiceTest {
 
     @Test
     void testCreateANewProduct() {
-        Purchasable salad = new Product("classic salad", "lettuce and tomato salad", "salad", 8000.0f, Map.of(
+        Map<Long, Integer> productIngredients = Map.of(
                 ingredients.get(4).getId(), 120,
                 ingredients.get(5).getId(), 4
-        ));
+        );
+        Purchasable salad = new Product("classic salad", "lettuce and tomato salad", "salad", 8000.0f, productIngredients);
 
-        ProductCreateDTO saladDTO = new ProductCreateDTO(salad.getName(), salad.getDescription(), salad.getCategory(), salad.getPrice(), salad.getComponents());
+        ProductCreateDTO saladDTO = new ProductCreateDTO(salad.getName(), salad.getDescription(), salad.getCategory(), salad.getPrice(), productIngredients);
         PurchasableDTO savedSalad = purchasableService.createPurchasable(saladDTO);
 
         assertPurchasableIsEqualToAPurchasableDTO(salad, savedSalad);
@@ -153,12 +156,13 @@ public class PurchasableServiceTest {
 
     @Test
     void testCreateANewCombo() {
-        Purchasable doubleBurger = new Combo("double burger combo", "cheeseburger and vegetals burger", "combo", 17999.99f, Map.of(
+        Map<Long, Integer> comboProducts = Map.of(
                 products.get(0).getId(), 1,
                 products.get(1).getId(), 1
-        ));
+        );
+        Purchasable doubleBurger = new Combo("double burger combo", "cheeseburger and vegetals burger", "combo", 17999.99f, comboProducts);
 
-        ComboCreateDTO doubleBurgerDTO = new ComboCreateDTO(doubleBurger.getName(), doubleBurger.getDescription(), doubleBurger.getCategory(), doubleBurger.getPrice(), doubleBurger.getComponents());
+        ComboCreateDTO doubleBurgerDTO = new ComboCreateDTO(doubleBurger.getName(), doubleBurger.getDescription(), doubleBurger.getCategory(), doubleBurger.getPrice(), comboProducts);
         PurchasableDTO savedDoubleBurger = purchasableService.createPurchasable(doubleBurgerDTO);
 
         assertPurchasableIsEqualToAPurchasableDTO(doubleBurger, savedDoubleBurger);
@@ -193,7 +197,13 @@ public class PurchasableServiceTest {
 
     @Test
     void testDeleteAllPurchasablesSoNoPurchasablesExistAnymore() {
-        for (Purchasable purchasable : purchasables) {
+        for (Purchasable purchasable : combos) {
+            long purchasableId = purchasable.getId();
+
+            this.deleteAnExistingPurchasable(purchasableId);
+        }
+
+        for (Purchasable purchasable : products) {
             long purchasableId = purchasable.getId();
 
             this.deleteAnExistingPurchasable(purchasableId);
@@ -255,8 +265,9 @@ public class PurchasableServiceTest {
     @Test
     void testANonDependedOnProductHasNoDependentCombos() {
         Product product = new Product("new product", "some description", "some category", 1.01f, Map.of(ingredients.getFirst().getId(), 1));
+        Product savedProduct = purchasableRepository.save(product);
 
-        List<Long> retrievedCombosIds = purchasableService.getProductDependentCombosIds(product.getId());
+        List<Long> retrievedCombosIds = purchasableService.getProductDependentCombosIds(savedProduct.getId());
         assertEquals(0, retrievedCombosIds.size());
     }
 

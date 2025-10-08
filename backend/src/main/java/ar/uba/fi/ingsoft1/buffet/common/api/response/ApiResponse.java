@@ -36,4 +36,31 @@ public class ApiResponse {
             response.put(field.name(), field.value());
         }
     }
+
+    public static ApiResponse createSuccessfulResponse(String message) {
+        List<Field> responseFields = List.of(
+                new Field("message", message),
+                new Field("success", true)
+        );
+
+        return new ApiResponse(responseFields);
+    }
+
+    public static ApiResponse createSuccessfulResponseWithResults(Object results) {
+        List<Field> responseFields = List.of(
+                new Field("results", results),
+                new Field("success", true)
+        );
+
+        return new ApiResponse(responseFields);
+    }
+
+    public static ApiResponse createUnsuccessfulResponse(String message) {
+        List<Field> responseFields = List.of(
+                new Field("message", message),
+                new Field("success", false)
+        );
+
+        return new ApiResponse(responseFields);
+    }
 }

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
 @RestController
 @RequestMapping("/ingredients")
 @Validated
@@ -21,48 +20,43 @@ public class IngredientRestController {
 
     private final IngredientService ingredientService;
 
-    // list ingredients
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<IngredientDTO> listIngredients() {
-        return null;
+        return ingredientService.getIngredients();
     }
 
-    // Get ingredient by id
     @GetMapping("/{ingredientId}")
-    @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<IngredientDTO> getIngredientById(
-            @PathVariable long ingredientId
-    ) {
-        return null;
+    public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long ingredientId) {
+        return ingredientService.getIngredientById(ingredientId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    // add new ingredient
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public IngredientDTO addNewIngredient(
-            @NonNull @RequestBody IngredientCreateDTO data
+    public IngredientDTO addNewIngredient(@NonNull @RequestBody IngredientCreateDTO data) {
+        return ingredientService.createIngredient(data);
+    }
+
+    @PatchMapping("/{ingredientId}")
+    public ResponseEntity<IngredientDTO> updateIngredient(
+            @PathVariable long ingredientId,
+            @RequestBody IngredientUpdateDTO data
     ) {
-        return null;
+        try {
+            return ingredientService.updateIngredient(ingredientId, data)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
     }
 
 
-    // delete ingredient
     @DeleteMapping("/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteIngredient(
-            @PathVariable long ingredientId
-    ) {
-        return;
-    }
-
-    // update ingredient stock
-    @PatchMapping("/{ingredientId}")
-    @ResponseStatus(HttpStatus.OK)
-    public IngredientDTO updateIngredient(
-            @NonNull @RequestBody IngredientUpdateDTO data
-    ) {
-        return null;
+    public void deleteIngredient(@PathVariable long ingredientId) {
+        ingredientService.deleteIngredient(ingredientId);
     }
 }
-
