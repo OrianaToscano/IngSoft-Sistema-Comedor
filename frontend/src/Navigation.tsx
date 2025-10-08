@@ -4,8 +4,8 @@ import {MenuScreen} from "@/screens/MenuScreen";
 import {MenuManagementScreen} from "@/screens/MenuManagementScreen";
 import {StockManagementScreen} from "@/screens/StockManagementScreen";
 import {IngredientStockScreen} from "@/screens/IngredientStockScreen";
-import { LoginScreen } from "@/screens/LoginScreen";
-import { SignupScreen } from "@/screens/SignupScreen";
+import { LoginScreen } from "@/screens/Auth/LoginScreen";
+import { SignupScreen } from "@/screens/Auth/SignupScreen";
 import { useToken } from "@/services/TokenContext";
 
 export const Navigation = () => {
