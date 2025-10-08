@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/purchasables")
@@ -39,14 +40,18 @@ public class PurchasableRestController {
     // Get purchasable by id
     @GetMapping("/{purchasableId}")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<PurchasableDTO> getPurchasableById(
+    public ResponseEntity<Map<String, Object>> getPurchasableById(
             @PathVariable long purchasableId
     ) {
-        return purchasableService.getPurchasableById(purchasableId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
-    }
+        Optional<PurchasableDTO> purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);
 
+        if (purchasableDTOContainer.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ApiResponse response = createSuccessfulResponseWithResults(List.of(purchasableDTOContainer));
+        return ResponseEntity.ok().body(response.getResponse());
+    }
 
     // add new purchasables
     // add new product
@@ -89,14 +94,14 @@ public class PurchasableRestController {
             return ResponseEntity.noContent().build();
         } catch (PurchasableNotFoundException e) {
             Map<String, Object> body = Map.of(
-                "message", "Purchasable not found",
-                "success", false
+                    "message", "Purchasable not found",
+                    "success", false
             );
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
         } catch (PurchasableInUseException e) {
             Map<String, Object> body = Map.of(
-                "message", "Purchasable is in use and cannot be deleted",
-                "success", false
+                    "message", "Purchasable is in use and cannot be deleted",
+                    "success", false
             );
             return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
         }
@@ -133,7 +138,7 @@ public class PurchasableRestController {
         return new ApiResponse(responseFields);
     }
 
-    private ApiResponse createSuccessfulResponseWithResults(List<PurchasableDTO> results) {
+    private ApiResponse createSuccessfulResponseWithResults(Object results) {
         List<Field> responseFields = List.of(
                 new Field("results", results),
                 new Field("success", true)
