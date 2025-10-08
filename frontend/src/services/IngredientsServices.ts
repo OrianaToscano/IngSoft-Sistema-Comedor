@@ -1,8 +1,13 @@
 import {useQuery} from "@tanstack/react-query";
 import {BASE_API_URL} from "@/config/app-query-client";
 import {Ingredient, IngredientSchema} from "@/models/Ingredient.ts";
+import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+
 
 export function useIngredientStock() {
+    const getAccessToken = useAccessTokenGetter();
+    const handleResponse = useHandleResponse();
+
     return useQuery({
         queryKey: ["ingredients"],
         queryFn: async (): Promise<Ingredient[]> => {
@@ -10,6 +15,7 @@ export function useIngredientStock() {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
                 },
             });
 
@@ -17,7 +23,7 @@ export function useIngredientStock() {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            return IngredientSchema.array().parse(await response.json());
+            return handleResponse(response, (json) => IngredientSchema.array().parse(json));
         },
     });
 }

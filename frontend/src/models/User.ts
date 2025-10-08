@@ -1,0 +1,22 @@
+import { z } from "zod";
+
+export const UserCreateSchema = z.object({
+  username: z.string().min(1, "El nombre de usuario es obligatorio"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  role: z.string().min(1, "El rol es obligatorio"),
+  name: z.string().min(1, "El nombre es obligatorio"),
+  surname: z.string().min(1, "El apellido es obligatorio"),
+  email: z.string().email("Email inválido"),
+  age: z.number().min(0, "La edad debe ser positiva"),
+  gender: z.string().min(1, "El género es obligatorio"),
+  address: z.string().min(1, "La dirección es obligatoria"),
+});
+
+export type UserCreate = z.infer<typeof UserCreateSchema>;
+
+export const LoginSchema = z.object({
+  username: z.string().min(1, "El nombre de usuario es obligatorio"),
+  password: z.string().min(1, "La contraseña es obligatoria"),
+});
+
+export type LoginData = z.infer<typeof LoginSchema>;
