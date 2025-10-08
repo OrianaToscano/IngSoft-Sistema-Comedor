@@ -39,7 +39,15 @@ public class PurchasableService {
 
     public Optional<PurchasableDTO> updatePurchasable(long id, PurchasableUpdateDTO updateDTO) {
         return purchasableRepository.findById(id)
-                .map(updateDTO::applyTo)
+                .map(purchasable -> {
+                    updateDTO.newPrice().ifPresent(price -> {
+                        if (price < 0) {
+                            throw new IllegalArgumentException("El precio no puede ser negativo");
+                        }
+                        purchasable.setPrice(price);
+                    });
+                    return purchasable;
+                })
                 .map(purchasableRepository::save)
                 .map(PurchasableDTO::new);
     }
