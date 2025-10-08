@@ -52,12 +52,14 @@ public class PurchasableService {
     }
 
     public void deletePurchasable(long id) {
-        Purchasable purchasable = purchasableRepository.findById(id).orElseThrow(() -> new PurchasableNotFoundException(":("));
+        Purchasable purchasable = purchasableRepository.findById(id)
+            .orElseThrow(() -> new PurchasableNotFoundException("Cannot delete Purchasable because it does not exist."));
         if (isProductDependentOnCombos(id)) {
-            throw new PurchasableInUseException(":(");
+            throw new PurchasableInUseException("Cannot delete Purchasable because it is in use.");
         }
         purchasableRepository.delete(purchasable);
     }
+
 
     private boolean isProductDependentOnCombos(long productId) {
         return purchasableRepository.findAll().stream()
