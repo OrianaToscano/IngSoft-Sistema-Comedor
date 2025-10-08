@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponse;
-import ar.uba.fi.ingsoft1.buffet.common.api.response.Field;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
@@ -33,7 +32,7 @@ public class PurchasableRestController {
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Map<String, Object>> listPurchasables() {
         List<PurchasableDTO> purchasableDTOS = purchasableService.getPurchasables();
-        ApiResponse response = createSuccessfulResponseWithResults(purchasableDTOS);
+        ApiResponse response = ApiResponse.createSuccessfulResponseWithResults(purchasableDTOS);
         return ResponseEntity.ok().body(response.getResponse());
     }
 
@@ -46,10 +45,12 @@ public class PurchasableRestController {
         Optional<PurchasableDTO> purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);
 
         if (purchasableDTOContainer.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable not found");
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
         }
 
-        ApiResponse response = createSuccessfulResponseWithResults(List.of(purchasableDTOContainer));
+        ApiResponse response = ApiResponse.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer));
         return ResponseEntity.ok().body(response.getResponse());
     }
 
@@ -64,7 +65,7 @@ public class PurchasableRestController {
         PurchasableDTO savedProduct = purchasableService.createPurchasable(productDTO);
 
         URI locationHeader = URI.create("/purchasables/" + savedProduct.id());
-        ApiResponse response = createSuccessfulResponse("Product created successfully.");
+        ApiResponse response = ApiResponse.createSuccessfulResponse("Product created successfully.");
 
         return ResponseEntity.created(locationHeader).body(response.getResponse());
     }
@@ -79,7 +80,7 @@ public class PurchasableRestController {
         PurchasableDTO savedCombo = purchasableService.createPurchasable(comboDTO);
 
         URI locationHeader = URI.create("/purchasables/" + savedCombo.id());
-        ApiResponse response = createSuccessfulResponse("Combo created successfully.");
+        ApiResponse response = ApiResponse.createSuccessfulResponse("Combo created successfully.");
 
         return ResponseEntity.created(locationHeader).body(response.getResponse());
     }
@@ -93,17 +94,13 @@ public class PurchasableRestController {
             purchasableService.deletePurchasable(purchasableId);
             return ResponseEntity.noContent().build();
         } catch (PurchasableNotFoundException e) {
-            Map<String, Object> body = Map.of(
-                    "message", "Purchasable not found",
-                    "success", false
-            );
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable not found");
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
         } catch (PurchasableInUseException e) {
-            Map<String, Object> body = Map.of(
-                    "message", "Purchasable is in use and cannot be deleted",
-                    "success", false
-            );
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable is in use and cannot be deleted");
+
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response.getResponse());
         }
     }
 
@@ -129,20 +126,5 @@ public class PurchasableRestController {
         return new ProductCreateDTO(productData.name(), productData.description(), productData.category(), productData.price(), ingredientsAmount);
     }
 
-    private ApiResponse createSuccessfulResponse(String message) {
-        List<Field> responseFields = List.of(
-                new Field("message", message),
-                new Field("success", true)
-        );
 
-        return new ApiResponse(responseFields);
-    }
-
-    private ApiResponse createSuccessfulResponseWithResults(Object results) {
-        List<Field> responseFields = List.of(
-                new Field("results", results),
-                new Field("success", true)
-        );
-        return new ApiResponse(responseFields);
-    }
 }
