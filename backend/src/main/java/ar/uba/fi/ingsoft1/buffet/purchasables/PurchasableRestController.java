@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/purchasables")
@@ -31,8 +30,10 @@ public class PurchasableRestController {
     // list Purchasables
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<PurchasableDTO> listPurchasables() {
-        return purchasableService.getPurchasables();
+    public ResponseEntity<Map<String, Object>> listPurchasables() {
+        List<PurchasableDTO> purchasableDTOS = purchasableService.getPurchasables();
+        ApiResponse response = createSuccessfulResponseWithResults(purchasableDTOS);
+        return ResponseEntity.ok().body(response.getResponse());
     }
 
     // Get purchasable by id
@@ -101,7 +102,6 @@ public class PurchasableRestController {
         }
     }
 
-
     // update purchasable price
     @PatchMapping("/{purchasableId}")
     @ResponseStatus(HttpStatus.OK)
@@ -130,6 +130,14 @@ public class PurchasableRestController {
                 new Field("success", true)
         );
 
+        return new ApiResponse(responseFields);
+    }
+
+    private ApiResponse createSuccessfulResponseWithResults(List<PurchasableDTO> results) {
+        List<Field> responseFields = List.of(
+                new Field("results", results),
+                new Field("success", true)
+        );
         return new ApiResponse(responseFields);
     }
 }
