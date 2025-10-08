@@ -1,46 +1,125 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
+import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponse;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
+import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateRequest;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateRequest;
+import jakarta.validation.Valid;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/v1/purchasables")
-@Validated
+@RequestMapping("/purchasables")
 @RequiredArgsConstructor
 public class PurchasableRestController {
 
     private final PurchasableService purchasableService;
 
     // list Purchasables
-    //@GetMapping
+    @GetMapping
+    public ResponseEntity<Map<String, Object>> listPurchasables() {
+        List<PurchasableDTO> purchasableDTOS = purchasableService.getPurchasables();
+        ApiResponse response = ApiResponse.createSuccessfulResponseWithResults(purchasableDTOS);
+        return ResponseEntity.ok().body(response.getResponse());
+    }
 
     // Get purchasable by id
-    //@GetMapping("/{purchasableId}")
+    @GetMapping("/{purchasableId}")
+    public ResponseEntity<Map<String, Object>> getPurchasableById(
+            @PathVariable long purchasableId
+    ) {
+        Optional<PurchasableDTO> purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);
 
-    // add new purchasable
-    //@PostMapping
+        if (purchasableDTOContainer.isEmpty()) {
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
+        }
+
+        ApiResponse response = ApiResponse.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer.get()));
+        return ResponseEntity.ok().body(response.getResponse());
+    }
+
+    // add new product
+    @PostMapping("/products")
+    public ResponseEntity<Map<String, Object>> addNewPurchasable(
+            @NonNull @RequestBody ProductCreateRequest data
+    ) {
+        ProductCreateDTO productDTO = formatPurchasableCreateRequestDataToDTO(data);
+        PurchasableDTO savedProduct = purchasableService.createPurchasable(productDTO);
+
+        URI locationHeader = URI.create("/purchasables/" + savedProduct.id());
+        ApiResponse response = ApiResponse.createSuccessfulResponse("Product created successfully.");
+
+        return ResponseEntity.created(locationHeader).body(response.getResponse());
+    }
+
+    // add new combo
+    @PostMapping("/combos")
+    public ResponseEntity<Map<String, Object>> addNewPurchasable(
+            @NonNull @RequestBody ComboCreateRequest data
+    ) {
+        ComboCreateDTO comboDTO = formatPurchasableCreateRequestDataToDTO(data);
+        PurchasableDTO savedCombo = purchasableService.createPurchasable(comboDTO);
+
+        URI locationHeader = URI.create("/purchasables/" + savedCombo.id());
+        ApiResponse response = ApiResponse.createSuccessfulResponse("Combo created successfully.");
+
+        return ResponseEntity.created(locationHeader).body(response.getResponse());
+    }
 
     // remove purchasable
-    // considerar el try para catchear el PurchasableNotFoundException y poder devolver 404 para q front sepa q a donde redirigir
-    //@DeleteMapping("/{purchasableId}")
+    @DeleteMapping("/{purchasableId}")
+    public ResponseEntity<Map<String, Object>> deletePurchasable(@PathVariable long purchasableId) {
+        try {
+            purchasableService.deletePurchasable(purchasableId);
+            return ResponseEntity.noContent().build();
+        } catch (PurchasableNotFoundException e) {
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
+        } catch (PurchasableInUseException e) {
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable is in use and cannot be deleted");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response.getResponse());
+        }
+    }
 
     // update purchasable price
-    //@PatchMapping("/{purchasableId}")
     @PatchMapping("/{purchasableId}")
-    public ResponseEntity<PurchasableDTO> updatePurchasablePrice(
-            @PathVariable Long purchasableId,
-            @RequestBody PurchasableUpdateDTO updateDTO
+    public ResponseEntity<Map<String, Object>> updatePurchasablePrice(
+            @PathVariable long purchasableId,
+            @Valid @RequestBody PurchasableUpdateDTO updateDTO
     ) {
         Optional<PurchasableDTO> updatedPurchasable = purchasableService.updatePurchasable(purchasableId, updateDTO);
 
-        return updatedPurchasable
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        if (updatedPurchasable.isEmpty()) {
+            ApiResponse response = ApiResponse.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
+        }
+
+        ApiResponse response = ApiResponse.createSuccessfulResponseWithResults(List.of(updatedPurchasable.get()));
+        return ResponseEntity.ok().body(response.getResponse());
+    }
+
+    // helpers to format create requests to DTOs
+    private ComboCreateDTO formatPurchasableCreateRequestDataToDTO(ComboCreateRequest comboData) {
+        Map<Long, Integer> productsAmount = comboData.formatProductsAmount();
+        return new ComboCreateDTO(comboData.name(), comboData.description(), comboData.category(), comboData.price(), productsAmount);
+    }
+
+    private ProductCreateDTO formatPurchasableCreateRequestDataToDTO(ProductCreateRequest productData) {
+        Map<Long, Integer> ingredientsAmount = productData.formatIngredientsAmount();
+        return new ProductCreateDTO(productData.name(), productData.description(), productData.category(), productData.price(), ingredientsAmount);
     }
 }

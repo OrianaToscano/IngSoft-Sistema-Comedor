@@ -33,19 +33,33 @@ public class IngredientService {
         return new IngredientDTO(ingredientRepository.save(data.asIngredient()));
     }
 
-    public Optional<IngredientDTO> updateIngredient(long id, IngredientUpdateDTO updateDTO) {
-        return ingredientRepository.findById(id)
-                .map(updateDTO::applyTo)
-                .map(ingredientRepository::save)
-                .map(IngredientDTO::new);
-    }
+    public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO updateDTO) {
+    return ingredientRepository.findById(id)
+            .map(ingredient -> {
+                updateDTO.applyTo(ingredient); 
+                ingredientRepository.save(ingredient);
+                return new IngredientDTO(ingredient);
+            });
+}
 
     public void deleteIngredient(long id) {
         Ingredient ingredient = ingredientRepository.findById(id)
                 .orElseThrow(() -> new IngredientNotFoundException("Ingredient not found"));
-        if (ingredient.hasActiveRelationships()) {
+        if (isIngredientDependentOnProducts(id)) {
             throw new IngredientInUseException("Ingredient is in use");
         }
         ingredientRepository.delete(ingredient);
+    }
+
+    public List<Long> getIngredientDependentProductsIds(long id) {
+        // TODO
+        //  returns a list with the id of each product that depends on the ingredient of the given id
+        return null;
+    }
+
+    private boolean isIngredientDependentOnProducts(long id) {
+        // TODO
+        //  checks if the ingredient is dependent on any product
+        return false;
     }
 }
