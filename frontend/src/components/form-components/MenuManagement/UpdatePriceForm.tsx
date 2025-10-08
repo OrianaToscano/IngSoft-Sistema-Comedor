@@ -2,7 +2,7 @@ import type React from "react"
 import {useState} from "react"
 
 import {PriceUpdateSchema} from "@/models/Purchasable"
-import {ProductAutocomplete} from "./ProductAutocomplete"
+import {PurchasableAutocomplete} from "./PurchasableAutocomplete"
 import {useToast} from "@/hooks/use-toast"
 import {useUpdatePurchasable} from "@/services/PurchasableServices"
 import {ZodError} from "zod"
@@ -48,7 +48,7 @@ export default function UpdatePriceForm() {
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">
-        <ProductAutocomplete
+        <PurchasableAutocomplete
             value={productId}
             onValueChange={setProductId}
             label="Combo o producto a actualizar"

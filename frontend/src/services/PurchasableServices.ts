@@ -93,6 +93,28 @@ export const useCreateProduct = () => {
     });
 };
 
+export const useDeletePurchasable = () => {
+    const getAccessToken = useAccessTokenGetter();
+    const handleResponse = useHandleResponse();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (purchasableId: number) => {
+            const response = await fetch(`${BASE_API_URL}/purchasables/${purchasableId}`, {
+                method: "DELETE", headers: {
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+            });
+
+            if (response.status === 204) {
+                return null;
+            }
+
+            return handleResponse(response, (json: any) => json);
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
+    });
+};
+
 export const useUpdatePurchasable = () => {
     const getAccessToken = useAccessTokenGetter();
     const handleResponse = useHandleResponse();

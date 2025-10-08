@@ -4,7 +4,7 @@ import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSec
 
 import AddComboForm from "@/components/form-components/MenuManagement/AddComboForm"
 import AddProductForm from "@/components/form-components/MenuManagement/AddProductForm"
-import RemoveProductForm from "@/components/form-components/MenuManagement/RemoveProductForm"
+import RemovePurchasableForm from "@/components/form-components/MenuManagement/RemovePurchasableForm"
 import UpdatePriceForm from "@/components/form-components/MenuManagement/UpdatePriceForm"
 
 export const MenuManagementScreen = () => {
@@ -49,7 +49,7 @@ export const MenuManagementScreen = () => {
                                 <p className="text-foreground/80 mb-4 leading-relaxed">
                                     Usa este formulario para eliminar combos o productos obsoletos o no disponibles.
                                 </p>
-                                <RemoveProductForm/>
+                                <RemovePurchasableForm/>
                             </CardContent>
                         </Card>
                     </div>
