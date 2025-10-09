@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useSignup } from "@/services/AuthServices";
+import { UserCreateSchema } from "@/models/User";
+import { ZodError } from "zod";
+
+export default function SignupForm() {
+    const [form, setForm] = useState({
+        username: "",
+        password: "",
+        name: "",
+        surname: "",
+        email: "",
+        age: "",
+        gender: "",
+        address: "",
+    });
+
+    const { toast } = useToast();
+    const signup = useSignup();
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+        setForm({ ...form, [e.target.name]: e.target.value });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const parsed = UserCreateSchema.parse({
+                ...form,
+                age: Number(form.age),
+                role: "ROLE_USER",
+            });
+
+            signup.mutate(parsed, {
+                onSuccess: () =>
+                    toast({ title: "Cuenta creada con éxito", duration: 2000 }),
+                onError: (err) =>
+                    toast({
+                        variant: "destructive",
+                        title: "Error al registrarse",
+                        description: String(err),
+                    }),
+            });
+        } catch (err) {
+            if (err instanceof ZodError) {
+                toast({
+                    variant: "destructive",
+                    title: "Error de validación",
+                    description: err.issues[0]?.message,
+                });
+            }
+        }
+    };
+
+    return (
+        <div className="flex items-center justify-center min-h-screen bg-neutral-950 text-white">
+            <div className="bg-neutral-900 p-10 rounded-2xl shadow-xl w-full max-w-3xl">
+                <h1 className="text-3xl font-semibold text-center mb-8">Crear cuenta</h1>
+
+                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Input label="Nombre de usuario" name="username" value={form.username} onChange={handleChange} />
+                    <Input label="Contraseña" name="password" type="password" value={form.password} onChange={handleChange} />
+                    <Input label="Nombre" name="name" value={form.name} onChange={handleChange} />
+                    <Input label="Apellido" name="surname" value={form.surname} onChange={handleChange} />
+                    <Input label="Correo electrónico" name="email" type="email" value={form.email} onChange={handleChange} />
+                    <Input label="Edad" name="age" type="number" value={form.age} onChange={handleChange} />
+                    <Input label="Género" name="gender" value={form.gender} onChange={handleChange} />
+                    <Input
+                        label="Dirección"
+                        name="address"
+                        value={form.address}
+                        onChange={handleChange}
+                        className="md:col-span-2"
+                    />
+
+                    <div className="md:col-span-2">
+                        <button
+                            type="submit"
+                            className="w-full py-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                        >
+                            {signup.isPending ? "Creando cuenta..." : "Registrarse"}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
+
+function Input({
+                   label,
+                   name,
+                   value,
+                   onChange,
+                   type = "text",
+                   className = "",
+               }: {
+    label: string;
+    name: string;
+    value: string;
+    onChange: React.ChangeEventHandler<HTMLInputElement>;
+    type?: string;
+    className?: string;
+}) {
+    return (
+        <div className={className}>
+            <label className="block mb-2 text-sm font-medium">{label}</label>
+            <input
+                name={name}
+                type={type}
+                value={value}
+                onChange={onChange}
+                required={true}
+                className="w-full px-3 py-2 rounded-md bg-neutral-800 border border-neutral-700 focus:border-green-500 outline-none transition-colors"
+            />
+        </div>
+    );
+}

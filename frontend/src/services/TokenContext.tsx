@@ -1,8 +1,7 @@
-/* eslint-disable react-refresh/only-export-components */
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 
-import { AuthResponse, AuthResponseSchema } from "@/models/Login";
-import { useRefresh } from "@/services/UserServices";
+import { AuthResponse, AuthResponseSchema } from "@/models/User";
+import { useRefresh } from "@/services/AuthServices";
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -37,6 +36,7 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
   return <TokenContext.Provider value={[state, setState]}>{children}</TokenContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useToken() {
   const context = useContext(TokenContext);
   if (context === null) {

@@ -20,6 +20,13 @@ This is a combination of things that can be used as they are, and incredibly con
 ```bash
 npm install
 ```
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md)
+  uses [Babel](https://babeljs.io/) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast
+  Refresh
+
+## Instalación de bibliotecas
+Para que el contenedor compile correctamente, es necesario ejecutar el archivo de bash `install-dependencies.sh`, que se encuentra en esta misma carpeta. La ejecución debe ser por consola, posicionado dentro de la carpeta `/front`.
 
 ### Dev server
 
