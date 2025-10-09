@@ -10,6 +10,8 @@ TP GRUPO 02 INGENIERÍA DE SOFTWARE I
 * [Roles de integrantes](https://docs.google.com/spreadsheets/d/1nNN3aalCnmrsmzeDHoR7umekSY2NNpouln6bVPyo8pI/)
 * [Log de Sprints](https://docs.google.com/document/d/1uGIFkgFbt4TYdaPm5kh46Ortl3wO67jZMkKkZ9WD5nE/)
 * [Endpoints de la API](https://www.notion.so/Endpoints-API-G02-2806f2351c4f80758f41f0f303bd948b?source=copy_link) 
+* [Resultados de los Tests](https://docs.google.com/document/d/14_GOBH4vpg-21AqLnnFTfknIS9y1P1VIiXu-7I21FNE/edit?usp=sharing)
+* [Collection de Postman](https://app.getpostman.com/join-team?invite_code=0f78f2156c9a122c21934ee7f29be86499c9f0bbdeda156ce1b70c329a46e1e1&target_code=98cfb983c7f02cefcabde49840f64d32)
 
 ## Subprojects
 
