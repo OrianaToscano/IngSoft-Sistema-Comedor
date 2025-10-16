@@ -21,7 +21,7 @@ stages:
   - deploy
 
 test-backend:
-  image: maven:3-eclipse-temurin-21
+  image: maven:3.9.9-eclipse-temurin-21
   cache:
     paths:
       - .m2/repository
@@ -36,7 +36,7 @@ test-backend:
     - test-env
 
 test-frontend:
-  image: node:20
+  image: node:22
   cache:
     key:
       files:
