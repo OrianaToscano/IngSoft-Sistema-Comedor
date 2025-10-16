@@ -9,3 +9,7 @@ export const IngredientSchema = z.object({
 });
 
 export type Ingredient = z.infer<typeof IngredientSchema>;
+
+export const IngredientInputSchema = IngredientSchema.omit({id: true});
+
+export type IngredientInput = z.infer<typeof IngredientInputSchema>;

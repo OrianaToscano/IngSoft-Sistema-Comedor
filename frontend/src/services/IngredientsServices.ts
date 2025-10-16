@@ -1,7 +1,7 @@
-import {useQuery} from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {BASE_API_URL} from "@/config/app-query-client";
-import {Ingredient, IngredientSchema} from "@/models/Ingredient.ts";
-import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import {Ingredient, IngredientInput, IngredientInputSchema, IngredientSchema} from "@/models/Ingredient.ts";
+import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext";
 
 
 export function useIngredientStock() {
@@ -26,4 +26,42 @@ export function useIngredientStock() {
             return handleResponse(response, (json) => IngredientSchema.array().parse(json));
         },
     });
+}
+
+
+export function useCreateIngredient() {
+    const getAccessToken = useAccessTokenGetter();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (input: IngredientInput) => {
+            const payload = IngredientInputSchema.parse(input);
+
+            const response = await fetch(`${BASE_API_URL}/ingredients`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+                body: JSON.stringify(payload),
+            });
+
+            await evaluateResponse(response);
+
+            return response.json();
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
+    });
+}
+
+
+async function evaluateResponse(response: Response) {
+    if (!response.ok) {
+        const errorBody = await response.json().catch(() => null);
+
+        if (errorBody) {
+            throw new Error(errorBody.message || `Error ${response.status}: ${JSON.stringify(errorBody)}`);
+        }
+
+        throw new Error(`Error de red o servidor: HTTP ${response.status} (${response.statusText})`);
+    }
 }
