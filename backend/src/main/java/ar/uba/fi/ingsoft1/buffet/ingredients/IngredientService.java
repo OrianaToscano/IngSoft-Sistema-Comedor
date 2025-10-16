@@ -44,9 +44,9 @@ public class IngredientService {
 
     public void deleteIngredient(long id) {
         Ingredient ingredient = ingredientRepository.findById(id)
-                .orElseThrow(() -> new IngredientNotFoundException("Ingredient not found"));
+                .orElseThrow(() -> new IngredientNotFoundException());
         if (isIngredientDependentOnProducts(id)) {
-            throw new IngredientInUseException("Ingredient is in use");
+            throw new IngredientInUseException();
         }
         ingredientRepository.delete(ingredient);
     }

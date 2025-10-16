@@ -1,8 +1,9 @@
 package ar.uba.fi.ingsoft1.buffet.common.exception;
 
 public class PurchasableInUseException extends RuntimeException {
-    // salta cuando se quiere borrar un purchasable con referencias a otros elementos (está en uso)
-    public PurchasableInUseException(String message) {
+    private static final String message = "Cannot delete Purchasable because it is in use.";
+
+    public PurchasableInUseException() {
         super(message);
     }
 }

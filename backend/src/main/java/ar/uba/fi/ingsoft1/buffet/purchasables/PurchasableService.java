@@ -61,9 +61,9 @@ public class PurchasableService {
 
     public void deletePurchasable(long id) {
         Purchasable purchasable = purchasableRepository.findById(id)
-            .orElseThrow(() -> new PurchasableNotFoundException("Cannot delete Purchasable because it does not exist."));
+            .orElseThrow(PurchasableNotFoundException::new);
         if (isProductDependentOnCombos(id)) {
-            throw new PurchasableInUseException("Cannot delete Purchasable because it is in use.");
+            throw new PurchasableInUseException();
         }
         purchasableRepository.delete(purchasable);
     }
