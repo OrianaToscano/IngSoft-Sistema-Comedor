@@ -2,34 +2,45 @@ import type React from "react"
 import {useState} from "react"
 
 import {IngredientAutocomplete} from "./IngredientAutocomplete"
-import {useIngredientStock} from "@/services/IngredientsServices"
+import {useDeleteIngredient} from "@/services/IngredientsServices"
 import {useToast} from "@/hooks/use-toast"
+
+
+const validateDeletionRules = (ingredientId: number | null): string | null => {
+    if (ingredientId === null) {
+        return "Se debe seleccionar un ingrediente a eliminar"
+    }
+    return null
+}
+
 
 export default function RemoveIngredientForm() {
     const [ingredientId, setIngredientId] = useState<number | null>(null)
-    const {data: ingredients} = useIngredientStock()
     const {toast} = useToast()
+
+    const remove = useDeleteIngredient()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (ingredientId === null) {
-            toast({
-                variant: "destructive", title: "Error", description: "Se debe seleccionar un ingrediente a eliminar."
-            })
+        const businessError = validateDeletionRules(ingredientId)
+        if (businessError) {
+            toast({variant: "destructive", title: "Error de Negocio", description: businessError})
             return
         }
 
-        const selectedIngredient = ingredients?.find((p) => p.id === ingredientId)
-        const ingredientName = selectedIngredient?.name || "El ingrediente seleccionado"
-
-        console.log("Remove ingredient with ID:", ingredientId)
-
-        toast({
-            title: "Ingrediente eliminado con éxito", description: `${ingredientName} fue eliminado del inventario.`
+        remove.mutate(ingredientId!, {
+            onSuccess: () => {
+                toast({title: "Ingrediente eliminado correctamente"})
+                setIngredientId(null)
+            }, onError: (error: any) => {
+                toast({
+                    variant: "destructive",
+                    title: "Error al eliminar",
+                    description: String(error?.message ?? "No se pudo conectar al servidor")
+                })
+            }
         })
-
-        setIngredientId(null)
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">
@@ -43,9 +54,9 @@ export default function RemoveIngredientForm() {
         <button
             type="submit"
             className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={ingredientId === null}
+            disabled={remove.isPending || ingredientId === null}
         >
-            Eliminar ingrediente
+            {remove.isPending ? "Eliminando..." : "Eliminar ingrediente"}
         </button>
     </form>)
 }

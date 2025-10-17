@@ -53,6 +53,26 @@ export function useCreateIngredient() {
     });
 }
 
+export function useDeleteIngredient  ()  {
+    const getAccessToken = useAccessTokenGetter();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (ingredientId: number) => {
+            const response = await fetch(`${BASE_API_URL}/ingredients/${ingredientId}`, {
+                method: "DELETE", headers: {
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+            });
+
+            if (response.status === 204) {
+                return null;
+            }
+
+            return response.json();
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
+    });
+}
 
 async function evaluateResponse(response: Response) {
     if (!response.ok) {
