@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
+import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
@@ -34,6 +35,9 @@ public class PurchasableRestControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private JwtService jwtService;
 
     @MockitoBean
     private PurchasableService purchasableService;
