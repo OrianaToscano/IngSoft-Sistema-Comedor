@@ -14,8 +14,11 @@ export const IngredientInputSchema = IngredientSchema.omit({id: true});
 
 export type IngredientInput = z.infer<typeof IngredientInputSchema>;
 
-export const IngredientStockUpdateSchema = z.object({
-    stock: z.number().min(0, "El stock debe ser mayor o igual a cero")
-}).strict();
+export const IngredientStockUpdateSchema = IngredientSchema.omit({
+    id: true,
+    name: true,
+    unit: true,
+    minimumStock: true
+});
 
 export type IngredientStockUpdate = z.infer<typeof IngredientStockUpdateSchema>;
