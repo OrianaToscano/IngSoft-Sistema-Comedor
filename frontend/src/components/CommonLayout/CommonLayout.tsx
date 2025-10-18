@@ -7,7 +7,7 @@ import { useToken } from "@/services/TokenContext";
 
 export const CommonLayout = ({children}: React.PropsWithChildren) => {
     const [tokenState] = useToken();
-    
+
     return (
         <main className="min-h-screen bg-background">
             <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
@@ -62,9 +62,18 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
 const LoggedOutLinks = () => {
     return (
         <>
-            <Link href="/login" className="text-sm font-medium text-primary hover:underline">Log in</Link>
-            <Link href="/signup" className="text-sm font-medium text-primary hover:underline">Sign Up</Link>
-            <Link href={"/ver-menu"} className="text-sm font-medium text-primary hover:underline">
+            <Link href={"/login"}
+                  className="text-sm font-medium text-primary hover:underline">
+                Log in
+            </Link>
+
+            <Link href={"/signup"}
+                  className="text-sm font-medium text-primary hover:underline">
+                Sign up
+            </Link>
+
+            <Link href={"/ver-menu"}
+                  className="text-sm font-medium text-primary hover:underline">
                 Ver menú
             </Link>
         </>
@@ -80,28 +89,30 @@ const LoggedInLinks = () => {
 
     return (
         <>
-            <Link href={"/ver-menu"} className="text-sm font-medium text-primary hover:underline">
+            <Link href={"/ver-menu"}
+                  className="text-sm font-medium text-primary hover:underline">
                 Ver menú
             </Link>
 
-
             <Link href={"/gestionar-stock"}
-                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+                  className="text-sm font-medium text-primary hover:underline">
                 Gestionar stock
             </Link>
 
             <Link href={"/gestionar-menu"}
-                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+                  className="text-sm font-medium text-primary hover:underline">
                 Gestionar menú
             </Link>
 
-            <Link href={"/revisar-stock"}
-                  className="text-sm font-medium text-foreground hover:text-primary hover:underline">
+            <Link href={"/gestionar-inventario"}
+                  className="text-sm font-medium text-primary hover:underline">
                 Gestionar inventario
             </Link>
 
-            <button onClick={logOut}>Log out</button>
-
+            <button onClick={logOut}
+                    className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90">
+                Log out
+            </button>
         </>
     );
 };

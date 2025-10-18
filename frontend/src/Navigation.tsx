@@ -24,7 +24,7 @@ export const Navigation = () => {
                     <Route path="/gestionar-menu">
                         <MenuManagementScreen/>
                     </Route>
-                    <Route path="/revisar-stock">
+                    <Route path="/gestionar-inventario">
                         <StockManagementScreen/>
                     </Route>
                     <Route path="/">
