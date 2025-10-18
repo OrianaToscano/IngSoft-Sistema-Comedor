@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
+import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponseImplementation;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -11,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -33,5 +36,25 @@ class UserRestController {
         return userService.createUser(data)
                 .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
                 .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+    }
+
+    @GetMapping
+    public ResponseEntity<JsonResponse> listUsers() {
+        List<UserDTO> userDTOS = userService.getUsers();
+
+        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponseWithResults(userDTOS);
+        return ResponseEntity.ok().body(response.getResponse());
+    }
+
+    @PatchMapping("/{username}")
+    public ResponseEntity<JsonResponse> promoteUser(
+            @PathVariable String username
+    ) {
+        /*
+        * TODO
+        * conseguir el usuario -> Error si username invalida
+        * ver si el rol del usuario es uno -> service.promote(username) o (userDTO) todavía no lo decido
+        * y si es el otro rol service.demote
+        * */
     }
 }

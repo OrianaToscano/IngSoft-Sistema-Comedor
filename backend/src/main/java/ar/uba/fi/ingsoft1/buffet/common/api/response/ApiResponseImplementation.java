@@ -5,14 +5,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class ApiResponse {
+public class ApiResponseImplementation {
     private final List<Field> json;
 
-    public ApiResponse() {
+    public ApiResponseImplementation() {
         json = new ArrayList<>();
     }
 
-    public ApiResponse(List<Field> startingFields) {
+    public ApiResponseImplementation(List<Field> startingFields) {
         json = new ArrayList<>();
 
         for (Field field : startingFields) {
@@ -24,11 +24,11 @@ public class ApiResponse {
         json.add(field);
     }
 
-    public Map<String, Object> getResponse() {
+    public JsonResponse getResponse() {
         Map<String, Object> response = new HashMap<>();
         fillResponseWithFields(response);
 
-        return response;
+        return (JsonResponse) response;
     }
 
     private void fillResponseWithFields(Map<String, Object> response) {
@@ -37,30 +37,30 @@ public class ApiResponse {
         }
     }
 
-    public static ApiResponse createSuccessfulResponse(String message) {
+    public static ApiResponseImplementation createSuccessfulResponse(String message) {
         List<Field> responseFields = List.of(
                 new Field("message", message),
                 new Field("success", true)
         );
 
-        return new ApiResponse(responseFields);
+        return new ApiResponseImplementation(responseFields);
     }
 
-    public static ApiResponse createSuccessfulResponseWithResults(Object results) {
+    public static ApiResponseImplementation createSuccessfulResponseWithResults(Object results) {
         List<Field> responseFields = List.of(
                 new Field("results", results),
                 new Field("success", true)
         );
 
-        return new ApiResponse(responseFields);
+        return new ApiResponseImplementation(responseFields);
     }
 
-    public static ApiResponse createUnsuccessfulResponse(String message) {
+    public static ApiResponseImplementation createUnsuccessfulResponse(String message) {
         List<Field> responseFields = List.of(
                 new Field("message", message),
                 new Field("success", false)
         );
 
-        return new ApiResponse(responseFields);
+        return new ApiResponseImplementation(responseFields);
     }
 }

@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -76,5 +78,20 @@ class UserService implements UserDetailsService {
         ));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
+    }
+
+    public List<UserDTO> getUsers() {
+        return userRepository.findAll().stream()
+                .map(UserDTO::new)
+                .toList();
+    }
+
+    public Optional<UserDTO> promoteUser() {
+        // TODO
+        // recibe el username y le aumenta el rol
+    }
+    public Optional<UserDTO> demoteUser() {
+        // TODO
+        // recibe el username y le reduce el rol
     }
 }
