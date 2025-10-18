@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
-import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponseImplementation;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
@@ -33,8 +33,8 @@ public class PurchasableRestController {
     @GetMapping
     public ResponseEntity<JsonResponse> listPurchasables() {
         List<PurchasableDTO> purchasableDTOS = purchasableService.getPurchasables();
-        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponseWithResults(purchasableDTOS);
-        return ResponseEntity.ok().body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(purchasableDTOS);
+        return ResponseEntity.ok().body(response);
     }
 
     // Get purchasable by id
@@ -45,12 +45,12 @@ public class PurchasableRestController {
         Optional<PurchasableDTO> purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);
 
         if (purchasableDTOContainer.isEmpty()) {
-            ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
 
-        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer.get()));
-        return ResponseEntity.ok().body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer.get()));
+        return ResponseEntity.ok().body(response);
     }
 
     // add new product
@@ -62,9 +62,9 @@ public class PurchasableRestController {
         PurchasableDTO savedProduct = purchasableService.createPurchasable(productDTO);
 
         URI locationHeader = URI.create("/purchasables/" + savedProduct.id());
-        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponse("Product created successfully.");
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Product created successfully.");
 
-        return ResponseEntity.created(locationHeader).body(response.getResponse());
+        return ResponseEntity.created(locationHeader).body(response);
     }
 
     // add new combo
@@ -76,9 +76,9 @@ public class PurchasableRestController {
         PurchasableDTO savedCombo = purchasableService.createPurchasable(comboDTO);
 
         URI locationHeader = URI.create("/purchasables/" + savedCombo.id());
-        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponse("Combo created successfully.");
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Combo created successfully.");
 
-        return ResponseEntity.created(locationHeader).body(response.getResponse());
+        return ResponseEntity.created(locationHeader).body(response);
     }
 
     // remove purchasable
@@ -88,11 +88,11 @@ public class PurchasableRestController {
             purchasableService.deletePurchasable(purchasableId);
             return ResponseEntity.noContent().build();
         } catch (PurchasableNotFoundException e) {
-            ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } catch (PurchasableInUseException e) {
-            ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Purchasable is in use and cannot be deleted");
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response.getResponse());
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable is in use and cannot be deleted");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
     }
 
@@ -105,12 +105,12 @@ public class PurchasableRestController {
         Optional<PurchasableDTO> updatedPurchasable = purchasableService.updatePurchasable(purchasableId, updateDTO);
 
         if (updatedPurchasable.isEmpty()) {
-            ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response.getResponse());
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
 
-        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponse("Price updated successfully");
-        return ResponseEntity.ok().body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Price updated successfully");
+        return ResponseEntity.ok().body(response);
     }
 
     // helpers to format create requests to DTOs

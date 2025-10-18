@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
-import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponseImplementation;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,8 +42,8 @@ class UserRestController {
     public ResponseEntity<JsonResponse> listUsers() {
         List<UserDTO> userDTOS = userService.getUsers();
 
-        ApiResponseImplementation response = ApiResponseImplementation.createSuccessfulResponseWithResults(userDTOS);
-        return ResponseEntity.ok().body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(userDTOS);
+        return ResponseEntity.ok().body(response);
     }
 
     @PatchMapping("/{username}")

@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.config;
 
-import ar.uba.fi.ingsoft1.buffet.common.api.response.ApiResponseImplementation;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,24 +15,24 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleMethodArgumentInvalid(MethodArgumentNotValidException ex) {
-        ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Invalid arguments supplied: " + ex.getBindingResult().getFieldError().getDefaultMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid arguments supplied: " + ex.getBindingResult().getFieldError().getDefaultMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
-        ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Access is denied");
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Access is denied");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException ex) {
         if ("El precio no puede ser negativo".equals(ex.getMessage())) {
-            ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Price must be equal or greater than zero.");
-            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response.getResponse());
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Price must be equal or greater than zero.");
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
         }
 
-        ApiResponseImplementation response = ApiResponseImplementation.createUnsuccessfulResponse("Invalid request parameters: " + ex.getMessage());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response.getResponse());
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request parameters: " + ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 }
