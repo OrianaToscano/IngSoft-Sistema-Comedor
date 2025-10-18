@@ -1,9 +1,12 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +22,9 @@ import java.util.*;
 
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = PurchasableRestController.class)
@@ -43,7 +46,7 @@ public class PurchasableRestControllerTest {
     private PurchasableService purchasableService;
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = {"ADMIN"})
     void testGetOnePurchasableByIdSuccessfully() throws Exception {
         final long id = 1;
         var dto = createPurchasablesDTO((int) id).getFirst();
@@ -64,8 +67,8 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    @WithMockUser
-    void testGetOnePurchasableByIdWithInvalidParametersFails() throws Exception {
+    @WithMockUser(roles = {"ADMIN"})
+        void testGetOnePurchasableByIdWithInvalidParametersFails() throws Exception {
         final long id = 1;
         var dto = createPurchasablesDTO((int) id).getFirst();
 
@@ -83,7 +86,7 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = {"ADMIN"})
     void testGetPurchasableByIdThatDoesNotExistShouldBeNotFound() throws Exception {
         final long nonexistentId = 1L;
         when(purchasableService.getPurchasableById(nonexistentId)).thenReturn(Optional.empty());
@@ -121,7 +124,7 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    void testGetAllPurchasablesWithInvalidParametersFails() throws Exception {
+        void testGetAllPurchasablesWithInvalidParametersFails() throws Exception {
         final int amount = 10;
         var dtos = createPurchasablesDTO(amount);
 
@@ -140,8 +143,8 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
-    void testPostANewProduct() throws Exception {
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCanPostANewProduct() throws Exception {
         final long id = 1L;
         mockCreateProduct(id, true);
 
@@ -157,8 +160,22 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
-    void testPostANewCombo() throws Exception {
+    @WithMockUser
+    void testStudentCannotPostANewProduct() throws Exception {
+        final long id = 1L;
+        mockCreateCombo(id, true);
+
+        String body = generatePostProductBody();
+
+        mockMvc.perform(post("/purchasables/combos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCanPostANewCombo() throws Exception {
         final long id = 1L;
         mockCreateCombo(id, true);
 
@@ -174,7 +191,21 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
+    @WithMockUser
+    void testStudentCannotPostANewCombo() throws Exception {
+        final long id = 1L;
+        mockCreateCombo(id, true);
+
+        String body = generatePostComboBody();
+
+        mockMvc.perform(post("/purchasables/combos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
     void testPostedPurchasableCanBeFoundInTheGivenLocation() throws Exception {
         final long id = 1L;
         final boolean isAvailable = false;
@@ -202,7 +233,7 @@ public class PurchasableRestControllerTest {
     }
 
     @Test
-    @WithMockUser // TODO: for a future sprint; this test should mock the user for admin role only
+    @WithMockUser(roles = {"ADMIN"})
     void testPostPurchasableBadRequest() throws Exception {
         final long id = 12;
         mockCreateCombo(id, true);
@@ -215,6 +246,132 @@ public class PurchasableRestControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Invalid request body."));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCanUpdateProductPrice() throws Exception {
+        final long id = 1L;
+        final boolean isAvailable = true;
+        final float newPrice = TEST_PRICE_MULTIPLIER * 10;
+
+        mockCreateProduct(id, isAvailable);
+        mockUpdateProduct(id, newPrice, isAvailable);
+
+        String body = generatePostProductBody();
+        mockMvc.perform(post("/purchasables/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        String updateBody = "{\"newPrice\": %.2f}".formatted(newPrice);
+
+        mockMvc.perform(patch("/purchasables/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Price updated successfully"));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testCannotUpdatePriceIfSmallerThanZero() throws Exception {
+        final long id = 2L;
+        final boolean isAvailable = true;
+        final float newPrice = -TEST_PRICE_MULTIPLIER;
+
+        mockCreateProduct(id, isAvailable);
+
+        String body = generatePostProductBody();
+        mockMvc.perform(post("/purchasables/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        when(purchasableService.updatePurchasable(id, new PurchasableUpdateDTO(Optional.of(newPrice))))
+                .thenThrow(new IllegalArgumentException("El precio no puede ser negativo"));
+
+        String updateBody = "{\"newPrice\": %.2f}".formatted(newPrice);
+
+        mockMvc.perform(patch("/purchasables/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateBody))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Price must be equal or greater than zero."));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testUpdateProductThatDoesntExistFails() throws Exception {
+        final long id = 1L;
+        final float newPrice = TEST_PRICE_MULTIPLIER*10;
+
+        String updateBody = "{\"newPrice\": %.2f}".formatted(newPrice);
+
+        mockMvc.perform(patch("/purchasables/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateBody))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Purchasable not found"));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCanDeleteProduct() throws Exception {
+        final long id = 1L;
+        final boolean isAvailable = true;
+
+        mockCreateProduct(id, isAvailable);
+
+        mockMvc.perform(delete("/purchasables/" + id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Product deleted successfully"));
+    }
+
+    @Test
+    @WithMockUser
+    void testStudentCannotDeleteProduct() throws Exception {
+        final long id = 1L;
+        final boolean isAvailable = true;
+
+        mockCreateProduct(id, isAvailable);
+
+        mockMvc.perform(delete("/purchasables/" + id))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testDeleteProductThatDoesntExistFails() throws Exception {
+        final long id = 1L;
+
+        doThrow(PurchasableNotFoundException.class).when(purchasableService).deletePurchasable(id);
+
+        mockMvc.perform(delete("/purchasables/" + id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testDeleteProductUsedInComboFails() throws Exception {
+        long idCombo = 1L;
+        long idProduct = 2L;
+
+        mockCreateCombo(idCombo, true);
+        mockCreateProduct(idProduct, true);
+
+        doThrow(PurchasableInUseException.class).when(purchasableService).deletePurchasable(idProduct);
+
+        mockMvc.perform(delete("/purchasables/" + idProduct))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Cannot delete Product because it is used in Combos"));
     }
 
     private String generatePostProductBody() {
@@ -267,6 +424,14 @@ public class PurchasableRestControllerTest {
 
         when(purchasableService.createPurchasable(new ProductCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
                 .thenReturn(dto);
+
+        return dto;
+    }
+
+    private PurchasableDTO mockUpdateProduct (long id, float newPrice, boolean isAvailable) {
+        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, newPrice, isAvailable);
+
+        when(purchasableService.updatePurchasable(id, new PurchasableUpdateDTO(Optional.of(newPrice)))).thenReturn(Optional.of(dto));
 
         return dto;
     }

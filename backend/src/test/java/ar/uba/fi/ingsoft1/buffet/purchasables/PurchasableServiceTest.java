@@ -189,6 +189,17 @@ public class PurchasableServiceTest {
     }
 
     @Test
+    void testUpdatePriceFailsIfPriceSmallerThanZero() {
+        Purchasable purchasable = purchasables.getFirst();
+        Float purchasablePrice = purchasable.getPrice();
+        Float newPrice = -purchasablePrice;
+
+        PurchasableUpdateDTO updateDTO = new PurchasableUpdateDTO(Optional.of(newPrice));
+
+        assertThrows(IllegalArgumentException.class, () -> purchasableService.updatePurchasable(purchasable.getId(), updateDTO));
+    }
+
+    @Test
     void testCorrectlyDeletingAPurchasable() {
         long purchasableId = purchasables.getLast().getId();
 

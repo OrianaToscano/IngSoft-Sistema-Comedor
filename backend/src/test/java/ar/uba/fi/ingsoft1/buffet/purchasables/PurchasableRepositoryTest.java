@@ -101,6 +101,17 @@ public class PurchasableRepositoryTest {
         this.confirmDeletionCorrectly(combo);
     }
 
+    @Test
+    void testUpdatingAProductCorrectlyModifiesPrice() {
+        purchasableRepository.save(hamburger);
+        float oldPrice = hamburger.getPrice();
+        float newPrice = oldPrice * 2;
+
+        hamburger.setPrice(newPrice);
+        assertEquals(newPrice, hamburger.getPrice());
+    }
+
+
     private void saveAllProducts() {
         purchasableRepository.save(hamburger);
         purchasableRepository.save(frenchFries);
