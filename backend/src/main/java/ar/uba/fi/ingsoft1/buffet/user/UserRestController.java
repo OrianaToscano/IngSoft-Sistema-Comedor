@@ -51,10 +51,11 @@ class UserRestController {
             @PathVariable String username
     ) {
         /*
-        * TODO
-        * conseguir el usuario -> Error si username invalida
-        * ver si el rol del usuario es uno -> service.promote(username) o (userDTO) todavía no lo decido
-        * y si es el otro rol service.demote
-        * */
+         * TODO
+         * conseguir el usuario -> Error si username invalida
+         * ver si el rol del usuario es uno -> service.promote(username) o (userDTO) todavía no lo decido
+         * y si es el otro rol service.demote
+         * */
+        return ResponseEntity.ok().body(new JsonResponse());
     }
 }

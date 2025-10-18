@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,12 +39,17 @@ class UserService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository
-                .findByUsername(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> {
                     var msg = String.format("Username '%s' not found", username);
                     return new UsernameNotFoundException(msg);
                 });
+
+        return org.springframework.security.core.userdetails.User
+                .withUsername(user.username())
+                .password(user.password())
+                .authorities("ROLE_" + user.getRole())
+                .build();
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
@@ -89,9 +93,12 @@ class UserService implements UserDetailsService {
     public Optional<UserDTO> promoteUser() {
         // TODO
         // recibe el username y le aumenta el rol
+        return Optional.empty();
     }
+    
     public Optional<UserDTO> demoteUser() {
         // TODO
         // recibe el username y le reduce el rol
+        return Optional.empty();
     }
 }
