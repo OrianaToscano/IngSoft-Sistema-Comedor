@@ -1,6 +1,13 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {BASE_API_URL} from "@/config/app-query-client";
-import {Ingredient, IngredientInput, IngredientInputSchema, IngredientSchema} from "@/models/Ingredient.ts";
+import {
+    Ingredient,
+    IngredientSchema,
+    IngredientInput,
+    IngredientInputSchema,
+    IngredientStockUpdate,
+    IngredientStockUpdateSchema
+} from "@/models/Ingredient";
 import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext";
 
 
@@ -53,14 +60,16 @@ export function useCreateIngredient() {
     });
 }
 
-export function useDeleteIngredient  ()  {
+
+export function useDeleteIngredient() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (ingredientId: number) => {
             const response = await fetch(`${BASE_API_URL}/ingredients/${ingredientId}`, {
-                method: "DELETE", headers: {
+                method: "DELETE",
+                headers: {
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
             });
@@ -73,6 +82,30 @@ export function useDeleteIngredient  ()  {
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
     });
 }
+
+
+export function useUpdateIngredient() {
+    const getAccessToken = useAccessTokenGetter();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (payload: { id: number; data: IngredientStockUpdate }) => {
+            const parsed = IngredientStockUpdateSchema.parse(payload.data);
+
+            const response = await fetch(`${BASE_API_URL}/ingredients/${payload.id}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+                body: JSON.stringify(parsed),
+            });
+
+            return response.json();
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
+    });
+}
+
 
 async function evaluateResponse(response: Response) {
     if (!response.ok) {
