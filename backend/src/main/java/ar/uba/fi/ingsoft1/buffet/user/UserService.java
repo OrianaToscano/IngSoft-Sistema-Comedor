@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,18 +88,48 @@ class UserService implements UserDetailsService {
     public List<UserDTO> getUsers() {
         return userRepository.findAll().stream()
                 .map(UserDTO::new)
+                .filter(userDTO -> !userDTO.role().equals(SecurityConfig.ADMIN_ROLE))
                 .toList();
     }
 
-    public Optional<UserDTO> promoteUser() {
-        // TODO
-        // recibe el username y le aumenta el rol
-        return Optional.empty();
+    public Optional<UserDTO> getUserByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .map(UserDTO::new);
+    }
+
+    public UserDTO updateRole(UserDTO user) {
+        Optional<UserDTO> maybeUser = null;
+
+        switch (user.role()) {
+            case SecurityConfig.USER_ROLE:
+                maybeUser = promoteUser(user.username());
+                break;
+            case SecurityConfig.EMPLOYEE_ROLE:
+                maybeUser = demoteUser(user.username());
+                break;
+        }
+        assert maybeUser != null;
+        return maybeUser.get();
+    }
+
+
+    private Optional<UserDTO> promoteUser(String username) {
+        return userRepository.findByUsername(username)
+                .map(user -> {
+                    user.setRole(SecurityConfig.EMPLOYEE_ROLE);
+                    return user;
+                        })
+                .map(userRepository::save)
+                .map(UserDTO::new);
     }
     
-    public Optional<UserDTO> demoteUser() {
-        // TODO
-        // recibe el username y le reduce el rol
-        return Optional.empty();
+    private Optional<UserDTO> demoteUser(String username) {
+        return userRepository.findByUsername(username)
+                .map(user -> {
+                    user.setRole(SecurityConfig.USER_ROLE);
+                    return user;
+                })
+                .map(userRepository::save)
+                .map(UserDTO::new);
     }
 }

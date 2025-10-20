@@ -79,6 +79,10 @@ public class User implements UserDetails, UserCredentials {
         return address;
     }
 
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     // NO BORRAR
     // Parecen innecesarios, pero lo son para que implementen la interfaz de UserDetails y UserCredentials
     @Override

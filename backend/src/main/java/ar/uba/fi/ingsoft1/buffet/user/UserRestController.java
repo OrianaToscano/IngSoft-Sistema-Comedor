@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -14,6 +15,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
@@ -50,12 +52,15 @@ class UserRestController {
     public ResponseEntity<JsonResponse> promoteUser(
             @PathVariable String username
     ) {
-        /*
-         * TODO
-         * conseguir el usuario -> Error si username invalida
-         * ver si el rol del usuario es uno -> service.promote(username) o (userDTO) todavía no lo decido
-         * y si es el otro rol service.demote
-         * */
-        return ResponseEntity.ok().body(new JsonResponse());
+        UserDTO user = userService.getUserByUsername(username).get();
+
+        if (user.role().equals(SecurityConfig.ADMIN_ROLE)) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Cannot demote neither promote user");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
+        user = userService.updateRole(user);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(user);
+        return ResponseEntity.ok().body(response);
     }
 }
