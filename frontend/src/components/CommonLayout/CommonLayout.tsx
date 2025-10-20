@@ -1,12 +1,10 @@
 import React from "react";
-import {Link} from "wouter";
 
 import {ErrorBoundary} from "@/components/ErrorBoundary/ErrorBoundary";
-import { useToken } from "@/services/TokenContext";
 
+import { Navbar } from "@/components/Navbars/Navbar";
 
 export const CommonLayout = ({children}: React.PropsWithChildren) => {
-    const [tokenState] = useToken();
 
     return (
         <main className="min-h-screen bg-background">
@@ -18,7 +16,7 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
                             <p className="text-muted-foreground mt-1">Facultad de Ingeniería</p>
                         </div>
                         <nav className="flex items-center gap-6">
-                            {tokenState.state === "LOGGED_OUT" ? <LoggedOutLinks /> : <LoggedInLinks />}
+                            <Navbar />
                         </nav>
                     </div>
                 </div>
@@ -55,64 +53,5 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
                 </div>
             </footer>
         </main>
-    );
-};
-
-
-const LoggedOutLinks = () => {
-    return (
-        <>
-            <Link href={"/login"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Log in
-            </Link>
-
-            <Link href={"/signup"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Sign up
-            </Link>
-
-            <Link href={"/ver-menu"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Ver menú
-            </Link>
-        </>
-    );
-};
-
-const LoggedInLinks = () => {
-    const [, setTokenState] = useToken();
-
-    const logOut = () => {
-        setTokenState({ state: "LOGGED_OUT" });
-    };
-
-    return (
-        <>
-            <Link href={"/ver-menu"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Ver menú
-            </Link>
-
-            <Link href={"/gestionar-stock"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Gestionar stock
-            </Link>
-
-            <Link href={"/gestionar-menu"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Gestionar menú
-            </Link>
-
-            <Link href={"/gestionar-inventario"}
-                  className="text-sm font-medium text-primary hover:underline">
-                Gestionar inventario
-            </Link>
-
-            <button onClick={logOut}
-                    className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90">
-                Log out
-            </button>
-        </>
     );
 };

@@ -1,0 +1,37 @@
+export class NavbarBuilder {
+  private links: { label: string; to: string }[] = [];
+
+  buildLogIn() {
+    this.links.push({ label: "Log in", to: "/login"})
+    return this
+  }
+
+  buildSignUp() {
+    this.links.push({ label: "Sign up", to: "/signup"})
+    return this
+  }
+
+  buildMenu() {
+    this.links.push({ label: "Ver menú", to: "/menu"})
+    return this;
+  }
+
+  buildStockManagement() {
+    this.links.push({ label: "Gestionar stock", to: "/gestionar-stock"})
+    return this;
+  }
+
+  buildMenuManagement() {
+    this.links.push({ label: "Gestionar menú", to: "/gestionar-menu"})
+    return this;
+  }
+
+  buildInventoryManagement() {
+    this.links.push({ label: "Gestionar inventario", to: "/gestionar-inventario"})
+    return this;
+  }
+
+  make() {
+    return this.links;
+  }
+}
