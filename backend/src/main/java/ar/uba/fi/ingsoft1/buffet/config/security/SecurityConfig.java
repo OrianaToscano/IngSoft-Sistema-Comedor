@@ -26,7 +26,7 @@ public class SecurityConfig {
     public static final String EMPLOYEE_ROLE = "EMPLOYEE";
     public static final String ADMIN_ROLE = "ADMIN";
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/sessions", "/purchasables"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/sessions", "/purchasables", "/password-resets"};
 
     private final JwtAuthFilter authFilter;
 

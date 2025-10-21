@@ -100,6 +100,10 @@ public class User implements UserDetails, UserCredentials {
         return this.username;
     }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     @Override
     public String getPassword() {
         return this.password;
