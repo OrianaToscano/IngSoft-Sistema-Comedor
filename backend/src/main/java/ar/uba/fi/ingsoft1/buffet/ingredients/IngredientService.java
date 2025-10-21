@@ -2,9 +2,13 @@ package ar.uba.fi.ingsoft1.buffet.ingredients;
 
 import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientInUseException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientNotFoundException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientUpdateDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +25,20 @@ public class IngredientService {
 
     public List<IngredientDTO> getIngredients() {
         return ingredientRepository.findAll().stream()
+                .filter(Ingredient::isActive)
                 .map(IngredientDTO::new)
                 .toList();
     }
 
     public Optional<IngredientDTO> getIngredientById(long id) {
-        return ingredientRepository.findById(id).map(IngredientDTO::new);
+
+        Optional<Ingredient> ingredient = ingredientRepository.findById(id);
+
+        if (cannotFindIngredient(ingredient)) {
+            throw new PurchasableNotFoundException();
+        }
+
+        return ingredient.map(IngredientDTO::new);
     }
 
     public IngredientDTO createIngredient(IngredientCreateDTO data) {
@@ -40,15 +52,29 @@ public class IngredientService {
                 ingredientRepository.save(ingredient);
                 return new IngredientDTO(ingredient);
             });
-}
+    }
 
     public void deleteIngredient(long id) {
-        Ingredient ingredient = ingredientRepository.findById(id)
-                .orElseThrow(() -> new IngredientNotFoundException());
+        IngredientDTO ingredientDTO = getIngredientById(id).get();
+
         if (isIngredientDependentOnProducts(id)) {
             throw new IngredientInUseException();
         }
-        ingredientRepository.delete(ingredient);
+
+        logicallyDeleteIngredient(ingredientDTO);
+    }
+
+    private boolean cannotFindIngredient(Optional<Ingredient> ingredient) {
+        return !(ingredient.isPresent() && ingredient.get().isActive());
+    }
+
+    private void logicallyDeleteIngredient(IngredientDTO ingredientDTO) {
+        ingredientRepository.findById(ingredientDTO.id())
+                .map( ingredient -> {
+                    ingredient.logicallyDelete();
+                    return ingredient;
+                })
+                .map(ingredientRepository::save);
     }
 
     public List<Long> getIngredientDependentProductsIds(long id) {

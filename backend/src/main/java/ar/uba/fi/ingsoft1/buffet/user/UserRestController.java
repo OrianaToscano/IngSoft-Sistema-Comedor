@@ -49,7 +49,7 @@ class UserRestController {
     }
 
     @PatchMapping("/{username}")
-    public ResponseEntity<JsonResponse> promoteUser(
+    public ResponseEntity<JsonResponse> updateUserRole(
             @PathVariable String username
     ) {
         UserDTO user = userService.getUserByUsername(username).get();

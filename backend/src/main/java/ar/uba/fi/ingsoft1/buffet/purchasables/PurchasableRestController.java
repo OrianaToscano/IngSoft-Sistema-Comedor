@@ -84,16 +84,10 @@ public class PurchasableRestController {
     // remove purchasable
     @DeleteMapping("/{purchasableId}")
     public ResponseEntity<JsonResponse> deletePurchasable(@PathVariable long purchasableId) {
-        try {
-            purchasableService.deletePurchasable(purchasableId);
-            return ResponseEntity.noContent().build();
-        } catch (PurchasableNotFoundException e) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        } catch (PurchasableInUseException e) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable is in use and cannot be deleted");
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
+        purchasableService.deletePurchasable(purchasableId);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Purchasable deleted successfully");
+        return ResponseEntity.ok().body(response);
     }
 
     // update purchasable price

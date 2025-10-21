@@ -25,11 +25,14 @@ public class Ingredient {
 
     private int minimumStock;
 
+    private Boolean active;
+
     public Ingredient(String name, int stock, String unit, int minimumStock) {
         this.name = name;
         this.unit = unit;
         this.minimumStock = minimumStock;
         this.stock = stock;
+        this.active = true;
     }
 
     public long getId() {
@@ -58,5 +61,13 @@ public class Ingredient {
 
     public int getMinimumStock() {
         return minimumStock;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void logicallyDelete() {
+        this.active = false;
     }
 }

@@ -28,12 +28,19 @@ public class PurchasableService {
 
     public List<PurchasableDTO> getPurchasables() {
         return purchasableRepository.findAll().stream()
+                .filter(Purchasable::isActive)
                 .map(PurchasableDTO::new)
                 .toList();
     }
 
     public Optional<PurchasableDTO> getPurchasableById(long id) {
-        return purchasableRepository.findById(id).map(PurchasableDTO::new);
+        Optional<Purchasable> purchasable = purchasableRepository.findById(id);
+
+        if (cannotFindPurchasable(purchasable)) {
+            throw new PurchasableNotFoundException();
+        }
+
+        return purchasable.map(PurchasableDTO::new);
     }
 
     public PurchasableDTO createPurchasable(ComboCreateDTO data) {
@@ -60,12 +67,26 @@ public class PurchasableService {
     }
 
     public void deletePurchasable(long id) {
-        Purchasable purchasable = purchasableRepository.findById(id)
-            .orElseThrow(PurchasableNotFoundException::new);
+        PurchasableDTO purchasableDTO = getPurchasableById(id).get();
+
         if (isProductDependentOnCombos(id)) {
             throw new PurchasableInUseException();
         }
-        purchasableRepository.delete(purchasable);
+
+        logicallyDeletePurchasable(purchasableDTO);
+    }
+
+    private boolean cannotFindPurchasable(Optional<Purchasable> purchasable) {
+        return !(purchasable.isPresent() && purchasable.get().isActive());
+    }
+
+    private void logicallyDeletePurchasable(PurchasableDTO purchasableDTO) {
+        purchasableRepository.findById(purchasableDTO.id())
+                .map( purchasable -> {
+                    purchasable.logicallyDelete();
+                    return purchasable;
+                })
+                .map(purchasableRepository::save);
     }
 
 
