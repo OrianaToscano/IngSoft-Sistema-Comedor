@@ -10,7 +10,8 @@ export function useGetUsers() {
     const getAccessToken = useAccessTokenGetter();
 
     return useQuery({
-        queryKey: ["users"], queryFn: async (): Promise<User[]> => {
+        queryKey: ["users"],
+        queryFn: async (): Promise<User[]> => {
             const url = `${BASE_API_URL}/users`;
             const options = {
                 method: "GET",
@@ -19,9 +20,7 @@ export function useGetUsers() {
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
             };
-
             const data = await fetchApi(url, options);
-
             return UserSchema.array().parse(data.results);
         },
     });
@@ -41,12 +40,7 @@ export function useUpdateRole() {
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
             };
-
             return fetchApi(url, options);
-        },
-
-        onSuccess: () => {
-            qc.invalidateQueries({queryKey: ["users"]});
-        },
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["users"]}),
     });
 }

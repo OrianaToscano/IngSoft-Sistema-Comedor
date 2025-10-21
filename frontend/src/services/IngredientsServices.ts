@@ -2,35 +2,32 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {BASE_API_URL} from "@/config/app-query-client";
 import {
     Ingredient,
-    IngredientSchema,
     IngredientInput,
     IngredientInputSchema,
+    IngredientSchema,
     IngredientStockUpdate,
     IngredientStockUpdateSchema
 } from "@/models/Ingredient";
-import {useAccessTokenGetter, useHandleResponse} from "@/services/TokenContext";
+import {useAccessTokenGetter} from "@/services/TokenContext";
+import {fetchApi} from "@/lib/api";
 
 
 export function useIngredientStock() {
     const getAccessToken = useAccessTokenGetter();
-    const handleResponse = useHandleResponse();
 
     return useQuery({
         queryKey: ["ingredients"],
         queryFn: async (): Promise<Ingredient[]> => {
-            const response = await fetch(BASE_API_URL + "/ingredients", {
+            const url = `${BASE_API_URL}/ingredients`;
+            const options = {
                 method: "GET",
                 headers: {
                     Accept: "application/json",
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
-            return handleResponse(response, (json) => IngredientSchema.array().parse(json));
+            };
+            const data = await fetchApi(url, options);
+            return IngredientSchema.array().parse(data.results);
         },
     });
 }
@@ -43,19 +40,16 @@ export function useCreateIngredient() {
     return useMutation({
         mutationFn: async (input: IngredientInput) => {
             const payload = IngredientInputSchema.parse(input);
-
-            const response = await fetch(`${BASE_API_URL}/ingredients`, {
+            const url = `${BASE_API_URL}/ingredients`;
+            const options = {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
                 body: JSON.stringify(payload),
-            });
-
-            await evaluateResponse(response);
-
-            return response.json();
+            };
+            return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
     });
 }
@@ -67,18 +61,14 @@ export function useDeleteIngredient() {
 
     return useMutation({
         mutationFn: async (ingredientId: number) => {
-            const response = await fetch(`${BASE_API_URL}/ingredients/${ingredientId}`, {
+            const url = `${BASE_API_URL}/ingredients/${ingredientId}`;
+            const options = {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
-            });
-
-            if (response.status === 204) {
-                return null;
-            }
-
-            return response.json();
+            };
+            return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
     });
 }
@@ -91,30 +81,16 @@ export function useUpdateIngredient() {
     return useMutation({
         mutationFn: async (payload: { id: number; data: IngredientStockUpdate }) => {
             const parsed = IngredientStockUpdateSchema.parse(payload.data);
-
-            const response = await fetch(`${BASE_API_URL}/ingredients/${payload.id}`, {
+            const url = `${BASE_API_URL}/ingredients/${payload.id}`;
+            const options = {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
                 body: JSON.stringify(parsed),
-            });
-
-            return response.json();
+            };
+            return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["ingredients"]}),
     });
-}
-
-
-async function evaluateResponse(response: Response) {
-    if (!response.ok) {
-        const errorBody = await response.json().catch(() => null);
-
-        if (errorBody) {
-            throw new Error(errorBody.message || `Error ${response.status}: ${JSON.stringify(errorBody)}`);
-        }
-
-        throw new Error(`Error de red o servidor: HTTP ${response.status} (${response.statusText})`);
-    }
 }

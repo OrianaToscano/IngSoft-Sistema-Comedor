@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.ingredients;
 
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientUpdateDTO;
@@ -21,9 +23,10 @@ public class IngredientRestController {
     private final IngredientService ingredientService;
 
     @GetMapping
-    @ResponseStatus(HttpStatus.OK)
-    public List<IngredientDTO> listIngredients() {
-        return ingredientService.getIngredients();
+    public ResponseEntity<JsonResponse> listIngredients() {
+        List<IngredientDTO> IngredientDTOS = ingredientService.getIngredients();
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(IngredientDTOS);
+        return ResponseEntity.ok().body(response);
     }
 
     @GetMapping("/{ingredientId}")

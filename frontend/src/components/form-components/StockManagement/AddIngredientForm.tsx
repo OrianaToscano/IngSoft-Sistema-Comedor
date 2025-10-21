@@ -101,9 +101,9 @@ export default function AddIngredientForm() {
 
     return (<form onSubmit={handleSubmit} className="space-y-4">
         <div>
-            <label className="block text-sm font-medium mb-1" htmlFor="name">Nombre</label>
+            <label className="block text-sm font-medium mb-1" htmlFor="ingredientName">Nombre</label>
             <input
-                id="name"
+                id="ingredientName"
                 type="text"
                 className="border rounded-md p-2 w-full"
                 value={name}
@@ -113,7 +113,7 @@ export default function AddIngredientForm() {
         </div>
 
         <div>
-            <label className="block text-sm font-medium mb-1" htmlFor="price">Stock</label>
+            <label className="block text-sm font-medium mb-1" htmlFor="stock">Stock</label>
             <input
                 id="stock"
                 type="number"
@@ -132,7 +132,7 @@ export default function AddIngredientForm() {
         />
 
         <div>
-            <label className="block text-sm font-medium mb-1" htmlFor="price">Stock mínimo</label>
+            <label className="block text-sm font-medium mb-1" htmlFor="minimumStock">Stock mínimo</label>
             <input
                 id="minimumStock"
                 type="number"
