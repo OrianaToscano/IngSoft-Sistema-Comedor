@@ -28,6 +28,7 @@ export class NavbarDirector {
       .buildStockManagement()
       .buildMenuManagement()
       .buildInventoryManagement()
+      .buildEmployeeManagement()
       .make();
   }
 }

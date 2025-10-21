@@ -31,6 +31,11 @@ export class NavbarBuilder {
     return this;
   }
 
+  buildEmployeeManagement() {
+    this.links.push({ label: "Gestionar empleados", to: "/gestionar-empleados"})
+    return this;
+  }
+
   make() {
     return this.links;
   }

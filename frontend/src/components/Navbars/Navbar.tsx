@@ -2,6 +2,7 @@ import { useRole } from "@/hooks/use-role";
 import { LoggedOutNavbar } from "@/components/Navbars/LoggedOutNavbar";
 import { NavbarCreator } from "@/components/Navbars/NavbarCreator";
 import { NavbarDirector } from "@/lib/navbar/navbarDirector.ts";
+import { ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_USER } from "@/config/roles";
 
 export const Navbar = () => {
   const role = useRole();
@@ -11,13 +12,13 @@ export const Navbar = () => {
   let navbarLinks;
 
   switch (role) {
-    case "ADMIN":
+    case ROLE_ADMIN:
       navbarLinks = NavbarDirector.createAdminNavbar();
       break;
-    case "EMPLOYEE":
+    case ROLE_EMPLOYEE:
       navbarLinks = NavbarDirector.createEmployeeNavbar();
       break;
-    case "USER":
+    case ROLE_USER:
     default:
       navbarLinks = NavbarDirector.createUserNavbar();
   }

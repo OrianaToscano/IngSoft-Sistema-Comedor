@@ -1,0 +1,52 @@
+import {useAccessTokenGetter} from "@/services/TokenContext";
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+
+import {BASE_API_URL} from "@/config/app-query-client";
+import {User, UserSchema} from "@/models/User";
+import {fetchApi} from "@/lib/api";
+
+
+export function useGetUsers() {
+    const getAccessToken = useAccessTokenGetter();
+
+    return useQuery({
+        queryKey: ["users"], queryFn: async (): Promise<User[]> => {
+            const url = `${BASE_API_URL}/users`;
+            const options = {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+            };
+
+            const data = await fetchApi(url, options);
+
+            return UserSchema.array().parse(data.results);
+        },
+    });
+}
+
+
+export function useUpdateRole() {
+    const getAccessToken = useAccessTokenGetter();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (payload: { username: string }) => {
+            const url = `${BASE_API_URL}/users/${payload.username}`;
+            const options = {
+                method: "PATCH",
+                headers: {
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+            };
+
+            return fetchApi(url, options);
+        },
+
+        onSuccess: () => {
+            qc.invalidateQueries({queryKey: ["users"]});
+        },
+    });
+}

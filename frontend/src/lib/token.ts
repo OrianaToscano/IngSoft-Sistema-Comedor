@@ -1,6 +1,8 @@
+import { ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_USER } from "@/config/roles";
+
 export interface DecodedToken {
   sub: string;
-  role: "USER" | "EMPLOYEE" | "ADMIN";
+  role: typeof ROLE_USER | typeof ROLE_EMPLOYEE | typeof ROLE_ADMIN;
   exp: number;
 }
 

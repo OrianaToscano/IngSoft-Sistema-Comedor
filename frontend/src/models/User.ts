@@ -27,3 +27,16 @@ export const AuthResponseSchema = z.object({
 });
 
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
+
+export const UserSchema = z.object({
+    address: z.string(),
+    age: z.number(),
+    email: z.string(),
+    gender: z.string(),
+    name: z.string(),
+    role: z.string(),
+    surname: z.string(),
+    username: z.string(),
+});
+
+export type User = z.infer<typeof UserSchema>;
