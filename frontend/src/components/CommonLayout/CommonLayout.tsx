@@ -44,7 +44,7 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
                         <div>
                             <h3 className="font-semibold mb-2 text-foreground">Contacto</h3>
                             <p className="text-muted-foreground leading-relaxed">
-                                stock@facultad.edu
+                                is1.g02.comedor@gmail.com
                                 <br/>
                                 Tel: +34 123 456 789
                             </p>

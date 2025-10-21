@@ -40,3 +40,16 @@ export const UserSchema = z.object({
 });
 
 export type User = z.infer<typeof UserSchema>;
+
+export const ForgotPasswordSchema = z.object({
+    email: z.email("Ingresá un email válido"),
+});
+
+export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;
+
+export const ChangePasswordSchema = z.object({
+    token: z.string().min(1, "Token inválido"),
+    newPassword: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+});
+
+export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>;
