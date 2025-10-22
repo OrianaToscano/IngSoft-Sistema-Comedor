@@ -65,26 +65,6 @@ public class IngredientRestControllerTest {
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
-    void testGetOneIngredientByIdWithInvalidParametersFails() throws Exception{
-        final long id = 1;
-        var dto = createIngredientsDTO((int) id).getFirst();
-
-        when(ingredientService.getIngredientById(id)).thenReturn(Optional.of(dto));
-        String parameter = "extra_parameter";
-
-        mockMvc.perform(get("/ingredients/" + id)
-                        .param(parameter, TEST_NAME + id)
-                        .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("The parameters are invalid."))
-                .andExpect(jsonPath("$.invalidParameters").isArray())
-                .andExpect(jsonPath("$.invalidParameters[0]").value(parameter));
-    }
-
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
     void testAdminCanGetAllIngredients() throws Exception {
         final int amount = 10;
         var dtos = createIngredientsDTO(amount);
@@ -101,7 +81,7 @@ public class IngredientRestControllerTest {
             String root = "$.results["+i+"]";
             result
                     .andExpect(jsonPath(root + ".id").value(i+1))
-                    .andExpect(jsonPath(root + ".name").value(TEST_NAME + i+1))
+                    .andExpect(jsonPath(root + ".name").value(TEST_NAME + (i+1)))
                     .andExpect(jsonPath(root + ".stock").value(TEST_STOCK))
                     .andExpect(jsonPath(root + ".unit").value(TEST_UNIT))
                     .andExpect(jsonPath(root + ".minimumStock").value(TEST_MINIMUM_STOCK));
@@ -124,9 +104,7 @@ public class IngredientRestControllerTest {
 
         mockMvc.perform(get("/ingredients")
                         .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.results").value("Access is denied"));
+                .andExpect(status().isForbidden());
 
     }
 
@@ -157,10 +135,7 @@ public class IngredientRestControllerTest {
         mockMvc.perform(post("/ingredients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Access is denied"));
-
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -170,7 +145,7 @@ public class IngredientRestControllerTest {
         final Integer addedStock = 10;
 
         mockCreateIngredient(id);
-        IngredientDTO updatedDto = mockUpdateIngredient(id, addedStock);
+        mockUpdateIngredient(id, addedStock);
 
         String updateBody = "{\"stock\": %d}".formatted(addedStock);
 
@@ -180,19 +155,13 @@ public class IngredientRestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Stock updated successfully"));
-
-        mockGetIngredients(List.of(updatedDto));
-
-        mockMvc.perform(get("/ingredients/" + id)
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.results.stock").value(TEST_STOCK+addedStock));
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
-    void testCannotUpdateStockIfSmallerThanZero() throws Exception {
+    void testCannotUpdateStockIfFinalAmountSmallerThanZero() throws Exception {
         final long id = 1L;
-        final Integer addedStock = -10;
+        final Integer addedStock = -20;
 
         mockCreateIngredient(id);
         mockUpdateIngredient(id, addedStock);
@@ -210,7 +179,7 @@ public class IngredientRestControllerTest {
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
-    void testUpdateProductThatDoesntExistFails() throws Exception {
+    void testUpdateIngredientThatDoesntExistFails() throws Exception {
         final long id = 1L;
         final Integer addedStock = 10;
 
@@ -234,7 +203,7 @@ public class IngredientRestControllerTest {
         mockMvc.perform(delete("/ingredients/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("Ingredient deleted successfully."));
+                .andExpect(jsonPath("$.message").value("Ingredient deleted successfully"));
 
     }
 

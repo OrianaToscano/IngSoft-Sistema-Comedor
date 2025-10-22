@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/ingredients")
@@ -37,11 +38,20 @@ public class IngredientRestController {
     }
 
     @GetMapping("/{ingredientId}")
-    public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long ingredientId) {
-        return ingredientService.getIngredientById(ingredientId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<JsonResponse> getIngredientById(
+            @PathVariable long ingredientId
+    ) {
+        Optional<IngredientDTO> ingredientDTOContainer = ingredientService.getIngredientById(ingredientId);
+
+        if (ingredientDTOContainer.isEmpty()) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Ingredient not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(ingredientDTOContainer.get()));
+        return ResponseEntity.ok().body(response);
     }
+
 
     @PostMapping
     public ResponseEntity<JsonResponse> createIngredient(
@@ -84,8 +94,12 @@ public class IngredientRestController {
     }
 
     @DeleteMapping("/{ingredientId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteIngredient(@PathVariable long ingredientId) {
+    public ResponseEntity<JsonResponse> deleteIngredient(
+            @PathVariable long ingredientId
+    ) {
         ingredientService.deleteIngredient(ingredientId);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Ingredient deleted successfully");
+        return ResponseEntity.ok().body(response);
     }
 }

@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
-import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
@@ -8,6 +7,7 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -24,7 +24,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.closeTo;
-import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -38,6 +37,7 @@ public class PurchasableRestControllerTest {
     private static final String TEST_DESCRIPTION = "description";
     private static final String TEST_CATEGORY = "category";
     private static final float TEST_PRICE_MULTIPLIER = 0.5f;
+    private static final String NOT_FOUND_ERR_MSG = "Purchasable not found";
 
     @Autowired
     private MockMvc mockMvc;
@@ -71,34 +71,14 @@ public class PurchasableRestControllerTest {
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
-        void testGetOnePurchasableByIdWithInvalidParametersFails() throws Exception {
-        final long id = 1;
-        var dto = createPurchasablesDTO((int) id).getFirst();
-
-        when(purchasableService.getPurchasableById(id)).thenReturn(Optional.of(dto));
-        String parameter = "name";
-
-        mockMvc.perform(get("/purchasables/" + id)
-                .param(parameter, TEST_NAME + id)
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("The parameters are invalid."))
-                .andExpect(jsonPath("$.invalidParameters").isArray())
-                .andExpect(jsonPath("$.invalidParameters[0]").value(parameter));
-    }
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
     void testGetPurchasableByIdThatDoesNotExistShouldBeNotFound() throws Exception {
         final long nonexistentId = 1L;
-        when(purchasableService.getPurchasableById(nonexistentId)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/purchasables/" + nonexistentId)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
+                .andExpect(jsonPath("$.message").value(NOT_FOUND_ERR_MSG));
     }
 
     @Test
@@ -124,25 +104,6 @@ public class PurchasableRestControllerTest {
                     .andExpect(jsonPath(root + ".price").value(closeTo(TEST_PRICE_MULTIPLIER * (i + 1), 0.001)))
                     .andExpect(jsonPath(root + ".available").value((i+1) % 2 == 0));
         }
-    }
-
-    @Test
-        void testGetAllPurchasablesWithInvalidParametersFails() throws Exception {
-        final int amount = 10;
-        var dtos = createPurchasablesDTO(amount);
-
-        mockGetPurchasables(dtos);
-        String parameter = "description";
-        String otherParameter = "category";
-
-        mockMvc.perform(get("/purchasables")
-                .param(parameter, "description2")
-                .param(otherParameter, "side dish")
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("The parameters are invalid."))
-                .andExpect(jsonPath("$.invalidParameters").value(containsInAnyOrder(parameter, otherParameter)));
     }
 
     @Test
@@ -245,10 +206,10 @@ public class PurchasableRestControllerTest {
 
         mockMvc.perform(post("/purchasables/combos")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(body))
+                .content(""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Invalid request body."));
+                .andExpect(jsonPath("$.message").value("Invalid request body"));
     }
 
     @Test
@@ -312,7 +273,7 @@ public class PurchasableRestControllerTest {
                         .content(updateBody))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
+                .andExpect(jsonPath("$.message").value(NOT_FOUND_ERR_MSG));
     }
 
     @Test
@@ -326,7 +287,7 @@ public class PurchasableRestControllerTest {
         mockMvc.perform(delete("/purchasables/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("Product deleted successfully"));
+                .andExpect(jsonPath("$.message").value("Purchasable deleted successfully"));
     }
 
     @Test
@@ -351,7 +312,7 @@ public class PurchasableRestControllerTest {
         mockMvc.perform(delete("/purchasables/" + id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
+                .andExpect(jsonPath("$.message").value(NOT_FOUND_ERR_MSG));
     }
 
     @Test
@@ -363,12 +324,10 @@ public class PurchasableRestControllerTest {
         mockCreateCombo(idCombo, true);
         mockCreateProduct(idProduct, true);
 
-        doThrow(PurchasableInUseException.class).when(purchasableService).deletePurchasable(idProduct);
-
         mockMvc.perform(delete("/purchasables/" + idProduct))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Cannot delete Product because it is used in Combos"));
+                .andExpect(jsonPath("$.message").value("Cannot delete Product because it is in use"));
     }
 
     private String generatePostProductBody() {

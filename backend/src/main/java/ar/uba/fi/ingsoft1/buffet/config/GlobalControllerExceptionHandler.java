@@ -4,10 +4,12 @@ import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 import java.util.Map;
 
 @RestControllerAdvice
@@ -20,7 +22,7 @@ public class GlobalControllerExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
+    public ResponseEntity<Map<String, Object>> handleAccessDenied() {
         JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Access is denied");
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
@@ -35,4 +37,11 @@ public class GlobalControllerExceptionHandler {
         JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request parameters: " + ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleHttpMessageNotReadable() {
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request body");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
 }

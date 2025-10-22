@@ -115,7 +115,7 @@ public class IngredientServiceTest {
         assertNotEquals(addedStock+ingredientStock, ingredient.getStock());
         assertNotEquals(ingredientStock, updatedIngredient.stock());
 
-        ingredient.setStock(addedStock);
+        ingredient.setStock(ingredientStock+addedStock);
         assertIngredientIsEqualToAnIngredientDTO(ingredient, updatedIngredient);
     }
 
@@ -213,9 +213,7 @@ public class IngredientServiceTest {
 
     private void deleteAnExistingIngredient(long ingredientId) {
         ingredientService.deleteIngredient(ingredientId);
-
-        Optional<IngredientDTO> found = ingredientService.getIngredientById(ingredientId);
-        assertFalse(found.isPresent());
+        assertThrows(IngredientNotFoundException.class, () -> ingredientService.getIngredientById(ingredientId));
     }
 
     private Purchasable createOneIngredientProduct(Ingredient ingredient) {
