@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -43,9 +44,21 @@ public class IngredientRestController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public IngredientDTO addNewIngredient(@NonNull @RequestBody IngredientCreateDTO data) {
-        return ingredientService.createIngredient(data);
+    public ResponseEntity<JsonResponse> createIngredient(
+            @NonNull @RequestBody IngredientCreateDTO data
+    ) {
+        try {
+            IngredientDTO savedIngredient = ingredientService.createIngredient(data);
+            
+            URI locationHeader = URI.create("/ingredients/" + savedIngredient.id());
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Ingredient created successfully.");
+
+            return ResponseEntity.created(locationHeader).body(response);
+
+        } catch (Exception e) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request body.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
     }
 
     @PatchMapping("/{ingredientId}")
