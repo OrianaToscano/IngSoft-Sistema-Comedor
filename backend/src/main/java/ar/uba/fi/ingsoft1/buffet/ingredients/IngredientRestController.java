@@ -23,7 +23,7 @@ public class IngredientRestController {
     private final IngredientService ingredientService;
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> listIngredients() {
+    public ResponseEntity<JsonResponse> listIngredients() {
         List<IngredientDTO> ingredients = ingredientService.getIngredients();
 
         if (ingredients.isEmpty()) {
@@ -49,19 +49,26 @@ public class IngredientRestController {
     }
 
     @PatchMapping("/{ingredientId}")
-    public ResponseEntity<IngredientDTO> updateIngredient(
+    public ResponseEntity<JsonResponse> updateIngredient(
             @PathVariable long ingredientId,
             @RequestBody IngredientUpdateDTO data
     ) {
         try {
-            return ingredientService.updateIngredient(ingredientId, data)
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
+            if (data == null || data.stock().isEmpty()) {
+                JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request body");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+            }
+
+            ingredientService.updateIngredient(ingredientId, data);
+            
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Stock updated successfully");
+            return ResponseEntity.status(HttpStatus.OK).body(response);
+
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(null);
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Stock must be equal or greater than zero.");
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
         }
     }
-
 
     @DeleteMapping("/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
