@@ -23,10 +23,16 @@ public class IngredientRestController {
     private final IngredientService ingredientService;
 
     @GetMapping
-    public ResponseEntity<JsonResponse> listIngredients() {
-        List<IngredientDTO> IngredientDTOS = ingredientService.getIngredients();
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(IngredientDTOS);
-        return ResponseEntity.ok().body(response);
+    public ResponseEntity<Map<String, Object>> listIngredients() {
+        List<IngredientDTO> ingredients = ingredientService.getIngredients();
+
+        if (ingredients.isEmpty()) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("The parameters are invalid.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(ingredients);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{ingredientId}")
