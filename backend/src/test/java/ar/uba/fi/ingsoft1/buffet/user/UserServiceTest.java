@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -105,5 +106,84 @@ class UserServiceTest {
         }
 
         assertTrue(isUsernameNotFound);
+    }
+
+    @Test
+    void testGetUsersFiltersOutAdmins() {
+        UserRepository userRepository = mock(UserRepository.class);
+        var users = List.of(
+                new User("user1", "pass", "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS),
+                new User("admin1", "pass", "ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS),
+                new User("emp1", "pass", "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS)
+        );
+        when(userRepository.findAll()).thenReturn(users);
+
+        var service = new UserService(
+                new JwtService("0".repeat(64), 1L),
+                new BCryptPasswordEncoder(),
+                userRepository,
+                new RefreshTokenService(1L, 20, mock())
+        );
+
+        List<UserDTO> result = service.getUsers();
+
+        assertEquals(2, result.size());
+        assertTrue(result.stream().noneMatch(u -> u.role().equals("ADMIN")));
+    }
+
+    @Test
+    void testUpdateRolePromotesUser() {
+        User user = new User(TEST_USERNAME, "pass", "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        var service = new UserService(
+                new JwtService("0".repeat(64), 1L),
+                new BCryptPasswordEncoder(),
+                userRepository,
+                new RefreshTokenService(1L, 20, mock())
+        );
+
+        UserDTO input = new UserDTO(TEST_USERNAME, "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO updated = service.updateRole(input);
+
+        assertEquals("EMPLOYEE", updated.role());
+        assertEquals(TEST_USERNAME, updated.username());
+        assertEquals(TEST_NAME, updated.name());
+    }
+
+    @Test
+    void testUpdateRoleDemotesEmployee() {
+        User user = new User(TEST_USERNAME, "pass", "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        var service = new UserService(
+                new JwtService("0".repeat(64), 1L),
+                new BCryptPasswordEncoder(),
+                userRepository,
+                new RefreshTokenService(1L, 20, mock())
+        );
+
+        UserDTO input = new UserDTO(TEST_USERNAME, "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO updated = service.updateRole(input);
+
+        assertEquals("USER", updated.role());
+        assertEquals(TEST_SURNAME, updated.surname());
+    }
+
+    @Test
+    void testUpdateRoleThrowsForAdmin() {
+        var service = new UserService(
+                new JwtService("0".repeat(64), 1L),
+                new BCryptPasswordEncoder(),
+                mock(UserRepository.class),
+                new RefreshTokenService(1L, 20, mock())
+        );
+
+        UserDTO input = new UserDTO(TEST_USERNAME, "ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        assertThrows(IllegalArgumentException.class, () -> service.updateRole(input));
     }
 }

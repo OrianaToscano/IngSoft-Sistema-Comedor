@@ -98,17 +98,18 @@ class UserService implements UserDetailsService {
     }
 
     public UserDTO updateRole(UserDTO user) {
-        Optional<UserDTO> maybeUser = null;
-
-        switch (user.role()) {
-            case SecurityConfig.USER_ROLE:
-                maybeUser = promoteUser(user.username());
-                break;
-            case SecurityConfig.EMPLOYEE_ROLE:
-                maybeUser = demoteUser(user.username());
-                break;
+        Optional<UserDTO> maybeUser = Optional.empty();
+        if (user.role().equals(SecurityConfig.ADMIN_ROLE)) {
+            throw new IllegalArgumentException();
         }
-        assert maybeUser != null;
+
+        maybeUser = switch (user.role()) {
+            case SecurityConfig.USER_ROLE -> promoteUser(user.username());
+            case SecurityConfig.EMPLOYEE_ROLE -> demoteUser(user.username());
+            default -> maybeUser;
+        };
+
+        assert maybeUser.isPresent();
         return maybeUser.get();
     }
 

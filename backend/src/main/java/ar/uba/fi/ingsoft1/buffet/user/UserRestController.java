@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
-import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -12,10 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
@@ -32,12 +30,17 @@ class UserRestController {
     @Operation(summary = "Create a new user")
     @ResponseStatus(HttpStatus.CREATED)
     @ApiResponse(responseCode = "409", description = "User already exists", content = @Content)
-    ResponseEntity<TokenDTO> signUp(
+    ResponseEntity<JsonResponse> signUp(
             @Valid @NonNull @RequestBody UserCreateDTO data
-    ) throws MethodArgumentNotValidException {
+    ) {
         return userService.createUser(data)
-                .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
-                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+                .map(this::createSuccessResponse)
+                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).body(JsonResponseDirector.createUnsuccessfulResponse("User already exists")));
+    }
+
+    private ResponseEntity<JsonResponse> createSuccessResponse(TokenDTO tk) {
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithToken("User created successfully", tk.accessToken(), tk.refreshToken());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -54,11 +57,13 @@ class UserRestController {
     ) {
         UserDTO user = userService.getUserByUsername(username).get();
 
-        if (user.role().equals(SecurityConfig.ADMIN_ROLE)) {
+        try{
+            user = userService.updateRole(user);
+
+        }catch (IllegalArgumentException ex){
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Cannot demote neither promote user");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
-        user = userService.updateRole(user);
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(user);
         return ResponseEntity.ok().body(response);
