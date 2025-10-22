@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.common.exception;
 
 public class PurchasableNotFoundException extends RuntimeException {
-    private static final String message = "Purchasable not found";
+    private static final String message = "Cannot delete Purchasable because it does not exist.";
 
     public PurchasableNotFoundException() {
         super(message);

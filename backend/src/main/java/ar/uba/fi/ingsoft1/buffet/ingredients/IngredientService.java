@@ -44,7 +44,7 @@ public class IngredientService {
     public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO updateDTO) {
     return ingredientRepository.findById(id)
             .map(ingredient -> {
-                updateDTO.applyTo(ingredient); 
+                updateDTO.applyTo(ingredient);
                 ingredientRepository.save(ingredient);
                 return new IngredientDTO(ingredient);
             });
@@ -74,14 +74,10 @@ public class IngredientService {
     }
 
     public List<Long> getIngredientDependentProductsIds(long id) {
-        // TODO
-        //  returns a list with the id of each product that depends on the ingredient of the given id
-        return null;
+        return ingredientRepository.getProductsThatDependOnIngredient(id);
     }
 
     private boolean isIngredientDependentOnProducts(long id) {
-        // TODO
-        //  checks if the ingredient is dependent on any product
-        return false;
+        return ingredientRepository.existsProductThatDependsOnIngredient(id);
     }
 }

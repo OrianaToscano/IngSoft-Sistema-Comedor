@@ -122,7 +122,7 @@ class UserService implements UserDetailsService {
                 .map(userRepository::save)
                 .map(UserDTO::new);
     }
-    
+
     private Optional<UserDTO> demoteUser(String username) {
         return userRepository.findByUsername(username)
                 .map(user -> {

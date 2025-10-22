@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.ingredients;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientInUseException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientCreateDTO;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -185,6 +188,8 @@ public class IngredientRestControllerTest {
 
         String updateBody = "{\"stock\": %d}".formatted(addedStock);
 
+        doThrow(new IngredientNotFoundException()).when(ingredientService).updateIngredient(id, new IngredientUpdateDTO(Optional.of(addedStock)));
+
         mockMvc.perform(patch("/ingredients/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody))
@@ -223,6 +228,8 @@ public class IngredientRestControllerTest {
     void testDeleteIngredientThatDoesntExistFails() throws Exception {
         final long id = 1L;
 
+        doThrow(new IngredientNotFoundException()).when(ingredientService).deleteIngredient(id);
+
         mockMvc.perform(delete("/ingredients/" + id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
@@ -237,13 +244,14 @@ public class IngredientRestControllerTest {
 
         mockCreateIngredient(idIngredient);
 
-        when(ingredientService.getIngredientDependentProductsIds(idProduct)).thenReturn(List.of(idIngredient));
+        when(ingredientService.getIngredientDependentProductsIds(idIngredient)).thenReturn(List.of(idProduct));
+        doThrow(new IngredientInUseException()).when(ingredientService).deleteIngredient(idIngredient);
 
         mockMvc.perform(delete("/ingredients/" + idIngredient))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Cannot delete Ingredient because it is used in Products."))
-                .andExpect(jsonPath("$.dependentProductsIds").value(containsInAnyOrder(idProduct)));
+                .andExpect(jsonPath("$.dependentProductsIds").value(containsInAnyOrder((int) idProduct)));
 
     }
 

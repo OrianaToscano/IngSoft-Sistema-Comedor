@@ -175,10 +175,8 @@ public class IngredientServiceTest {
     @Test
     void testCannotDeleteAnIngredientThatIsBeingUsedToMakeProducts() {
         Ingredient ingredient = ingredients.getLast();
-        Purchasable product = this.createOneIngredientProduct(ingredient);
+        createOneIngredientProduct(ingredient);
         boolean inUseWasThrown;
-
-        purchasableRepository.save(product);
 
         try {
             ingredientService.deleteIngredient(ingredient.getId());
@@ -217,7 +215,7 @@ public class IngredientServiceTest {
     }
 
     private Purchasable createOneIngredientProduct(Ingredient ingredient) {
-        return new Product("generic name", "generic description", "generic category", 123.4f, Map.of(ingredient.getId(), 1));
+        return purchasableRepository.save(new Product("generic name", "generic description", "generic category", 123.4f, Map.of(ingredient.getId(), 1)));
     }
 
     private static void assertIngredientIsEqualToAnIngredientDTO(Ingredient ingredient, IngredientDTO foundIngredient) {

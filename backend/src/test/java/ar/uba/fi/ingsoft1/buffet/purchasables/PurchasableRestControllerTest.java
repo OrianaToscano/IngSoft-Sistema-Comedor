@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
@@ -7,7 +8,6 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -312,7 +312,7 @@ public class PurchasableRestControllerTest {
         mockMvc.perform(delete("/purchasables/" + id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value(NOT_FOUND_ERR_MSG));
+                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
     }
 
     @Test
@@ -321,13 +321,13 @@ public class PurchasableRestControllerTest {
         long idCombo = 1L;
         long idProduct = 2L;
 
-        mockCreateCombo(idCombo, true);
-        mockCreateProduct(idProduct, true);
+        when(purchasableService.getProductDependentCombosIds(idProduct)).thenReturn(List.of(idCombo));
+        doThrow(new PurchasableInUseException()).when(purchasableService).deletePurchasable(idProduct);
 
         mockMvc.perform(delete("/purchasables/" + idProduct))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Cannot delete Product because it is in use"));
+                .andExpect(jsonPath("$.message").value("Cannot delete Product because it is used in Combos"));
     }
 
     private String generatePostProductBody() {

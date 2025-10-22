@@ -13,6 +13,7 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateRequest;
 import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -84,7 +85,15 @@ public class PurchasableRestController {
     // remove purchasable
     @DeleteMapping("/{purchasableId}")
     public ResponseEntity<JsonResponse> deletePurchasable(@PathVariable long purchasableId) {
-        purchasableService.deletePurchasable(purchasableId);
+        try {
+            purchasableService.deletePurchasable(purchasableId);
+        } catch (PurchasableInUseException e) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Cannot delete Product because it is used in Combos");
+            response.buildField("dependentCombosIds", purchasableService.getProductDependentCombosIds(purchasableId));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        } catch (PurchasableNotFoundException e) {
+            throw new OpenApiResourceNotFoundException(e.getMessage());
+        }
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Purchasable deleted successfully");
         return ResponseEntity.ok().body(response);

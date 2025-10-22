@@ -2,11 +2,14 @@ package ar.uba.fi.ingsoft1.buffet.ingredients;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientInUseException;
+import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientUpdateDTO;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -14,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/ingredients")
@@ -38,20 +40,11 @@ public class IngredientRestController {
     }
 
     @GetMapping("/{ingredientId}")
-    public ResponseEntity<JsonResponse> getIngredientById(
-            @PathVariable long ingredientId
-    ) {
-        Optional<IngredientDTO> ingredientDTOContainer = ingredientService.getIngredientById(ingredientId);
-
-        if (ingredientDTOContainer.isEmpty()) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Ingredient not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(ingredientDTOContainer.get()));
-        return ResponseEntity.ok().body(response);
+    public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long ingredientId) {
+        return ingredientService.getIngredientById(ingredientId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
-
 
     @PostMapping
     public ResponseEntity<JsonResponse> createIngredient(
@@ -59,7 +52,7 @@ public class IngredientRestController {
     ) {
         try {
             IngredientDTO savedIngredient = ingredientService.createIngredient(data);
-            
+
             URI locationHeader = URI.create("/ingredients/" + savedIngredient.id());
             JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Ingredient created successfully.");
 
@@ -83,13 +76,15 @@ public class IngredientRestController {
             }
 
             ingredientService.updateIngredient(ingredientId, data);
-            
+
             JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Stock updated successfully");
             return ResponseEntity.status(HttpStatus.OK).body(response);
 
         } catch (IllegalArgumentException e) {
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Stock must be equal or greater than zero.");
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
+        } catch (IngredientNotFoundException e) {
+            throw new OpenApiResourceNotFoundException(e.getMessage());
         }
     }
 
@@ -97,8 +92,15 @@ public class IngredientRestController {
     public ResponseEntity<JsonResponse> deleteIngredient(
             @PathVariable long ingredientId
     ) {
-        ingredientService.deleteIngredient(ingredientId);
-
+        try {
+            ingredientService.deleteIngredient(ingredientId);
+        } catch (IngredientInUseException e) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Cannot delete Ingredient because it is used in Products.");
+            response.buildField("dependentProductsIds", ingredientService.getIngredientDependentProductsIds(ingredientId));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        } catch (IngredientNotFoundException e) {
+            throw new OpenApiResourceNotFoundException(e.getMessage());
+        }
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Ingredient deleted successfully");
         return ResponseEntity.ok().body(response);
     }
