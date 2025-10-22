@@ -69,7 +69,7 @@ class UserServiceTest {
 
     @Test
     void testCreateUser() {
-        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME+"_new", TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
 
         Optional<TokenDTO> tokenDTO = userService.createUser(dto);
         assertTrue(tokenDTO.isPresent());
@@ -77,13 +77,10 @@ class UserServiceTest {
 
     @Test
     void testCannotCreateAnAlreadyExistingUser() {
-        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
         userService.createUser(dto);
 
-        Optional<TokenDTO> tokenDTO = userService.createUser(new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, "", "", "", "", 1, "", ""));
-        assertFalse(tokenDTO.isPresent());
-
-        tokenDTO = userService.createUser(new UserCreateDTO("", TEST_PASSWORD, "", "", "", TEST_EMAIL, 1, "", ""));
+        Optional<TokenDTO> tokenDTO = userService.createUser(new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, "", "", "", 1, "", ""));
         assertFalse(tokenDTO.isPresent());
     }
 

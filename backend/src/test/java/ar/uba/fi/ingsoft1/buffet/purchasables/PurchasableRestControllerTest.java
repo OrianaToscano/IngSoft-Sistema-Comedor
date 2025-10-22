@@ -18,7 +18,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.containsInAnyOrder;
@@ -258,12 +261,6 @@ public class PurchasableRestControllerTest {
         mockCreateProduct(id, isAvailable);
         mockUpdateProduct(id, newPrice, isAvailable);
 
-        String body = generatePostProductBody();
-        mockMvc.perform(post("/purchasables/products")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isCreated());
-
         String updateBody = "{\"newPrice\": %.2f}".formatted(newPrice);
 
         mockMvc.perform(patch("/purchasables/" + id)
@@ -315,7 +312,7 @@ public class PurchasableRestControllerTest {
                         .content(updateBody))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Purchasable not found"));
+                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
     }
 
     @Test

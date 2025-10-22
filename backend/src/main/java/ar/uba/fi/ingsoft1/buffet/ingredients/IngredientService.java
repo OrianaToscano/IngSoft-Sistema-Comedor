@@ -2,13 +2,9 @@ package ar.uba.fi.ingsoft1.buffet.ingredients;
 
 import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientInUseException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientNotFoundException;
-import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
-import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientDTO;
 import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientUpdateDTO;
-import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +31,7 @@ public class IngredientService {
         Optional<Ingredient> ingredient = ingredientRepository.findById(id);
 
         if (cannotFindIngredient(ingredient)) {
-            throw new PurchasableNotFoundException();
+            throw new IngredientNotFoundException();
         }
 
         return ingredient.map(IngredientDTO::new);

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -15,7 +16,7 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -90,8 +91,7 @@ public class UserRestControllerTest {
         String invalidBody = """
                 {
                     "username": "Pablo",
-                    "password": "pablocontraseña",
-                    "role": "ROLE_USER"
+                    "password": "pablocontraseña"
                 }
                 """;
 
@@ -103,12 +103,53 @@ public class UserRestControllerTest {
                 .andExpect(jsonPath("$.message").value("Invalid body fields or values"));
     }
 
+    @Test
+    @WithMockUser(roles = {"ADMIN"}, username = "ADMIN")
+    void testGetUsers() throws Exception {
+        String body = generatePostUserBody();
+
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+
+        mockMvc.perform(get("/users")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.results").isArray())
+                .andExpect(jsonPath("$.results[0].username").value(TEST_USERNAME))
+                .andExpect(jsonPath("$.results[0].name").value(TEST_NAME))
+                .andExpect(jsonPath("$.results[0].surname").value(TEST_SURNAME))
+                .andExpect(jsonPath("$.results[0].email").value(TEST_EMAIL))
+                .andExpect(jsonPath("$.results[0].age").value(TEST_AGE))
+                .andExpect(jsonPath("$.results[0].gender").value(TEST_GENDER))
+                .andExpect(jsonPath("$.results[0].address").value(TEST_ADDRESS));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCanPromoteUser() throws Exception {
+        String body = generatePostUserBody();
+
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(patch("/users/"+TEST_USERNAME)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("User created successfully."));
+    }
+
     private String generatePostUserBody() {
         return """
                 {
                     "username": "%s",
                     "password": "%s",
-                    "role": "%s",
                     "name": "%s",
                     "surname": "%s",
                     "email": "%s",
@@ -116,10 +157,10 @@ public class UserRestControllerTest {
                     "gender": "%s",
                     "address": "%s"
                 }
-                """.formatted(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+                """.formatted(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
     }
 
     private UserCreateDTO makeUserCreateDTO() {
-        return new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        return new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
     }
 }

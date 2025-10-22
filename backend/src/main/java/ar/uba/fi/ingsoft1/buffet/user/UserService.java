@@ -55,7 +55,7 @@ class UserService implements UserDetailsService {
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
         if (userRepository.findByUsername(data.username()).isPresent()) {
-            return loginUser(data);
+            return Optional.empty();
         } else {
             var user = data.asUser(passwordEncoder::encode);
             userRepository.save(user);
