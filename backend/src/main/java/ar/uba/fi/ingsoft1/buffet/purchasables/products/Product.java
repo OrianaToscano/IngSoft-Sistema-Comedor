@@ -30,6 +30,7 @@ public class Product extends Purchasable {
         this.category = category;
         this.price = price;
         this.ingredients = ingredients;
+        this.active = true;
     }
 
     public Map<Long, Integer> getComponents() {

@@ -6,7 +6,10 @@ import {StockManagementScreen} from "@/screens/StockManagementScreen";
 import {IngredientStockScreen} from "@/screens/IngredientStockScreen";
 import { LoginScreen } from "@/screens/Auth/LoginScreen";
 import { SignupScreen } from "@/screens/Auth/SignupScreen";
+import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen.tsx";
+import { ChangePasswordScreen } from "@/screens/ChangePasswordScreen.tsx";
 import { useToken } from "@/services/TokenContext";
+import {EmployeeManagementScreen} from "@/screens/EmployeeManagementScreen";
 
 export const Navigation = () => {
     const [tokenState] = useToken();
@@ -24,8 +27,11 @@ export const Navigation = () => {
                     <Route path="/gestionar-menu">
                         <MenuManagementScreen/>
                     </Route>
-                    <Route path="/revisar-stock">
+                    <Route path="/gestionar-inventario">
                         <StockManagementScreen/>
+                    </Route>
+                    <Route path="/gestionar-empleados">
+                        <EmployeeManagementScreen/>
                     </Route>
                     <Route path="/">
                         <MenuScreen/>
@@ -43,6 +49,12 @@ export const Navigation = () => {
                     </Route>
                     <Route path="/signup">
                         <SignupScreen />
+                    </Route>
+                    <Route path="/olvide-mi-contraseña">
+                        <ForgotPasswordScreen/>
+                    </Route>
+                    <Route path="/recuperar-contraseña">
+                        <ChangePasswordScreen/>
                     </Route>
                     <Route path="/menu">
                         <MenuScreen/>

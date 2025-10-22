@@ -7,11 +7,14 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -37,6 +40,15 @@ public class JwtService {
                 .claim("role", claims.role())
                 .signWith(getSigningKey(), Jwts.SIG.HS256)
                 .compact();
+    }
+
+    public UsernamePasswordAuthenticationToken getAuthentication(String token) {
+        Optional<JwtUserDetails> maybeUser = extractVerifiedUserDetails(token);
+        if (maybeUser.isEmpty()) return null;
+
+        JwtUserDetails user = maybeUser.get();
+
+        return new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
     }
 
     Optional<JwtUserDetails> extractVerifiedUserDetails(String token) {

@@ -6,7 +6,7 @@ import type {Ingredient} from "@/models/Ingredient"
 
 interface IngredientAutocompleteProps {
     value: number | null
-    onValueChange: (value: number | null) => void
+    onValueChange: (id: number | null, stock: number | null) => void
     label: string
     placeholder?: string
     showDetails?: boolean
@@ -84,7 +84,7 @@ export function IngredientAutocomplete({
             case "Backspace":
                 if (value !== null) {
                     e.preventDefault()
-                    onValueChange(null)
+                    onValueChange(null, null)
                     setSearchQuery("")
                     inputRef.current?.focus()
                 }
@@ -97,10 +97,10 @@ export function IngredientAutocomplete({
         setSearchQuery(newQuery)
         setIsOpen(true)
         if (value !== null) {
-            onValueChange(null)
+            onValueChange(null, null)
         }
         if (!newQuery) {
-            onValueChange(null)
+            onValueChange(null, null)
         }
     }
 
@@ -109,7 +109,7 @@ export function IngredientAutocomplete({
     }
 
     const handleSelect = (ingredient: Ingredient) => {
-        onValueChange(ingredient.id)
+        onValueChange(ingredient.id, ingredient.stock)
         setIsOpen(false)
         inputRef.current?.blur()
     }

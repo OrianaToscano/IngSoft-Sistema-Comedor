@@ -9,3 +9,16 @@ export const IngredientSchema = z.object({
 });
 
 export type Ingredient = z.infer<typeof IngredientSchema>;
+
+export const IngredientInputSchema = IngredientSchema.omit({id: true});
+
+export type IngredientInput = z.infer<typeof IngredientInputSchema>;
+
+export const IngredientStockUpdateSchema = IngredientSchema.omit({
+    id: true,
+    name: true,
+    unit: true,
+    minimumStock: true
+});
+
+export type IngredientStockUpdate = z.infer<typeof IngredientStockUpdateSchema>;

@@ -11,122 +11,114 @@ import {
     PurchasableSchema,
 } from "@/models/Purchasable";
 import {useAccessTokenGetter} from "@/services/TokenContext";
+import {fetchApi} from "@/lib/api";
+
 
 export function usePurchasableMenu() {
     return useQuery({
-        queryKey: ["purchasables"], queryFn: async (): Promise<Purchasable[]> => {
-            const response = await fetch(`${BASE_API_URL}/purchasables`, {
-                method: "GET", headers: {
+        queryKey: ["purchasables"],
+        queryFn: async (): Promise<Purchasable[]> => {
+            const url = `${BASE_API_URL}/purchasables`;
+            const options = {
+                method: "GET",
+                headers: {
                     Accept: "application/json",
                 },
-            });
-
-            const json = await response.json();
-            return PurchasableSchema.array().parse(json.results);
+            };
+            const data = await fetchApi(url, options);
+            return PurchasableSchema.array().parse(data.results);
         },
     });
 }
 
-export const useCategories = () => {
+
+export function useCategories() {
     const purchasablesData = usePurchasableMenu();
     const categories = purchasablesData.data?.map(item => item.category);
     return [...new Set(categories)];
-};
+}
 
-export const useCreateCombo = () => {
+
+export function useCreateCombo() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (input: ComboInput) => {
             const payload = ComboInputSchema.parse(input);
-
-            const response = await fetch(`${BASE_API_URL}/purchasables/combos`, {
-                method: "POST", headers: {
-                    "Content-Type": "application/json", Authorization: `Bearer ${await getAccessToken()}`,
-                }, body: JSON.stringify(payload),
-            });
-
-            if (!response.ok) {
-                const errorBody = await response.json().catch(() => null);
-
-                if (errorBody) {
-                    throw new Error(errorBody.message || `Error ${response.status}: ${JSON.stringify(errorBody)}`);
-                }
-
-                throw new Error(`Error de red o servidor: HTTP ${response.status} (${response.statusText})`);
-            }
-
-            return response.json();
+            const url = `${BASE_API_URL}/purchasables/combos`;
+            const options = {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+                body: JSON.stringify(payload),
+            };
+            return fetchApi(url, options)
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
     });
-};
+}
 
-export const useCreateProduct = () => {
+
+export function useCreateProduct() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (input: ProductInput) => {
             const payload = ProductInputSchema.parse(input);
-
-            const response = await fetch(`${BASE_API_URL}/purchasables/products`, {
-                method: "POST", headers: {
-                    "Content-Type": "application/json", Authorization: `Bearer ${await getAccessToken()}`,
-                }, body: JSON.stringify(payload),
-            });
-
-            if (!response.ok) {
-                const errorBody = await response.json().catch(() => null);
-
-                if (errorBody) {
-                    throw new Error(errorBody.message || `Error ${response.status}: ${JSON.stringify(errorBody)}`);
-                }
-
-                throw new Error(`Error de red o servidor: HTTP ${response.status} (${response.statusText})`);
-            }
-
-            return response.json();
+            const url = `${BASE_API_URL}/purchasables/products`;
+            const options = {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+                body: JSON.stringify(payload),
+            };
+            return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
     });
-};
+}
 
-export const useDeletePurchasable = () => {
+
+export function useDeletePurchasable() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (purchasableId: number) => {
-            const response = await fetch(`${BASE_API_URL}/purchasables/${purchasableId}`, {
-                method: "DELETE", headers: {
+            const url = `${BASE_API_URL}/purchasables/${purchasableId}`;
+            const options = {
+                method: "DELETE",
+                headers: {
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
-            });
-
-            if (response.status === 204) {
-                return null;
-            }
-
-            return response.json();
+            };
+            return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
     });
-};
+}
 
-export const useUpdatePurchasable = () => {
+
+export function useUpdatePurchasable() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (payload: { id: number; data: PriceUpdate }) => {
             const parsed = PriceUpdateSchema.parse(payload.data);
-
-            const response = await fetch(`${BASE_API_URL}/purchasables/${payload.id}`, {
-                method: "PATCH", headers: {
-                    "Content-Type": "application/json", Authorization: `Bearer ${await getAccessToken()}`,
-                }, body: JSON.stringify(parsed),
-            });
-
-            return response.json();
+            const url = `${BASE_API_URL}/purchasables/${payload.id}`;
+            const options = {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+                body: JSON.stringify(parsed),
+            };
+            return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["purchasables"]}),
     });
-};
+}

@@ -3,6 +3,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLogin } from "@/services/AuthServices";
 import { LoginSchema } from "@/models/User";
 import { ZodError } from "zod";
+import { Link } from "wouter";
 
 export default function LoginForm() {
     const [form, setForm] = useState({ username: "", password: "" });
@@ -65,6 +66,15 @@ export default function LoginForm() {
                     >
                         {login.isPending ? "Ingresando..." : "Entrar"}
                     </button>
+
+                    <div className="text-center">
+                        <Link
+                            href="/olvide-mi-contraseña"
+                            className="text-sm text-primary hover:underline"
+                        >
+                            ¿Olvidaste tu contraseña?
+                        </Link>
+                    </div>
                 </form>
             </div>
         </div>

@@ -19,6 +19,7 @@ public abstract class Purchasable {
     protected String description;
     protected String category;
     protected Float price;
+    protected Boolean active;
 
     public Long getId() {
         return id;
@@ -42,6 +43,14 @@ public abstract class Purchasable {
 
     public void setPrice(float newPrice) {
         price = newPrice;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void logicallyDelete() {
+        this.active = false;
     }
 
     public abstract Map<Long, Integer> getComponents();

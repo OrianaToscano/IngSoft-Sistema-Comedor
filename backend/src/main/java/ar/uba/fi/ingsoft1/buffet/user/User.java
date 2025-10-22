@@ -79,6 +79,10 @@ public class User implements UserDetails, UserCredentials {
         return address;
     }
 
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     // NO BORRAR
     // Parecen innecesarios, pero lo son para que implementen la interfaz de UserDetails y UserCredentials
     @Override
@@ -96,6 +100,10 @@ public class User implements UserDetails, UserCredentials {
         return this.username;
     }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     @Override
     public String getPassword() {
         return this.password;
@@ -107,6 +115,6 @@ public class User implements UserDetails, UserCredentials {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role));
     }
 }

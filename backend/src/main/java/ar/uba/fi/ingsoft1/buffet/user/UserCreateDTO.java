@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -10,7 +11,6 @@ import java.util.function.Function;
 public record UserCreateDTO(
         @NotBlank String username,
         @NotBlank String password,
-        @NotBlank String role,
         @NotBlank String name,
         @NotBlank String surname,
         @NotBlank @Email String email,
@@ -19,6 +19,6 @@ public record UserCreateDTO(
         @NotBlank String address
 ) implements UserCredentials {
     public User asUser(Function<String, String> encryptPassword) {
-        return new User(username, encryptPassword.apply(password), role, name, surname, email, age, gender, address);
+        return new User(username, encryptPassword.apply(password), SecurityConfig.USER_ROLE, name, surname, email, age, gender, address);
     }
 }

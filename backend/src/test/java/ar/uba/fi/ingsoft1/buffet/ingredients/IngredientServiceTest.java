@@ -8,19 +8,26 @@ import ar.uba.fi.ingsoft1.buffet.ingredients.dtos.IngredientUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.Product;
+import ar.uba.fi.ingsoft1.buffet.user.password.reset.PasswordResetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class IngredientServiceTest {
-    private static final String INGREDIENT_NOT_FOUND_MSG = "Cannot delete Ingredient because it does not exist.";
+    private static final String INGREDIENT_NOT_FOUND_MSG = "Ingredient not found";
     private static final String INGREDIENT_IN_USE_MSG = "Cannot delete Ingredient because it is used in Products.";
+
+    @MockitoBean
+    private PasswordResetService passwordResetService;
 
     @Autowired
     private IngredientRepository ingredientRepository;
@@ -70,9 +77,17 @@ public class IngredientServiceTest {
     @Test
     void testCannotGetANonexistentIngredient() {
         long nonexistentId = 10L;
-        Optional<IngredientDTO> found = ingredientService.getIngredientById(nonexistentId);
+        boolean notFoundWasThrown;
 
-        assertFalse(found.isPresent());
+        try {
+            ingredientService.getIngredientById(nonexistentId);
+            notFoundWasThrown = false;
+        } catch (IngredientNotFoundException e) {
+            assertEquals(INGREDIENT_NOT_FOUND_MSG, e.getMessage());
+            notFoundWasThrown = true;
+        }
+
+        assertTrue(notFoundWasThrown);
     }
 
     @Test
@@ -88,19 +103,19 @@ public class IngredientServiceTest {
     void testUpdateTheStockOfAnIngredient() {
         Ingredient ingredient = ingredients.getFirst();
         Integer ingredientStock = ingredient.getStock();
-        Integer newStock = ingredientStock + 20;
+        Integer addedStock = 20;
 
-        IngredientUpdateDTO updateDTO = new IngredientUpdateDTO(Optional.of(newStock));
+        IngredientUpdateDTO updateDTO = new IngredientUpdateDTO(Optional.of(addedStock));
         Optional<IngredientDTO> updated = ingredientService.updateIngredient(ingredient.getId(), updateDTO);
         assertTrue(updated.isPresent());
 
         IngredientDTO updatedIngredient = updated.get();
 
-        assertEquals(newStock, updatedIngredient.stock());
-        assertNotEquals(newStock, ingredient.getStock());
+        assertEquals(addedStock+ingredientStock, updatedIngredient.stock());
+        assertNotEquals(addedStock+ingredientStock, ingredient.getStock());
         assertNotEquals(ingredientStock, updatedIngredient.stock());
 
-        ingredient.setStock(newStock);
+        ingredient.setStock(ingredientStock+addedStock);
         assertIngredientIsEqualToAnIngredientDTO(ingredient, updatedIngredient);
     }
 
@@ -160,10 +175,8 @@ public class IngredientServiceTest {
     @Test
     void testCannotDeleteAnIngredientThatIsBeingUsedToMakeProducts() {
         Ingredient ingredient = ingredients.getLast();
-        Purchasable product = this.createOneIngredientProduct(ingredient);
+        createOneIngredientProduct(ingredient);
         boolean inUseWasThrown;
-
-        purchasableRepository.save(product);
 
         try {
             ingredientService.deleteIngredient(ingredient.getId());
@@ -198,13 +211,11 @@ public class IngredientServiceTest {
 
     private void deleteAnExistingIngredient(long ingredientId) {
         ingredientService.deleteIngredient(ingredientId);
-
-        Optional<IngredientDTO> found = ingredientService.getIngredientById(ingredientId);
-        assertFalse(found.isPresent());
+        assertThrows(IngredientNotFoundException.class, () -> ingredientService.getIngredientById(ingredientId));
     }
 
     private Purchasable createOneIngredientProduct(Ingredient ingredient) {
-        return new Product("generic name", "generic description", "generic category", 123.4f, Map.of(ingredient.getId(), 1));
+        return purchasableRepository.save(new Product("generic name", "generic description", "generic category", 123.4f, Map.of(ingredient.getId(), 1)));
     }
 
     private static void assertIngredientIsEqualToAnIngredientDTO(Ingredient ingredient, IngredientDTO foundIngredient) {

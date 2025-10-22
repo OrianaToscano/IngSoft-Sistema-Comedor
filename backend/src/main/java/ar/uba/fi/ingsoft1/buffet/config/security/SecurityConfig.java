@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.buffet.config.security;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -21,7 +22,11 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions", "/purchasables"};
+    public static final String USER_ROLE = "USER";
+    public static final String EMPLOYEE_ROLE = "EMPLOYEE";
+    public static final String ADMIN_ROLE = "ADMIN";
+
+    public static final String[] PUBLIC_ENDPOINTS = {"/sessions", "/purchasables", "/password-resets"};
 
     private final JwtAuthFilter authFilter;
 
@@ -40,12 +45,19 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/swagger-ui/**").permitAll()
-                        .requestMatchers("/v3/api-docs/**").permitAll()
+                        .requestMatchers("/error", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers("/purchasables/**").authenticated()
-                        .requestMatchers("/ingredients/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
+
+                        .requestMatchers("/users").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+
+                        .requestMatchers(HttpMethod.GET, "/ingredients", "/ingredients/*").hasAnyRole(EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PATCH, "/ingredients/*").hasAnyRole(EMPLOYEE_ROLE, ADMIN_ROLE)
+
+                        .requestMatchers("/purchasables/**").hasRole(ADMIN_ROLE)
+                        .requestMatchers("/ingredients/**").hasRole(ADMIN_ROLE)
+                        .requestMatchers("/users/**").hasRole(ADMIN_ROLE)
+
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

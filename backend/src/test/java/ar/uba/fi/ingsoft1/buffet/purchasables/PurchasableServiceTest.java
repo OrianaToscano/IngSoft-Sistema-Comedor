@@ -10,11 +10,13 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.Product;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.user.password.reset.PasswordResetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.*;
 
@@ -24,7 +26,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 public class PurchasableServiceTest {
     private static final String PURCHASABLE_NOT_FOUND_MSG = "Cannot delete Purchasable because it does not exist.";
-    private static final String PURCHASABLE_IN_USE_MSG = "Cannot delete Purchasable because it is used in Combos.";
+    private static final String PURCHASABLE_IN_USE_MSG = "Cannot delete Purchasable because it is in use.";
+
+    @MockitoBean
+    private PasswordResetService passwordResetService;
 
     @Autowired
     private PurchasableService purchasableService;
@@ -135,9 +140,17 @@ public class PurchasableServiceTest {
     @Test
     void testCannotGetANonexistentPurchasable() {
         long nonexistentId = 10L;
-        Optional<PurchasableDTO> found = purchasableService.getPurchasableById(nonexistentId);
+        boolean thrownException;
 
-        assertFalse(found.isPresent());
+        try{
+            purchasableService.getPurchasableById(nonexistentId);
+            thrownException = false;
+        } catch (PurchasableNotFoundException e) {
+            thrownException = true;
+            assertEquals(PURCHASABLE_NOT_FOUND_MSG, e.getMessage());
+        }
+
+        assertTrue(thrownException);
     }
 
     @Test
@@ -189,8 +202,20 @@ public class PurchasableServiceTest {
     }
 
     @Test
+    void testUpdatePriceFailsIfPriceSmallerThanZero() {
+        Purchasable purchasable = purchasables.getFirst();
+        Float purchasablePrice = purchasable.getPrice();
+        Float newPrice = -purchasablePrice;
+
+        PurchasableUpdateDTO updateDTO = new PurchasableUpdateDTO(Optional.of(newPrice));
+
+        assertThrows(IllegalArgumentException.class, () -> purchasableService.updatePurchasable(purchasable.getId(), updateDTO));
+    }
+
+    @Test
     void testCorrectlyDeletingAPurchasable() {
         long purchasableId = purchasables.getLast().getId();
+
 
         this.deleteAnExistingPurchasable(purchasableId);
     }
@@ -199,13 +224,11 @@ public class PurchasableServiceTest {
     void testDeleteAllPurchasablesSoNoPurchasablesExistAnymore() {
         for (Purchasable purchasable : combos) {
             long purchasableId = purchasable.getId();
-
             this.deleteAnExistingPurchasable(purchasableId);
         }
 
         for (Purchasable purchasable : products) {
             long purchasableId = purchasable.getId();
-
             this.deleteAnExistingPurchasable(purchasableId);
         }
 
@@ -273,9 +296,7 @@ public class PurchasableServiceTest {
 
     private void deleteAnExistingPurchasable(long purchasableId) {
         purchasableService.deletePurchasable(purchasableId);
-
-        Optional<PurchasableDTO> found = purchasableService.getPurchasableById(purchasableId);
-        assertFalse(found.isPresent());
+        assertThrows(PurchasableNotFoundException.class, () -> purchasableService.getPurchasableById(purchasableId));
     }
 
     private PurchasableDTO findPurchasableInDatabaseByItsId(Purchasable purchasable) {
