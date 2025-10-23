@@ -81,7 +81,7 @@ export default function AddIngredientForm() {
             onSuccess: () => {
                 showSuccessToast("Ingrediente agregado con éxito", `${name} fue agregado al inventario`)
                 resetForm()
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al agregar ingrediente")
             }
         })

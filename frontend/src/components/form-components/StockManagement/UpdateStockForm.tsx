@@ -72,7 +72,7 @@ export default function UpdateStockForm() {
             onSuccess: () => {
                 showSuccessToast("Stock incrementado correctamente")
                 resetForm()
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al incrementar el stock")
             }
         })
@@ -109,7 +109,7 @@ export default function UpdateStockForm() {
             onSuccess: () => {
                 showSuccessToast("Stock decrementado correctamente")
                 resetForm()
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al decrementar el stock")
             }
         })
