@@ -32,7 +32,7 @@ export default function RemoveIngredientForm() {
             onSuccess: () => {
                 showSuccessToast("Ingrediente eliminado correctamente")
                 setIngredientId(null)
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al eliminar el ingrediente")
             }
         })

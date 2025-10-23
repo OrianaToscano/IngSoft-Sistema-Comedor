@@ -45,6 +45,7 @@ export function useToken() {
   return context;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAccessTokenGetter() {
   const [tokenState] = useToken();
 
@@ -63,6 +64,7 @@ export function useAccessTokenGetter() {
   };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 

@@ -1,7 +1,7 @@
 import {Loader} from "@/components/ui/Loader";
 
 type Props = {
-    text: String;
+    text: string;
 }
 
 export const LoadingInfo = ({text}: Props) => {

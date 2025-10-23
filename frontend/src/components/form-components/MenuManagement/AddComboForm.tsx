@@ -96,7 +96,7 @@ export default function AddComboForm() {
             onSuccess: () => {
                 showSuccessToast("Combo agregado con éxito", `${comboName} fue agregado al menú`)
                 resetForm()
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al agregar el combo")
             }
         })

@@ -100,7 +100,7 @@ export default function AddProductForm() {
             onSuccess: () => {
                 showSuccessToast("Producto agregado con éxito", `${productName} fue agregado al menú`)
                 resetForm()
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al agregar producto")
             }
         })

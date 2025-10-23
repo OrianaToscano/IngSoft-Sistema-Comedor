@@ -70,7 +70,7 @@ export default function UpdatePriceForm() {
             onSuccess: () => {
                 showSuccessToast("Precio actualizado correctamente")
                 resetForm()
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al actualizar el precio")
             }
         })

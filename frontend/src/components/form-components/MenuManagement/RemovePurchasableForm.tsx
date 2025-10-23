@@ -32,7 +32,7 @@ export default function RemovePurchasableForm() {
             onSuccess: () => {
                 showSuccessToast("Producto eliminado correctamente")
                 setPurchasableId(null)
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al eliminar el combo o producto")
             }
         })

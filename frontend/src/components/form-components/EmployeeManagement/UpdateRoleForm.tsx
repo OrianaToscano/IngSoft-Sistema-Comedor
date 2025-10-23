@@ -24,7 +24,7 @@ export default function UpdateRoleForm() {
             onSuccess: () => {
                 showSuccessToast("Rol actualizado correctamente")
                 setSelectedUser(null)
-            }, onError: (error: any) => {
+            }, onError: (error) => {
                 showApiError(error, "Error al actualizar el rol")
             }
         })
