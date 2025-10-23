@@ -2,33 +2,30 @@ import type React from "react"
 import {useMemo, useState} from "react"
 
 import {UserAutocomplete} from "./UserAutocomplete"
-import {useToast} from "@/hooks/use-toast"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useUpdateRole} from "@/services/UserServices"
 import {ROLE_EMPLOYEE, ROLE_USER} from "@/config/roles"
 
 
 export default function UpdateRoleForm() {
     const [selectedUser, setSelectedUser] = useState<{ username: string, role: string } | null>(null)
-    const {toast} = useToast()
-
+    const {showBusinessError, showApiError, showSuccessToast} = useFormToasts()
     const update = useUpdateRole()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
         if (!selectedUser) {
-            toast({title: "Error", description: "Se debe seleccionar un usuario", variant: "destructive"})
+            showBusinessError("Se debe seleccionar un usuario")
             return
         }
 
         update.mutate({username: selectedUser.username}, {
             onSuccess: () => {
-                toast({title: "Rol actualizado correctamente"})
+                showSuccessToast("Rol actualizado correctamente")
                 setSelectedUser(null)
             }, onError: (error: any) => {
-                toast({
-                    variant: "destructive", title: "Error al actualizar", description: String(error?.message ?? error)
-                })
+                showApiError(error, "Error al actualizar el rol")
             }
         })
     }

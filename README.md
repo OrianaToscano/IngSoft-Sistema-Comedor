@@ -13,6 +13,9 @@ TP GRUPO 02 INGENIERÍA DE SOFTWARE I
 * [Resultados de los Tests](https://docs.google.com/document/d/14_GOBH4vpg-21AqLnnFTfknIS9y1P1VIiXu-7I21FNE/edit?usp=sharing)
 * [Collection de Postman](https://app.getpostman.com/join-team?invite_code=0f78f2156c9a122c21934ee7f29be86499c9f0bbdeda156ce1b70c329a46e1e1&target_code=98cfb983c7f02cefcabde49840f64d32)
 
+### Informes de Cobertura de Tests generados por IntelliJ
+* [Coverage al 22/10/25](docs/coverage_reports/Coverage_Report_22_10_25/index.html)
+
 ## Subprojects
 
 ### [Backend](./backend/README.md)

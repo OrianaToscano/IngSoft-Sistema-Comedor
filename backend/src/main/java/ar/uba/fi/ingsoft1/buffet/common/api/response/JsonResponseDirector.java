@@ -19,4 +19,12 @@ public class JsonResponseDirector {
         return jsonResponse.buildSuccess(true)
                 .buildMessage(message);
     }
+
+    public static JsonResponse createSuccessfulResponseWithToken(String message, String accessToken, String refreshToken) {
+        JsonResponse jsonResponse = new JsonResponse();
+        return jsonResponse.buildSuccess(true)
+                .buildMessage(message)
+                .buildField("accessToken", accessToken)
+                .buildField("refreshToken", refreshToken);
+    }
 }

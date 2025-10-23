@@ -3,7 +3,7 @@ import {useState} from "react"
 
 import {IngredientAutocomplete} from "./IngredientAutocomplete"
 import {useDeleteIngredient} from "@/services/IngredientsServices"
-import {useToast} from "@/hooks/use-toast"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 
 
 const validateDeletionRules = (ingredientId: number | null): string | null => {
@@ -16,8 +16,7 @@ const validateDeletionRules = (ingredientId: number | null): string | null => {
 
 export default function RemoveIngredientForm() {
     const [ingredientId, setIngredientId] = useState<number | null>(null)
-    const {toast} = useToast()
-
+    const {showBusinessError, showApiError, showSuccessToast} = useFormToasts()
     const remove = useDeleteIngredient()
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -25,20 +24,16 @@ export default function RemoveIngredientForm() {
 
         const businessError = validateDeletionRules(ingredientId)
         if (businessError) {
-            toast({variant: "destructive", title: "Error de Negocio", description: businessError})
+            showBusinessError(businessError)
             return
         }
 
         remove.mutate(ingredientId!, {
             onSuccess: () => {
-                toast({title: "Ingrediente eliminado correctamente"})
+                showSuccessToast("Ingrediente eliminado correctamente")
                 setIngredientId(null)
             }, onError: (error: any) => {
-                toast({
-                    variant: "destructive",
-                    title: "Error al eliminar",
-                    description: String(error?.message ?? "No se pudo conectar al servidor")
-                })
+                showApiError(error, "Error al eliminar el ingrediente")
             }
         })
     }

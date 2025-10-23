@@ -105,15 +105,21 @@ public class PurchasableRestController {
             @PathVariable long purchasableId,
             @Valid @RequestBody PurchasableUpdateDTO updateDTO
     ) {
-        Optional<PurchasableDTO> updatedPurchasable = purchasableService.updatePurchasable(purchasableId, updateDTO);
+        try{
+            Optional<PurchasableDTO> updatedPurchasable = purchasableService.updatePurchasable(purchasableId, updateDTO);
 
-        if (updatedPurchasable.isEmpty()) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            if (updatedPurchasable.isEmpty()) {
+                JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            }
+
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Price updated successfully");
+            return ResponseEntity.ok().body(response);
+
+        }catch (IllegalArgumentException e){
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Price must be equal or greater than zero.");
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
         }
-
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Price updated successfully");
-        return ResponseEntity.ok().body(response);
     }
 
     // helpers to format create requests to DTOs

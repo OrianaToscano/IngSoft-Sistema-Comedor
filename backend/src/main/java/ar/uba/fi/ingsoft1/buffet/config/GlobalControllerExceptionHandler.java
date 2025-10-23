@@ -3,8 +3,6 @@ package ar.uba.fi.ingsoft1.buffet.config;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import org.springdoc.api.OpenApiResourceNotFoundException;
-import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -38,10 +36,6 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(IllegalArgumentException ex) {
-        if ("El precio no puede ser negativo".equals(ex.getMessage())) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Price must be equal or greater than zero.");
-            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
-        }
 
         JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request parameters: " + ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
@@ -52,5 +46,7 @@ public class GlobalControllerExceptionHandler {
         JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request body");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
+
+
 
 }

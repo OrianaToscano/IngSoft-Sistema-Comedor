@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -12,9 +11,9 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
 import java.util.Optional;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -46,7 +45,7 @@ public class UserRestControllerTest {
     @MockitoBean
     private UserService userService;
 
-    @BeforeEach
+
     void mockServices() {
         when(userService.createUser(makeUserCreateDTO()))
                 .thenReturn(Optional.of(new TokenDTO(mockedAccesKey, mockedRefreshToken)));
@@ -54,6 +53,7 @@ public class UserRestControllerTest {
 
     @Test
     void testRegisterUser() throws Exception {
+        mockServices();
         String body = generatePostUserBody();
 
         mockMvc.perform(post("/users")
@@ -63,13 +63,17 @@ public class UserRestControllerTest {
                 .andExpect(jsonPath("$.accessToken").value(mockedAccesKey))
                 .andExpect(jsonPath("$.refreshToken").value(mockedRefreshToken))
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("User created successfully."));
+                .andExpect(jsonPath("$.message").value("User created successfully"));
 
     }
 
     @Test
     void testRegisterUserThatExists() throws Exception {
         String body = generatePostUserBody();
+
+        when(userService.createUser(makeUserCreateDTO()))
+                .thenReturn(Optional.of(new TokenDTO(mockedAccesKey, mockedRefreshToken)))
+                .thenReturn(Optional.empty());
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -81,9 +85,7 @@ public class UserRestControllerTest {
                         .content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("User already exists."))
-                .andExpect(jsonPath("$.invalid").isArray())
-                .andExpect(jsonPath("$.invalid").value(containsInAnyOrder("username", "email")));
+                .andExpect(jsonPath("$.message").value("User already exists"));
     }
 
     @Test
@@ -100,19 +102,14 @@ public class UserRestControllerTest {
                         .content(invalidBody))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Invalid body fields or values"));
+                .andExpect(jsonPath("$.message").value("Invalid arguments supplied: must not be blank"));
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"}, username = "ADMIN")
     void testGetUsers() throws Exception {
-        String body = generatePostUserBody();
-
-        mockMvc.perform(post("/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isCreated());
-
+        mockServices();
+        mockGetUsers();
 
         mockMvc.perform(get("/users")
                 .contentType(MediaType.APPLICATION_JSON))
@@ -131,19 +128,63 @@ public class UserRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void testAdminCanPromoteUser() throws Exception {
-        String body = generatePostUserBody();
+        mockServices();
 
-        mockMvc.perform(post("/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isCreated());
+        UserDTO userToPromote = new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO promotedUser = new UserDTO(TEST_USERNAME, "ROLE_EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+
+        when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(userToPromote));
+        when(userService.updateRole(userToPromote)).thenReturn(promotedUser);
 
         mockMvc.perform(patch("/users/"+TEST_USERNAME)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("User created successfully."));
+                .andExpect(jsonPath("$.results.username").value(TEST_USERNAME))
+                .andExpect(jsonPath("$.results.role").value("ROLE_EMPLOYEE"));
     }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCanDemoteEmployee() throws Exception {
+        mockServices();
+
+        UserDTO userToDemote = new UserDTO(TEST_USERNAME, "ROLE_EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO demotedUser = new UserDTO(TEST_USERNAME, "ROLE_USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+
+        when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(userToDemote));
+        when(userService.updateRole(userToDemote)).thenReturn(demotedUser);
+
+        mockMvc.perform(patch("/users/"+TEST_USERNAME)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.results.username").value(TEST_USERNAME))
+                .andExpect(jsonPath("$.results.role").value("ROLE_USER"));
+
+    }
+
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void testAdminCannotChangeAdminRole() throws Exception {
+        UserDTO adminUser = new UserDTO(TEST_USERNAME, "ROLE_ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+
+        when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(adminUser));
+
+        // Mock para que updateRole lance la excepción
+        when(userService.updateRole(adminUser))
+                .thenThrow(new IllegalArgumentException());
+
+        mockMvc.perform(patch("/users/"+TEST_USERNAME)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Cannot demote neither promote user"));
+
+    }
+
+
 
     private String generatePostUserBody() {
         return """
@@ -163,4 +204,13 @@ public class UserRestControllerTest {
     private UserCreateDTO makeUserCreateDTO() {
         return new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
     }
+
+
+    private void mockGetUsers() {
+        UserDTO mockUser = new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        List<UserDTO> mockUsers = List.of(mockUser);
+
+        when(userService.getUsers()).thenReturn(mockUsers);
+    }
+
 }

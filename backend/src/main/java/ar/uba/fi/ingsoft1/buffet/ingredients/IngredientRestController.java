@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/ingredients")
@@ -40,10 +41,16 @@ public class IngredientRestController {
     }
 
     @GetMapping("/{ingredientId}")
-    public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long ingredientId) {
-        return ingredientService.getIngredientById(ingredientId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<JsonResponse> getIngredientById(@PathVariable long ingredientId) {
+        Optional<IngredientDTO> ingredient = ingredientService.getIngredientById(ingredientId);
+
+        if (ingredient.isEmpty()) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(ingredient));
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping
