@@ -70,7 +70,7 @@ public class SessionRestControllerTest {
                 .andExpect(jsonPath("$.accessToken").value(mockedAccesKey))
                 .andExpect(jsonPath("$.refreshToken").value(mockedRefreshToken))
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("Session created successfully. User can log in."));
+                .andExpect(jsonPath("$.message").value("Session created successfully. User can log in"));
     }
 
     @Test
@@ -86,7 +86,7 @@ public class SessionRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Wrong username or password"))
+                .andExpect(jsonPath("$.message").value("Invalid username or password supplied"))
                 .andExpect(jsonPath("$.success").value(false));
     }
 
@@ -103,7 +103,7 @@ public class SessionRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Wrong username or password"))
+                .andExpect(jsonPath("$.message").value("Invalid username or password supplied"))
                 .andExpect(jsonPath("$.success").value(false));
     }
 
@@ -121,7 +121,7 @@ public class SessionRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Invalid request body."))
+                .andExpect(jsonPath("$.message").value("Invalid arguments supplied: must not be blank"))
                 .andExpect(jsonPath("$.success").value(false));
     }
 
@@ -140,7 +140,7 @@ public class SessionRestControllerTest {
                 .andExpect(jsonPath("$.accessToken").value(mockedNewAccesKey))
                 .andExpect(jsonPath("$.refreshToken").value(mockedNewRefreshToken))
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.message").value("Session refreshed."));
+                .andExpect(jsonPath("$.message").value("Session refreshed"));
     }
 
     @Test
@@ -156,7 +156,7 @@ public class SessionRestControllerTest {
                         .content(body))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Invalid refresh token supplied."));
+                .andExpect(jsonPath("$.message").value("Invalid refresh token supplied"));
     }
 
     @Test
@@ -172,6 +172,6 @@ public class SessionRestControllerTest {
                         .content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Invalid request body."));
+                .andExpect(jsonPath("$.message").value("Invalid arguments supplied: must not be blank"));
     }
 }

@@ -166,10 +166,10 @@ public class IngredientRestControllerTest {
         final long id = 1L;
         final Integer addedStock = -20;
 
-        mockCreateIngredient(id);
-        mockUpdateIngredient(id, addedStock);
+        when(ingredientService.updateIngredient(id, new IngredientUpdateDTO(Optional.of(addedStock))))
+                .thenThrow(new IllegalArgumentException("Stock cannot be negative"));
 
-        String updateBody = "{\"stock\": %d}".formatted(addedStock);
+        String updateBody = "{\"stock\": " + addedStock + "}";
 
         mockMvc.perform(patch("/ingredients/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -177,7 +177,6 @@ public class IngredientRestControllerTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("Stock must be equal or greater than zero."));
-
     }
 
     @Test
