@@ -1,12 +1,60 @@
 import type React from "react"
 import {useState} from "react"
 
-import {ComboInputSchema} from "@/models/Purchasable"
+import {ComboInput, ComboInputSchema} from "@/models/Purchasable"
 import type {ProductWithQuantity} from "./ProductsAutocomplete"
 import {ProductsAutocomplete} from "./ProductsAutocomplete"
-import {useToast} from "@/hooks/use-toast"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useCreateCombo} from "@/services/PurchasableServices"
-import {ZodError} from "zod"
+
+
+interface Combo {
+    name: string
+    description: string
+    category: string
+    price: string
+    products: ProductWithQuantity[]
+}
+
+
+const validateBusinessRules = (combo: Combo): string | null => {
+    if (isNaN(Number.parseFloat(combo.price)) || combo.price.trim() === "") {
+        return "Se debe ingresar un precio válido"
+    }
+    if (Number.parseFloat(combo.price) < 0) {
+        return "Se debe ingresar un precio positivo"
+    }
+    if (combo.products.length === 0) {
+        return "Se debe agregar al menos un producto al combo"
+    }
+    for (const product of combo.products) {
+        const quantity = Number(product.quantity);
+        if (isNaN(quantity) || quantity <= 0) {
+            return `La cantidad para el producto "${product.name}" debe ser positiva`
+        }
+    }
+    return null
+}
+
+
+const buildSchema = (combo: Combo): { payload: ComboInput | null, errorMessage: string | null } => {
+    const rawPayload = {
+        name: combo.name,
+        description: combo.description,
+        category: combo.category,
+        price: Number.parseFloat(combo.price),
+        products: combo.products.map(product => ({
+            productId: product.id, neededAmount: Math.round(Number(product.quantity))
+        })),
+    }
+    const result = ComboInputSchema.safeParse(rawPayload)
+    if (result.success) {
+        return {payload: result.data, errorMessage: null}
+    }
+    const first = result.error.issues?.[0]
+    return {payload: null, errorMessage: first?.message ?? "Error de formato de datos"}
+}
+
 
 export default function AddComboForm() {
     const [comboName, setComboName] = useState("")
@@ -14,52 +62,44 @@ export default function AddComboForm() {
     const [comboCategory, setComboCategory] = useState("")
     const [price, setPrice] = useState("")
     const [products, setProducts] = useState<ProductWithQuantity[]>([])
-    const {toast} = useToast()
-
+    const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const create = useCreateCombo()
+
+    const resetForm = () => {
+        setComboName("")
+        setComboDescription("")
+        setComboCategory("")
+        setPrice("")
+        setProducts([])
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        const parsedPrice = Number.parseFloat(price || "0")
-
-        const comboProducts = products.map(p => ({
-            productId: p.id, neededAmount: Math.round(Number(p.quantity))
-        }))
-
-        const payload: Record<string, any> = {
-            name: comboName,
-            description: comboDescription,
-            category: comboCategory,
-            price: parsedPrice,
-            products: comboProducts,
+        const combo: Combo = {
+            name: comboName, description: comboDescription, category: comboCategory, price: price, products: products
         }
 
-        try {
-            const validated = ComboInputSchema.parse(payload)
+        const businessError = validateBusinessRules(combo)
+        if (businessError) {
+            showBusinessError(businessError)
+            return
+        }
 
-            create.mutate(validated, {
-                onSuccess: () => {
-                    toast({title: "Combo agregado con éxito"})
-                    setComboName("")
-                    setPrice("")
-                    setProducts([])
-                }, onError: (err: any) => {
-                    toast({
-                        variant: "destructive",
-                        title: "Error al agregar combo",
-                        description: String(err?.message ?? err)
-                    })
-                }
-            })
-        } catch (err) {
-            if (err instanceof ZodError) {
-                const first = err.issues?.[0]
-                toast({variant: "destructive", title: "Validación", description: first?.message ?? "Datos inválidos"})
-            } else {
-                toast({variant: "destructive", title: "Error", description: String(err)})
+        const {payload, errorMessage: schemaError} = buildSchema(combo)
+        if (schemaError) {
+            showSchemaError(schemaError)
+            return
+        }
+
+        create.mutate(payload!, {
+            onSuccess: () => {
+                showSuccessToast("Combo agregado con éxito", `${comboName} fue agregado al menú`)
+                resetForm()
+            }, onError: (error: any) => {
+                showApiError(error, "Error al agregar el combo")
             }
-        }
+        })
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">

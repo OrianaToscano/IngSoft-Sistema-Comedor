@@ -2,43 +2,40 @@ import type React from "react"
 import {useState} from "react"
 
 import {PurchasableAutocomplete} from "./PurchasableAutocomplete"
-import {useToast} from "@/hooks/use-toast"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useDeletePurchasable} from "@/services/PurchasableServices"
-import {ZodError} from "zod"
+
+
+const validateDeletionRules = (purchasableId: number | null): string | null => {
+    if (purchasableId === null) {
+        return "Se debe seleccionar un combo o producto a eliminar"
+    }
+    return null
+}
+
 
 export default function RemovePurchasableForm() {
     const [purchasableId, setPurchasableId] = useState<number | null>(null)
-    const {toast} = useToast()
-
+    const {showBusinessError, showApiError, showSuccessToast} = useFormToasts()
     const remove = useDeletePurchasable()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (purchasableId === null) {
-            toast({variant: "destructive", title: "Error", description: "Se debe seleccionar un producto a eliminar."})
+        const businessError = validateDeletionRules(purchasableId)
+        if (businessError) {
+            showBusinessError(businessError)
             return
         }
 
-        try {
-            remove.mutate(purchasableId, {
-                onSuccess: () => {
-                    toast({title: "Producto eliminado correctamente"})
-                    setPurchasableId(null)
-                }, onError: (err: any) => {
-                    toast({
-                        variant: "destructive", title: "Error al eliminar", description: String(err?.message ?? err)
-                    })
-                }
-            })
-        } catch (err) {
-            if (err instanceof ZodError) {
-                const first = err.issues?.[0]
-                toast({variant: "destructive", title: "Validación", description: first?.message ?? "Datos inválidos"})
-            } else {
-                toast({variant: "destructive", title: "Error", description: String(err)})
+        remove.mutate(purchasableId!, {
+            onSuccess: () => {
+                showSuccessToast("Producto eliminado correctamente")
+                setPurchasableId(null)
+            }, onError: (error: any) => {
+                showApiError(error, "Error al eliminar el combo o producto")
             }
-        }
+        })
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">

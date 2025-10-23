@@ -3,10 +3,58 @@ import {useState} from "react"
 
 import type {IngredientWithQuantity} from "./IngredientsAutocomplete"
 import {IngredientsAutocomplete} from "./IngredientsAutocomplete"
-import {useToast} from "@/hooks/use-toast"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useCreateProduct} from "@/services/PurchasableServices"
-import {ProductInputSchema} from "@/models/Purchasable"
-import {ZodError} from "zod"
+import {ProductInput, ProductInputSchema} from "@/models/Purchasable"
+
+
+interface Product {
+    name: string
+    description: string
+    category: string
+    price: string
+    ingredients: IngredientWithQuantity[]
+}
+
+
+const validateBusinessRules = (product: Product): string | null => {
+    if (isNaN(Number.parseFloat(product.price)) || product.price.trim() === "") {
+        return "Se debe ingresar un precio válido"
+    }
+    if (Number.parseFloat(product.price) < 0) {
+        return "Se debe ingresar un precio positivo"
+    }
+    if (product.ingredients.length === 0) {
+        return "Se debe agregar al menos un ingrediente al producto"
+    }
+    for (const ingredient of product.ingredients) {
+        const quantity = Number(ingredient.quantity);
+        if (isNaN(quantity) || quantity <= 0) {
+            return `La cantidad para el ingrediente "${ingredient.name}" debe ser positiva`
+        }
+    }
+    return null
+}
+
+
+const buildSchema = (product: Product): { payload: ProductInput | null, errorMessage: string | null } => {
+    const rawPayload = {
+        name: product.name,
+        description: product.description,
+        category: product.category,
+        price: Number.parseFloat(product.price),
+        ingredients: product.ingredients.map(ingredient => ({
+            ingredientId: ingredient.id, neededAmount: Math.round(Number(ingredient.quantity))
+        })),
+    }
+    const result = ProductInputSchema.safeParse(rawPayload)
+    if (result.success) {
+        return {payload: result.data, errorMessage: null}
+    }
+    const first = result.error.issues?.[0]
+    return {payload: null, errorMessage: first?.message ?? "Error de formato de datos"}
+}
+
 
 export default function AddProductForm() {
     const [productName, setProductName] = useState("")
@@ -14,52 +62,48 @@ export default function AddProductForm() {
     const [productCategory, setProductCategory] = useState("")
     const [price, setPrice] = useState("")
     const [ingredients, setIngredients] = useState<IngredientWithQuantity[]>([])
-    const {toast} = useToast()
-
+    const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const create = useCreateProduct()
+
+    const resetForm = () => {
+        setProductName("")
+        setProductDescription("")
+        setProductCategory("")
+        setPrice("")
+        setIngredients([])
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        const parsedPrice = Number.parseFloat(price || "0")
-
-        const productIngredients = ingredients.map(ing => ({
-            ingredientId: ing.id, neededAmount: Math.round(Number(ing.quantity))
-        }))
-
-        const payload: Record<string, any> = {
+        const product: Product = {
             name: productName,
             description: productDescription,
             category: productCategory,
-            price: parsedPrice,
-            ingredients: productIngredients,
+            price: price,
+            ingredients: ingredients
         }
 
-        try {
-            const validated = ProductInputSchema.parse(payload)
+        const businessError = validateBusinessRules(product)
+        if (businessError) {
+            showBusinessError(businessError)
+            return
+        }
 
-            create.mutate(validated, {
-                onSuccess: () => {
-                    toast({title: "Producto agregado con éxito"})
-                    setProductName("")
-                    setPrice("")
-                    setIngredients([])
-                }, onError: (err: any) => {
-                    toast({
-                        variant: "destructive",
-                        title: "Error al agregar producto",
-                        description: String(err?.message ?? err)
-                    })
-                }
-            })
-        } catch (err) {
-            if (err instanceof ZodError) {
-                const first = err.issues?.[0]
-                toast({variant: "destructive", title: "Validación", description: first?.message ?? "Datos inválidos"})
-            } else {
-                toast({variant: "destructive", title: "Error", description: String(err)})
+        const {payload, errorMessage: schemaError} = buildSchema(product)
+        if (schemaError) {
+            showSchemaError(schemaError)
+            return
+        }
+
+        create.mutate(payload!, {
+            onSuccess: () => {
+                showSuccessToast("Producto agregado con éxito", `${productName} fue agregado al menú`)
+                resetForm()
+            }, onError: (error: any) => {
+                showApiError(error, "Error al agregar producto")
             }
-        }
+        })
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">

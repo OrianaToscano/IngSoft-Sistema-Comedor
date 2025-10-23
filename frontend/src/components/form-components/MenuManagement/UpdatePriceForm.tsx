@@ -1,50 +1,79 @@
 import type React from "react"
 import {useState} from "react"
 
-import {PriceUpdateSchema} from "@/models/Purchasable"
+import {PriceUpdate, PriceUpdateSchema} from "@/models/Purchasable"
 import {PurchasableAutocomplete} from "./PurchasableAutocomplete"
-import {useToast} from "@/hooks/use-toast"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useUpdatePurchasable} from "@/services/PurchasableServices"
-import {ZodError} from "zod"
+
+
+interface Purchasable {
+    id: number | null
+    price: string
+}
+
+
+const validateBusinessRules = (purchasable: Purchasable): string | null => {
+    if (purchasable.id === null) {
+        return "Se debe seleccionar un producto o combo"
+    }
+    if (isNaN(Number.parseFloat(purchasable.price)) || purchasable.price.trim() === "") {
+        return "Se debe ingresar un precio válido"
+    }
+    if (Number.parseFloat(purchasable.price) < 0) {
+        return "Se debe ingresar un precio positivo"
+    }
+    return null
+}
+
+
+const buildSchema = (price: number): { data: PriceUpdate | null, errorMessage: string | null } => {
+    const payload = {newPrice: price}
+    const result = PriceUpdateSchema.safeParse(payload)
+    if (result.success) {
+        return {data: result.data, errorMessage: null}
+    }
+    const first = result.error.issues?.[0]
+    return {data: null, errorMessage: first?.message ?? "Error de formato de datos"}
+}
+
 
 export default function UpdatePriceForm() {
     const [productId, setProductId] = useState<number | null>(null)
     const [newPrice, setPrice] = useState("")
-    const {toast} = useToast()
-
+    const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const update = useUpdatePurchasable()
+
+    const resetForm = () => {
+        setProductId(null)
+        setPrice("")
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        if (productId === null) {
-            toast({variant: "destructive", title: "Error", description: "Seleccioná un producto"})
+        const purchasable: Purchasable = {id: productId, price: newPrice}
+
+        const businessError = validateBusinessRules(purchasable)
+        if (businessError) {
+            showBusinessError(businessError)
             return
         }
 
-        const payload = {newPrice: Number.parseFloat(newPrice)}
-
-        try {
-            const validated = PriceUpdateSchema.parse(payload)
-            update.mutate({id: productId, data: validated}, {
-                onSuccess: () => {
-                    toast({title: "Precio actualizado correctamente"})
-                    setProductId(null)
-                    setPrice("")
-                }, onError: (err: any) => {
-                    toast({
-                        variant: "destructive", title: "Error al actualizar", description: String(err?.message ?? err)
-                    })
-                }
-            })
-        } catch (err) {
-            if (err instanceof ZodError) {
-                const first = err.issues?.[0]
-                toast({variant: "destructive", title: "Validación", description: first?.message ?? "Datos inválidos"})
-            } else {
-                toast({variant: "destructive", title: "Error", description: String(err)})
-            }
+        const {data: data, errorMessage: schemaError} = buildSchema(Number.parseFloat(purchasable.price))
+        if (schemaError) {
+            showSchemaError(schemaError)
+            return
         }
+
+        update.mutate({id: purchasable.id!, data: data!}, {
+            onSuccess: () => {
+                showSuccessToast("Precio actualizado correctamente")
+                resetForm()
+            }, onError: (error: any) => {
+                showApiError(error, "Error al actualizar el precio")
+            }
+        })
     }
 
     return (<form onSubmit={handleSubmit} className="space-y-4">

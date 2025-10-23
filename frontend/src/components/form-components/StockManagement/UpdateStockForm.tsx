@@ -3,9 +3,8 @@ import {useState} from "react"
 
 import {IngredientStockUpdate, IngredientStockUpdateSchema} from "@/models/Ingredient"
 import {IngredientAutocomplete} from "./IngredientAutocomplete"
+import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useUpdateIngredient} from "@/services/IngredientsServices"
-import {useToast} from "@/hooks/use-toast"
-import {ZodError} from "zod"
 
 
 interface Ingredient {
@@ -18,32 +17,24 @@ const validateBusinessRules = (ingredient: Ingredient): string | null => {
     if (ingredient.id === null) {
         return "Se debe seleccionar un ingrediente"
     }
-
     if (Number.parseFloat(ingredient.stock) <= 0) {
         return "Se debe ingresar una cantidad positiva mayor a cero"
     }
-
     if (isNaN(Number.parseFloat(ingredient.stock)) || ingredient.stock.trim() === "") {
         return "Se debe ingresar una cantidad válida"
     }
-
     return null
 }
 
 
 const buildSchema = (stock: number): { data: IngredientStockUpdate | null, errorMessage: string | null } => {
     const payload = {stock: stock}
-
-    try {
-        const validated = IngredientStockUpdateSchema.parse(payload)
-        return {data: validated, errorMessage: null}
-    } catch (error) {
-        if (error instanceof ZodError) {
-            const first = error.issues?.[0]
-            return {data: null, errorMessage: first?.message ?? "Error de formato de datos"}
-        }
-        return {data: null, errorMessage: "Error desconocido de validación"}
+    const result = IngredientStockUpdateSchema.safeParse(payload)
+    if (result.success) {
+        return {data: result.data, errorMessage: null}
     }
+    const first = result.error.issues?.[0]
+    return {data: null, errorMessage: first?.message ?? "Error de formato de datos"}
 }
 
 
@@ -51,18 +42,13 @@ export default function UpdateStockForm() {
     const [ingredientId, setIngredientId] = useState<number | null>(null)
     const [currentStock, setCurrentStock] = useState<number | null>(null)
     const [newStock, setNewStock] = useState("")
-    const {toast} = useToast()
-
+    const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const update = useUpdateIngredient()
 
     const resetForm = () => {
         setCurrentStock(null)
         setIngredientId(null)
         setNewStock("")
-    }
-
-    const showBusinessError = (description: string) => {
-        toast({variant: "destructive", title: "Error de negocio", description})
     }
 
     const handleIncrementStock = (e: React.FormEvent) => {
@@ -77,22 +63,17 @@ export default function UpdateStockForm() {
         }
 
         const {data: data, errorMessage: schemaError} = buildSchema(Number.parseFloat(ingredient.stock))
-
         if (schemaError) {
-            toast({variant: "destructive", title: "Error de validación", description: schemaError})
+            showSchemaError(schemaError)
             return
         }
 
         update.mutate({id: ingredient.id!, data: data!}, {
             onSuccess: () => {
-                toast({title: "Stock incrementado correctamente"})
+                showSuccessToast("Stock incrementado correctamente")
                 resetForm()
             }, onError: (error: any) => {
-                toast({
-                    variant: "destructive",
-                    title: "Error al incrementar el stock",
-                    description: String(error?.message ?? "No se pudo conectar al servidor")
-                })
+                showApiError(error, "Error al incrementar el stock")
             }
         })
     }
@@ -109,34 +90,27 @@ export default function UpdateStockForm() {
         }
 
         const rawAmount = Number.parseFloat(newStock)
-
         if (currentStock === undefined || currentStock === null) {
             showBusinessError("No se pudo obtener el stock actual para validar el decremento")
             return
         }
-
         if (rawAmount > currentStock) {
             showBusinessError(`La cantidad a decrementar (${rawAmount}) es mayor que el stock actual (${currentStock})`)
             return
         }
 
         const {data: data, errorMessage: schemaError} = buildSchema(-1 * Number.parseFloat(ingredient.stock))
-
         if (schemaError) {
-            toast({variant: "destructive", title: "Error de validación", description: schemaError})
+            showSchemaError(schemaError)
             return
         }
 
         update.mutate({id: ingredient.id!, data: data!}, {
             onSuccess: () => {
-                toast({title: "Stock decrementado correctamente"})
+                showSuccessToast("Stock decrementado correctamente")
                 resetForm()
             }, onError: (error: any) => {
-                toast({
-                    variant: "destructive",
-                    title: "Error al decrementar el stock",
-                    description: String(error?.message ?? "No se pudo conectar al servidor")
-                })
+                showApiError(error, "Error al decrementar el stock")
             }
         })
     }
