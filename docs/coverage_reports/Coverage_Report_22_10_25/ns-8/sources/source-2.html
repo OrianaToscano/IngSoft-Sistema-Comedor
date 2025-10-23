@@ -1,0 +1,251 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PurchasableRestController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.purchasables</a>
+</div>
+
+<h1>Coverage Summary for Class: PurchasableRestController (ar.uba.fi.ingsoft1.buffet.purchasables)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PurchasableRestController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (40/40)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.purchasables;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateRequest;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateRequest;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import lombok.NonNull;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springdoc.api.OpenApiResourceNotFoundException;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.net.URI;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/purchasables&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class PurchasableRestController {
+&nbsp;
+&nbsp;    private final PurchasableService purchasableService;
+&nbsp;
+&nbsp;    // list Purchasables
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; listPurchasables() {
+<b class="fc">&nbsp;        List&lt;PurchasableDTO&gt; purchasableDTOS = purchasableService.getPurchasables();</b>
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(purchasableDTOS);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get purchasable by id
+&nbsp;    @GetMapping(&quot;/{purchasableId}&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; getPurchasableById(
+&nbsp;            @PathVariable long purchasableId
+&nbsp;    ) {
+<b class="fc">&nbsp;        Optional&lt;PurchasableDTO&gt; purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);</b>
+&nbsp;
+<b class="fc">&nbsp;        if (purchasableDTOContainer.isEmpty()) {</b>
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Purchasable not found&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer.get()));</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // add new product
+&nbsp;    @PostMapping(&quot;/products&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; addNewPurchasable(
+<b class="pc">&nbsp;            @NonNull @RequestBody ProductCreateRequest data</b>
+&nbsp;    ) {
+<b class="fc">&nbsp;        ProductCreateDTO productDTO = formatPurchasableCreateRequestDataToDTO(data);</b>
+<b class="fc">&nbsp;        PurchasableDTO savedProduct = purchasableService.createPurchasable(productDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;        URI locationHeader = URI.create(&quot;/purchasables/&quot; + savedProduct.id());</b>
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;Product created successfully.&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.created(locationHeader).body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // add new combo
+&nbsp;    @PostMapping(&quot;/combos&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; addNewPurchasable(
+<b class="pc">&nbsp;            @NonNull @RequestBody ComboCreateRequest data</b>
+&nbsp;    ) {
+<b class="fc">&nbsp;        ComboCreateDTO comboDTO = formatPurchasableCreateRequestDataToDTO(data);</b>
+<b class="fc">&nbsp;        PurchasableDTO savedCombo = purchasableService.createPurchasable(comboDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;        URI locationHeader = URI.create(&quot;/purchasables/&quot; + savedCombo.id());</b>
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;Combo created successfully.&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.created(locationHeader).body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // remove purchasable
+&nbsp;    @DeleteMapping(&quot;/{purchasableId}&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; deletePurchasable(@PathVariable long purchasableId) {
+&nbsp;        try {
+<b class="fc">&nbsp;            purchasableService.deletePurchasable(purchasableId);</b>
+&nbsp;        } catch (PurchasableInUseException e) {
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Cannot delete Product because it is used in Combos&quot;);</b>
+<b class="fc">&nbsp;            response.buildField(&quot;dependentCombosIds&quot;, purchasableService.getProductDependentCombosIds(purchasableId));</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);</b>
+&nbsp;        } catch (PurchasableNotFoundException e) {
+<b class="fc">&nbsp;            throw new OpenApiResourceNotFoundException(e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;Purchasable deleted successfully&quot;);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // update purchasable price
+&nbsp;    @PatchMapping(&quot;/{purchasableId}&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; updatePurchasablePrice(
+&nbsp;            @PathVariable long purchasableId,
+&nbsp;            @Valid @RequestBody PurchasableUpdateDTO updateDTO
+&nbsp;    ) {
+&nbsp;        try{
+<b class="fc">&nbsp;            Optional&lt;PurchasableDTO&gt; updatedPurchasable = purchasableService.updatePurchasable(purchasableId, updateDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;            if (updatedPurchasable.isEmpty()) {</b>
+<b class="fc">&nbsp;                JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Purchasable not found&quot;);</b>
+<b class="fc">&nbsp;                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;Price updated successfully&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok().body(response);</b>
+&nbsp;
+&nbsp;        }catch (IllegalArgumentException e){
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Price must be equal or greater than zero.&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // helpers to format create requests to DTOs
+&nbsp;    private ComboCreateDTO formatPurchasableCreateRequestDataToDTO(ComboCreateRequest comboData) {
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; productsAmount = comboData.formatProductsAmount();</b>
+<b class="fc">&nbsp;        return new ComboCreateDTO(comboData.name(), comboData.description(), comboData.category(), comboData.price(), productsAmount);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private ProductCreateDTO formatPurchasableCreateRequestDataToDTO(ProductCreateRequest productData) {
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; ingredientsAmount = productData.formatIngredientsAmount();</b>
+<b class="fc">&nbsp;        return new ProductCreateDTO(productData.name(), productData.description(), productData.category(), productData.price(), ingredientsAmount);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-10-23 00:47</div>
+</div>
+</body>
+</html>

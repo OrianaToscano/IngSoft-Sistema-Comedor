@@ -1,0 +1,237 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PurchasableService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.purchasables</a>
+</div>
+
+<h1>Coverage Summary for Class: PurchasableService (ar.uba.fi.ingsoft1.buffet.purchasables)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PurchasableService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    92.9%
+  </span>
+  <span class="absValue">
+    (13/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (38/38)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PurchasableService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    92.9%
+  </span>
+  <span class="absValue">
+    (13/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (38/38)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.purchasables;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableInUseException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.combos.Combo;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@Service
+&nbsp;@Transactional
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class PurchasableService {
+&nbsp;    private final PurchasableRepository purchasableRepository;
+&nbsp;
+&nbsp;    public List&lt;PurchasableDTO&gt; getPurchasables() {
+<b class="fc">&nbsp;        return purchasableRepository.findAll().stream()</b>
+<b class="fc">&nbsp;                .filter(Purchasable::isActive)</b>
+<b class="fc">&nbsp;                .map(PurchasableDTO::new)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Optional&lt;PurchasableDTO&gt; getPurchasableById(long id) {
+<b class="fc">&nbsp;        Optional&lt;Purchasable&gt; purchasable = purchasableRepository.findById(id);</b>
+&nbsp;
+<b class="fc">&nbsp;        if (cannotFindPurchasable(purchasable)) {</b>
+<b class="fc">&nbsp;            throw new PurchasableNotFoundException();</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return purchasable.map(PurchasableDTO::new);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public PurchasableDTO createPurchasable(ComboCreateDTO data) {
+<b class="fc">&nbsp;        return new PurchasableDTO(purchasableRepository.save(data.asCombo()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public PurchasableDTO createPurchasable(ProductCreateDTO data) {
+<b class="fc">&nbsp;        return new PurchasableDTO(purchasableRepository.save(data.asProduct()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Optional&lt;PurchasableDTO&gt; updatePurchasable(long id, PurchasableUpdateDTO updateDTO) {
+<b class="pc">&nbsp;        if (updateDTO.newPrice().isPresent() &amp;&amp; updateDTO.newPrice().get() &lt; 0) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;El precio no puede ser negativo&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return purchasableRepository.findById(id)</b>
+<b class="fc">&nbsp;                .map(purchasable -&gt; {</b>
+<b class="fc">&nbsp;                    updateDTO.newPrice().ifPresent(purchasable::setPrice);</b>
+<b class="fc">&nbsp;                    return purchasable;</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .map(purchasableRepository::save)</b>
+<b class="fc">&nbsp;                .map(PurchasableDTO::new);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void deletePurchasable(long id) {
+<b class="fc">&nbsp;        PurchasableDTO purchasableDTO = getPurchasableById(id).get();</b>
+&nbsp;
+<b class="fc">&nbsp;        if (isProductDependentOnCombos(id)) {</b>
+<b class="fc">&nbsp;            throw new PurchasableInUseException();</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        logicallyDeletePurchasable(purchasableDTO);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean cannotFindPurchasable(Optional&lt;Purchasable&gt; purchasable) {
+<b class="fc">&nbsp;        return !(purchasable.isPresent() &amp;&amp; purchasable.get().isActive());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void logicallyDeletePurchasable(PurchasableDTO purchasableDTO) {
+<b class="fc">&nbsp;        purchasableRepository.findById(purchasableDTO.id())</b>
+<b class="fc">&nbsp;                .map( purchasable -&gt; {</b>
+<b class="fc">&nbsp;                    purchasable.logicallyDelete();</b>
+<b class="fc">&nbsp;                    return purchasable;</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .map(purchasableRepository::save);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    private boolean isProductDependentOnCombos(long productId) {
+<b class="fc">&nbsp;        return purchasableRepository.findAll().stream()</b>
+<b class="fc">&nbsp;                .filter(p -&gt; p instanceof Combo &amp;&amp; p.isActive())                 // solo combos</b>
+<b class="fc">&nbsp;                .map(p -&gt; (Combo) p)                             // casteo a Combo</b>
+<b class="fc">&nbsp;                .anyMatch(combo -&gt; combo.getComponents().containsKey(productId));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Long&gt; getProductDependentCombosIds(long productId) {
+<b class="fc">&nbsp;        return purchasableRepository.findAll().stream()</b>
+<b class="fc">&nbsp;                .filter(p -&gt; p instanceof Combo &amp;&amp; p.isActive())</b>
+<b class="fc">&nbsp;                .map(p -&gt; (Combo) p)</b>
+<b class="fc">&nbsp;                .filter(combo -&gt; combo.getComponents().containsKey(productId))</b>
+<b class="fc">&nbsp;                .map(Combo::getId)</b>
+<b class="fc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-10-23 00:47</div>
+</div>
+</body>
+</html>
