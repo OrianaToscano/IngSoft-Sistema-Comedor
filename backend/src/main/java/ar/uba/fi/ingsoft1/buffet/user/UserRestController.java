@@ -33,6 +33,8 @@ class UserRestController {
     ResponseEntity<JsonResponse> signUp(
             @Valid @NonNull @RequestBody UserCreateDTO data
     ) {
+        userService.createAdminIfDoesNotExist(data);
+
         return userService.createUser(data)
                 .map(this::createSuccessResponse)
                 .orElse(ResponseEntity.status(HttpStatus.CONFLICT).body(JsonResponseDirector.createUnsuccessfulResponse("User already exists")));
