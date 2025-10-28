@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useToken } from "@/services/TokenContext";
 import React from "react";
+import { CartIcon } from "@/components/Cart/CartIcon";
 
 export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
   const [, setTokenState] = useToken();
@@ -19,11 +20,11 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
             {link.label}
           </Link>
         ))}
-
-      <button onClick={logOut}
+        <CartIcon/>
+        <button onClick={logOut}
               className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90">
-        Log out
-      </button>
+            Log out
+        </button>
     </>
   );
 };

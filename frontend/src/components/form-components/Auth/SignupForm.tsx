@@ -1,8 +1,12 @@
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { useSignup } from "@/services/AuthServices";
-import { UserCreateSchema } from "@/models/User";
-import { ZodError } from "zod";
+"use client"
+
+import type React from "react"
+
+import { useState } from "react"
+import { useToast } from "@/hooks/use-toast"
+import { useSignup } from "@/services/AuthServices"
+import { UserCreateSchema } from "@/models/User"
+import { ZodError } from "zod"
 
 export default function SignupForm() {
     const [form, setForm] = useState({
@@ -14,50 +18,51 @@ export default function SignupForm() {
         age: "",
         gender: "",
         address: "",
-    });
+    })
 
-    const { toast } = useToast();
-    const signup = useSignup();
+    const { toast } = useToast()
+    const signup = useSignup()
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
-        setForm({ ...form, [e.target.name]: e.target.value });
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [e.target.name]: e.target.value })
 
     const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+        e.preventDefault()
         try {
             const parsed = UserCreateSchema.parse({
                 ...form,
                 age: Number(form.age),
                 role: "ROLE_USER",
-            });
+            })
 
             signup.mutate(parsed, {
-                onSuccess: () =>
-                    toast({ title: "Cuenta creada con éxito", duration: 2000 }),
+                onSuccess: () => toast({ title: "Cuenta creada con éxito", duration: 2000 }),
                 onError: (err) =>
                     toast({
                         variant: "destructive",
                         title: "Error al registrarse",
                         description: String(err),
                     }),
-            });
+            })
         } catch (err) {
             if (err instanceof ZodError) {
                 toast({
                     variant: "destructive",
                     title: "Error de validación",
                     description: err.issues[0]?.message,
-                });
+                })
             }
         }
-    };
+    }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-neutral-950 text-white">
-            <div className="bg-neutral-900 p-10 rounded-2xl shadow-xl w-full max-w-3xl">
-                <h1 className="text-3xl font-semibold text-center mb-8">Crear cuenta</h1>
+        <div className="flex items-center justify-center min-h-[calc(100vh-16rem)] py-8 px-4">
+            <div className="bg-card border border-border rounded-lg shadow-sm w-full max-w-3xl p-8">
+                <h1 className="text-3xl font-bold text-center mb-2">Crear cuenta</h1>
+                <p className="text-muted-foreground text-center mb-8 text-sm">
+                    Regístrate para acceder al comedor universitario
+                </p>
 
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <Input label="Nombre de usuario" name="username" value={form.username} onChange={handleChange} />
                     <Input label="Contraseña" name="password" type="password" value={form.password} onChange={handleChange} />
                     <Input label="Nombre" name="name" value={form.name} onChange={handleChange} />
@@ -73,10 +78,11 @@ export default function SignupForm() {
                         className="md:col-span-2"
                     />
 
-                    <div className="md:col-span-2">
+                    <div className="md:col-span-2 pt-2">
                         <button
                             type="submit"
-                            className="w-full py-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                            disabled={signup.isPending}
+                            className="w-full py-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium disabled:opacity-50"
                         >
                             {signup.isPending ? "Creando cuenta..." : "Registrarse"}
                         </button>
@@ -84,7 +90,7 @@ export default function SignupForm() {
                 </form>
             </div>
         </div>
-    );
+    )
 }
 
 function Input({
@@ -95,24 +101,24 @@ function Input({
                    type = "text",
                    className = "",
                }: {
-    label: string;
-    name: string;
-    value: string;
-    onChange: React.ChangeEventHandler<HTMLInputElement>;
-    type?: string;
-    className?: string;
+    label: string
+    name: string
+    value: string
+    onChange: React.ChangeEventHandler<HTMLInputElement>
+    type?: string
+    className?: string
 }) {
     return (
         <div className={className}>
-            <label className="block mb-2 text-sm font-medium">{label}</label>
+            <label className="block mb-2 text-sm font-medium text-foreground">{label}</label>
             <input
                 name={name}
                 type={type}
                 value={value}
                 onChange={onChange}
                 required={true}
-                className="w-full px-3 py-2 rounded-md bg-neutral-800 border border-neutral-700 focus:border-green-500 outline-none transition-colors"
+                className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
             />
         </div>
-    );
+    )
 }
