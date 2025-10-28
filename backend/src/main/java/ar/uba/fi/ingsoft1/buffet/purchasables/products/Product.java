@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables.products;
 
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
+import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableVisitor;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 
@@ -34,8 +35,10 @@ public class Product extends Purchasable {
     }
 
     public Map<Long, Integer> getComponents() {
-        // TODO
-        //  returns the map with the information of its ingredients
-        return null;
+        return ingredients;
+    }
+
+    public <T> T accept(PurchasableVisitor<T> visitor) {
+        return visitor.visit(this);
     }
 }

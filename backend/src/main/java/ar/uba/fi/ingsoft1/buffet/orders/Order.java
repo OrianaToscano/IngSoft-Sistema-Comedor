@@ -1,43 +1,81 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
+import ar.uba.fi.ingsoft1.buffet.orders.states.OrderState;
+import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
+import ar.uba.fi.ingsoft1.buffet.orders.states.PendingState;
 import ar.uba.fi.ingsoft1.buffet.user.User;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
+@Table(name = "orders")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Order {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_order")
     private Long id;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "order", fetch = FetchType.LAZY)
-    private List<OrderedPurchasable> purchasables;
-
-    private OrderState state;
-
-    private LocalDateTime date;
-
-    @ManyToOne()
-    @JoinColumn(name = "user_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    public Order(List<OrderedPurchasable> purchasables, OrderState state, LocalDateTime date) {
-        this.purchasables = purchasables;
+    @Column(nullable = false)
+    private String username;
+
+    @ManyToOne
+    @JoinColumn(name = "employee_id")
+    private User employee;
+
+    @Transient
+    private OrderState state;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "state", nullable = false)
+    private OrderStatus status;
+
+    private LocalDateTime acceptedAt;
+
+    private LocalDateTime completedAt;
+
+    private Float finalPrice;
+
+    public Order(User user, Float finalPrice) {
+        this.user = user;
+        this.username = user.getUsername();
+        this.finalPrice = finalPrice;
+        status = OrderStatus.PENDING;
+        state = new PendingState();
+    }
+
+    void advanceToNextStep() {
+        state.nextStep(this);
+    }
+
+    void cancel() {
+        state.cancel(this);
+    }
+
+    public void setState(OrderState state) {
         this.state = state;
-        this.date = date;
+        status = state.getStatus();
+    }
+
+    public void setEmployee(User employee) {
+        this.employee = employee;
+    }
+
+    public void setAcceptedTimestamp() {
+        acceptedAt = LocalDateTime.now();
+    }
+
+    public void setCompletedTimestamp() {
+        completedAt = LocalDateTime.now();
     }
 }

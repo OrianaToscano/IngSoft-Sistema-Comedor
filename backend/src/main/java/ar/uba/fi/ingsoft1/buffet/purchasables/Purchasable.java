@@ -54,4 +54,6 @@ public abstract class Purchasable {
     }
 
     public abstract Map<Long, Integer> getComponents();
+
+    public abstract <T> T accept(PurchasableVisitor<T> visitor);
 }
