@@ -47,6 +47,14 @@ public class OrderService {
             return OrderCreationResult.createFailure(filtered);
         }
     }
+    
+    public List<Order> getOrders(OrderStatus status) {
+        if (status != null) {
+            return orderRepository.findByStatus(status);
+        } else {
+            return orderRepository.findAll();
+        }
+    }
 
     @Transactional
     public void cancelOrder(Long orderId) {
