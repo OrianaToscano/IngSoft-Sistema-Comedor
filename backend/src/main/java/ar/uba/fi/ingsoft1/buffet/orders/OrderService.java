@@ -57,7 +57,7 @@ public class OrderService {
 
         Order order = maybeOrder.get();
 
-        if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.PREPARING) {
+        if (order.getStatus() == OrderStatus.PENDING) {
             order.setState(new CanceledState());
             orderRepository.save(order);
         } else {
