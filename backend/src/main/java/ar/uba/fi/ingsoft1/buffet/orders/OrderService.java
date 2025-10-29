@@ -7,6 +7,8 @@ import ar.uba.fi.ingsoft1.buffet.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.*;
+import ar.uba.fi.ingsoft1.buffet.orders.states.CanceledState;
+import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import ar.uba.fi.ingsoft1.buffet.purchasables.IngredientGetterVisitor;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
@@ -46,14 +48,23 @@ public class OrderService {
         }
     }
 
+    @Transactional
     public void cancelOrder(Long orderId) {
         Optional<Order> maybeOrder = orderRepository.findById(orderId);
-        if (maybeOrder.isEmpty()) return;
+        if (maybeOrder.isEmpty()) {
+            throw new RuntimeException("Order not found");
+        }
 
         Order order = maybeOrder.get();
 
-        order.cancel();
+        if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.PREPARING) {
+            order.setState(new CanceledState());
+            orderRepository.save(order);
+        } else {
+            throw new RuntimeException("Order cannot be canceled at this stage");
+        }
     }
+
 
     private void saveOrder(OrderCreateDTO data) {
         Map<Long, Integer> requiredIngredients = getAllRequiredIngredients(data.purchasables());

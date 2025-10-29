@@ -4,7 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.Order;
 
 public class CanceledState implements OrderState {
     public OrderStatus getStatus() {
-        return null;
+        return OrderStatus.CANCELED;
     }
 
     public void nextStep(Order order) {
