@@ -67,8 +67,7 @@ public class OrderRestController {
             OrderStatus status = state != null ? OrderStatus.valueOf(state.toUpperCase()) : null;
             List<Order> orders = orderService.getOrders(status);
 
-            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Orders retrieved successfully.");
-            response.buildField("orders", orders);
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(orders);            
             return ResponseEntity.ok(response);
 
         } catch (IllegalArgumentException e) {
