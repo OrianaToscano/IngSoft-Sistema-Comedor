@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -73,6 +74,18 @@ public class OrderRestController {
         } catch (IllegalArgumentException e) {
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid order status: " + state);
             return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @PatchMapping("/{orderId}")
+    public ResponseEntity<JsonResponse> completeOrder(@PathVariable Long orderId,@RequestParam String employee) {
+        try {
+            orderService.completeOrder(orderId, employee);
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order completed successfully.");
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
     }
 }

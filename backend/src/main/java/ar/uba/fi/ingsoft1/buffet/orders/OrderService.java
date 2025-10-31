@@ -8,6 +8,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.*;
 import ar.uba.fi.ingsoft1.buffet.orders.states.CanceledState;
+import ar.uba.fi.ingsoft1.buffet.orders.states.CompletedState;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import ar.uba.fi.ingsoft1.buffet.purchasables.IngredientGetterVisitor;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
@@ -66,7 +67,7 @@ public class OrderService {
         Order order = maybeOrder.get();
 
         if (order.getStatus() == OrderStatus.PENDING) {
-            order.setState(new CanceledState());
+            order.cancel();
             orderRepository.save(order);
         } else {
             throw new RuntimeException("Order cannot be canceled at this stage");
@@ -173,4 +174,22 @@ public class OrderService {
                 purchasable,
                 item.amount());
     }
+
+    @Transactional
+    public void completeOrder(Long orderId, String employeeUsername) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        if (order.getEmployee() == null || !order.getEmployee().getUsername().equals(employeeUsername)) {
+            throw new RuntimeException("You are not assigned to this order");
+        }
+
+        if (order.getStatus() != OrderStatus.PREPARING) {
+            throw new RuntimeException("Only preparing orders can be completed");
+        }
+
+        order.advanceToNextStep();        
+        orderRepository.save(order);
+    }
+
 }
