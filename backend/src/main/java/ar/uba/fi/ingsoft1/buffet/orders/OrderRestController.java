@@ -88,4 +88,17 @@ public class OrderRestController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
     }
+
+    @PatchMapping("/{orderId}/deliver")
+    public ResponseEntity<JsonResponse> deliverOrder(@PathVariable Long orderId,@RequestParam String employee) {
+        try {
+            orderService.deliverOrder(orderId, employee);
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order marked as delivered.");
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+    }
+    
 }

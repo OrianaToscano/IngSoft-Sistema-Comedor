@@ -9,6 +9,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.*;
 import ar.uba.fi.ingsoft1.buffet.orders.states.CanceledState;
 import ar.uba.fi.ingsoft1.buffet.orders.states.CompletedState;
+import ar.uba.fi.ingsoft1.buffet.orders.states.DeliveredState;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import ar.uba.fi.ingsoft1.buffet.purchasables.IngredientGetterVisitor;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
@@ -186,6 +187,23 @@ public class OrderService {
 
         if (order.getStatus() != OrderStatus.PREPARING) {
             throw new RuntimeException("Only preparing orders can be completed");
+        }
+
+        order.advanceToNextStep();        
+        orderRepository.save(order);
+    }
+    
+    @Transactional
+    public void deliverOrder(Long orderId, String employeeUsername) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        if (order.getEmployee() == null || !order.getEmployee().getUsername().equals(employeeUsername)) {
+            throw new RuntimeException("You are not assigned to this order");
+        }
+
+        if (order.getStatus() != OrderStatus.COMPLETED) {
+            throw new RuntimeException("Only completed orders can be delivered");
         }
 
         order.advanceToNextStep();        
