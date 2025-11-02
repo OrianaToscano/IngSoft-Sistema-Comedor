@@ -1,5 +1,3 @@
-"use client"
-
 import type React from "react"
 import { createContext, useContext, useState, useCallback } from "react"
 import type { Purchasable } from "@/models/Purchasable"
@@ -68,6 +66,7 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
     }, [items])
 
     const openCart = useCallback(() => setIsCartOpen(true), [])
+
     const closeCart = useCallback(() => setIsCartOpen(false), [])
 
     return (

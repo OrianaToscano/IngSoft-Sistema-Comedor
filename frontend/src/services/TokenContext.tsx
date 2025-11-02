@@ -1,7 +1,8 @@
-import React, { Dispatch, useCallback, useContext, useState } from "react";
+import React, {Dispatch, useCallback, useContext, useState} from "react";
 
-import { AuthResponse, AuthResponseSchema } from "@/models/User";
-import { useRefresh } from "@/services/AuthServices";
+import {AuthResponse, AuthResponseSchema} from "@/models/User";
+import {useRefresh} from "@/services/AuthServices";
+import { jwtDecode } from 'jwt-decode';
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -79,6 +80,18 @@ export function useHandleResponse() {
     }
   };
 }
+
+
+export function getUsernameFromToken () {
+    const storedData = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (storedData) {
+        const tokens = AuthResponseSchema.parse(JSON.parse(storedData));
+        const accessToken = tokens.accessToken;
+        const decodedToken = jwtDecode(accessToken)
+        return decodedToken.sub
+    }
+}
+
 
 const getInitialTokenState = (): TokenContextData => {
   const storedData = localStorage.getItem(TOKEN_STORAGE_KEY);

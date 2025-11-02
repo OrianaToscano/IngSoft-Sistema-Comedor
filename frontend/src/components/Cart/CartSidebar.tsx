@@ -1,31 +1,84 @@
-"use client"
-
-import { X, Minus, Plus, Trash2 } from "lucide-react"
-import { useCart } from "@/contexts/CartContext"
-import { useToast } from "@/hooks/use-toast"
+import { X, Trash2 } from "lucide-react"
 import { createPortal } from "react-dom"
+import { useCart, CartItem } from "@/contexts/CartContext"
+import {useFormToasts} from "@/hooks/use-form-toasts"
+import { AmountCounter } from "@/components/ui/AmountCounter"
+import { Button } from "@/components/ui/Button"
+import { OrderCreate, OrderCreateSchema } from "@/models/Order"
+import { getUsernameFromToken } from "@/services/TokenContext"
+import { useCreateOrder } from "@/services/OrderService"
+
+interface Order{
+    purchasables: CartItem[]
+    total: number
+    username: string | undefined
+}
+
+
+const validateBusinessRules = (order: Order): string | null => {
+    if (order.total < 0) {
+        return "El precio total de la compra debe ser mayor a 0"
+    }
+    if (order.purchasables.length === 0) {
+        return "Se debe agregar al menos un producto al carrito"
+    }
+    for (const cartItem of order.purchasables) {
+        const quantity = Number(cartItem.quantity);
+        if (isNaN(quantity) || quantity <= 0) {
+            return `La cantidad para el producto "${cartItem.purchasable.name}" debe ser positiva`
+        }
+    }
+    return null
+}
+
+const buildSchema = (order: Order): { payload: OrderCreate | null, errorMessage: string | null } => {
+     const rawPayload = {
+        total: order.total,
+        username: order.username,
+        purchasables: order.purchasables.map(purchasable => ({
+            id: purchasable.purchasable.id,
+            name: purchasable.purchasable.name,
+            amount: purchasable.quantity}))
+    }
+
+    const result = OrderCreateSchema.safeParse(rawPayload)
+    if (result.success) {
+        return {payload: result.data, errorMessage: null}
+    }
+    const first = result.error.issues?.[0]
+    return {payload: null, errorMessage: first?.message ?? "Error de formato de datos"}
+}
 
 export const CartSidebar = () => {
-    const { items, updateQuantity, removeItem, clearCart, getTotalPrice, isCartOpen, closeCart } = useCart()
-    const { toast } = useToast()
+    const { items, removeItem, getTotalPrice, isCartOpen, closeCart } = useCart()
+    const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
+    const create = useCreateOrder()
 
     const handleSubmitOrder = () => {
-        if (items.length === 0) {
-            toast({
-                variant: "destructive",
-                title: "Carrito vacío",
-                description: "Agrega productos antes de enviar el pedido",
-            })
+        const username = getUsernameFromToken()
+        const order: Order = { purchasables:items, total:getTotalPrice(), username:username}
+
+        const businessError = validateBusinessRules(order)
+        if (businessError) {
+            showBusinessError(businessError)
             return
         }
 
-        // TODO: Implement order submission logic
-        toast({
-            title: "Pedido enviado",
-            description: `Total: $${getTotalPrice().toLocaleString("es-AR")}`,
+        const {payload, errorMessage: schemaError} = buildSchema(order)
+        if (schemaError) {
+            showSchemaError(schemaError)
+            return
+        }
+
+        create.mutate(payload!, {
+            onSuccess: () => {
+                closeCart()
+                showSuccessToast("Orden enviada con éxito", `La compra fue efectuada`)
+            }, onError: (error) => {
+                closeCart()
+                showApiError(error, "Error al completar orden")
+            }
         })
-        clearCart()
-        closeCart()
     }
 
     if (typeof document === "undefined") return null
@@ -78,45 +131,22 @@ export const CartSidebar = () => {
                                             </button>
                                         </div>
 
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    onClick={() => updateQuantity(item.purchasable.id, item.quantity - 1)}
-                                                    className="p-1 rounded-md bg-secondary hover:bg-secondary/80 transition-colors"
-                                                    aria-label="Disminuir cantidad"
-                                                >
-                                                    <Minus className="w-4 h-4" />
-                                                </button>
-                                                <span className="w-8 text-center font-medium">{item.quantity}</span>
-                                                <button
-                                                    onClick={() => updateQuantity(item.purchasable.id, item.quantity + 1)}
-                                                    className="p-1 rounded-md bg-secondary hover:bg-secondary/80 transition-colors"
-                                                    aria-label="Aumentar cantidad"
-                                                >
-                                                    <Plus className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                            <span className="font-bold text-primary"> ${(item.purchasable.price * item.quantity).toLocaleString("es-AR")}</span>
-                                        </div>
+                                        <AmountCounter item={item.purchasable}/>
+
                                     </div>
                                 ))}
                             </div>
                         )}
                     </div>
 
-                    {/* Footer */}
+
                     {items.length > 0 && (
                         <div className="border-t border-border p-4 space-y-4">
                             <div className="flex justify-between items-center text-lg font-bold">
                                 <span>Total:</span>
                                 <span className="text-primary">${getTotalPrice().toLocaleString("es-AR")}</span>
                             </div>
-                            <button
-                                onClick={handleSubmitOrder}
-                                className="w-full py-3 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
-                            >
-                                Enviar Pedido
-                            </button>
+                            <Button className={"w-full"} onClick={handleSubmitOrder}>Enviar Pedido</Button>
                         </div>
                     )}
                 </div>
