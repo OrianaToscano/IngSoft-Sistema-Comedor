@@ -3,6 +3,7 @@ import React, {Dispatch, useCallback, useContext, useState} from "react";
 import {AuthResponse, AuthResponseSchema} from "@/models/User";
 import {useRefresh} from "@/services/AuthServices";
 import { jwtDecode } from 'jwt-decode';
+import { isTokenValid } from "@/lib/token";
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -98,7 +99,11 @@ const getInitialTokenState = (): TokenContextData => {
   if (storedData) {
     try {
       const tokens = AuthResponseSchema.parse(JSON.parse(storedData));
-      return { state: "LOGGED_IN", tokens };
+
+      if (isTokenValid(tokens.accessToken)) {
+          return { state: "LOGGED_IN", tokens };
+      }
+
     } catch (err) {
       console.error(err);
     }

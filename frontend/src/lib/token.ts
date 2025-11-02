@@ -6,11 +6,20 @@ export interface DecodedToken {
   exp: number;
 }
 
+export const isTokenValid = (token: string): boolean => {
+  const decodedToken = decodeToken(token);
+  return !isDecodedTokenExpired(decodedToken);
+}
+
 export const getRoleFromToken = (token: string): DecodedToken["role"] | null => {
   const decodedToken = decodeToken(token);
-  if (decodedToken?.exp && Date.now() / 1000 > decodedToken.exp) return null;
+  if (isDecodedTokenExpired(decodedToken)) return null;
 
   return decodedToken?.role ?? null;
+};
+
+const isDecodedTokenExpired = (decodedToken: any) => {
+  return decodedToken?.exp && Date.now() / 1000 > decodedToken.exp
 };
 
 const decodeToken = (token: string) => {
