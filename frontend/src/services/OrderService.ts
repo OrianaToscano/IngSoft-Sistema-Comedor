@@ -1,15 +1,15 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {BASE_API_URL} from "@/config/app-query-client";
 import {Order, OrderCreate, OrderCreateSchema, OrderSchema} from "@/models/Order";
-import {useAccessTokenGetter} from "@/services/TokenContext";
+import {useAccessTokenGetter} from "@/contexts/TokenContext.tsx";
 import {fetchApi} from "@/lib/api";
 import {useMemo} from "react";
 import {useAuth} from "@/hooks/use-auth";
 import {
-    STATUS_PENDING,
-    STATUS_DELIVERED,
-    STATUS_CANCELED
-} from "@/config/order-status";
+    STATE_PENDING,
+    STATE_DELIVERED,
+    STATE_CANCELED
+} from "@/config/order-state";
 
 
 export function useCreateOrder() {
@@ -60,7 +60,7 @@ export function useGetMyOrders() {
             if (!allOrders || !currentUser) {
                 return [];
             }
-            return allOrders.filter(order => !(order.status === STATUS_CANCELED || order.status === STATUS_DELIVERED) && order.employee?.username === currentUser.username);
+            return allOrders.filter(order => !(order.state === STATE_CANCELED || order.state === STATE_DELIVERED) && order.employee?.username === currentUser.username);
         }, [allOrders, currentUser]),
         isLoading: isLoadingAll || isLoadingAuth
     }
@@ -75,7 +75,7 @@ export function useGetOtherOrders() {
             if (!allOrders || !currentUser) {
                 return [];
             }
-            return allOrders.filter(order => order.status === STATUS_PENDING && !(order.employee));
+            return allOrders.filter(order => order.state === STATE_PENDING && !(order.employee));
         }, [allOrders, currentUser]),
         isLoading: isLoadingAll || isLoadingAuth
     };
@@ -89,14 +89,68 @@ export function useGetLogOrders() {
             if (!allOrders) {
                 return [];
             }
-            return allOrders.filter(order => order.status === STATUS_CANCELED || order.status === STATUS_DELIVERED);
+            return allOrders.filter(order => order.state === STATE_CANCELED || order.state === STATE_DELIVERED);
         }, [allOrders]),
         isLoading: isLoadingAll
     };
 }
 
+export function useGetCurrentUserOrders() {
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders()
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth()
+
+    return {
+        data: useMemo(() => {
+            if (!allOrders || !currentUser) {
+                return []
+            }
+            // Filter orders where the current user is the customer
+            return allOrders.filter((order) => order.user.username === currentUser.username)
+        }, [allOrders, currentUser]),
+        isLoading: isLoadingAll || isLoadingAuth,
+    }
+}
+
+export function useGetCurrentUserActiveOrders() {
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders()
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth()
+
+    return {
+        data: useMemo(() => {
+            if (!allOrders || !currentUser) {
+                return []
+            }
+            return allOrders.filter(
+                (order) =>
+                    order.user.username === currentUser.username &&
+                    !(order.state === STATE_CANCELED || order.state === STATE_DELIVERED),
+            )
+        }, [allOrders, currentUser]),
+        isLoading: isLoadingAll || isLoadingAuth,
+    }
+}
+
+export function useGetCurrentUserHistoricalOrders() {
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders()
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth()
+
+    return {
+        data: useMemo(() => {
+            if (!allOrders || !currentUser) {
+                return []
+            }
+            return allOrders.filter(
+                (order) =>
+                    order.user.username === currentUser.username &&
+                    (order.state === STATE_CANCELED || order.state === STATE_DELIVERED),
+            )
+        }, [allOrders, currentUser]),
+        isLoading: isLoadingAll || isLoadingAuth,
+    }
+}
+
 // pendiente de revisión
-export function useUpdateOrderStatus() {
+export function useUpdateOrderState() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 

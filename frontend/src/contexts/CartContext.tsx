@@ -1,6 +1,7 @@
 import type React from "react"
-import { createContext, useContext, useState, useCallback } from "react"
+import { createContext, useContext, useState, useCallback, useEffect } from "react"
 import type { Purchasable } from "@/models/Purchasable"
+import { useAuth } from "@/hooks/use-auth.ts"
 
 export interface CartItem {
     purchasable: Purchasable
@@ -12,6 +13,7 @@ interface CartContextType {
     addItem: (purchasable: Purchasable) => void
     removeItem: (purchasableId: number) => void
     updateQuantity: (purchasableId: number, quantity: number) => void
+    removeUnavailableItems: (outOfStockItems: {id:number, name:string, amount:number}[]) => void
     clearCart: () => void
     getTotalPrice: () => number
     getTotalItems: () => number
@@ -22,9 +24,43 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
+const getCartKey = (username: string) => `cart_${username}`
+
 export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+    const { user, isLoggedIn } = useAuth()
     const [items, setItems] = useState<CartItem[]>([])
     const [isCartOpen, setIsCartOpen] = useState(false)
+
+    useEffect(() => {
+        if (isLoggedIn && user) {
+            const cartKey = getCartKey(user.username)
+            try {
+                const storedCart = localStorage.getItem(cartKey)
+                if (storedCart) {
+                    setItems(JSON.parse(storedCart))
+                } else {
+                    setItems([])
+                }
+            } catch (error) {
+                console.error("Error loading cart from localStorage", error)
+                setItems([])
+            }
+        } else {
+            setItems([])
+        }
+    }, [user, isLoggedIn])
+
+    useEffect(() => {
+        if (isLoggedIn && user) {
+            const cartKey = getCartKey(user.username)
+            try {
+                localStorage.setItem(cartKey, JSON.stringify(items))
+            } catch (error) {
+                console.error("Error saving cart to localStorage", error)
+            }
+        }
+    }, [items, user, isLoggedIn])
+
 
     const addItem = useCallback((purchasable: Purchasable) => {
         setItems((prev) => {
@@ -53,6 +89,18 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
         [removeItem],
     )
 
+    const removeUnavailableItems = useCallback((outOfStockItems: Array<{id: number, name:string, amount: number}>) => {
+        setItems((prev) => {
+            return prev.map((item) => {
+                const outOfStockItem = outOfStockItems.find(stockItem => stockItem.id === item.purchasable.id)
+                if (outOfStockItem) {
+                    return { ...item, quantity: outOfStockItem.amount }
+                }
+                return item
+            }).filter(item => item.quantity > 0)
+        })
+    }, [])
+
     const clearCart = useCallback(() => {
         setItems([])
     }, [])
@@ -76,6 +124,7 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
                 addItem,
                 removeItem,
                 updateQuantity,
+                removeUnavailableItems,
                 clearCart,
                 getTotalPrice,
                 getTotalItems,
@@ -97,5 +146,3 @@ export const useCart = () => {
     }
     return context
 }
-
-

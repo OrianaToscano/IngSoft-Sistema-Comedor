@@ -1,9 +1,9 @@
 import React, {Dispatch, useCallback, useContext, useState} from "react";
 
-import {AuthResponse, AuthResponseSchema} from "@/models/User";
-import {useRefresh} from "@/services/AuthServices";
+import {AuthResponse, AuthResponseSchema} from "@/models/User.ts";
+import {useRefresh} from "@/services/AuthServices.ts";
 import { jwtDecode } from 'jwt-decode';
-import { isTokenValid } from "@/lib/token";
+import { isTokenValid } from "@/lib/token.ts";
 
 const TOKEN_STORAGE_KEY = "tokens";
 

@@ -1,11 +1,11 @@
 import { X, Trash2 } from "lucide-react"
 import { createPortal } from "react-dom"
 import { useCart, CartItem } from "@/contexts/CartContext"
-import {useFormToasts} from "@/hooks/use-form-toasts"
+import { useFormToasts } from "@/hooks/use-form-toasts"
 import { AmountCounter } from "@/components/ui/AmountCounter"
 import { Button } from "@/components/ui/Button"
 import { OrderCreate, OrderCreateSchema } from "@/models/Order"
-import { getUsernameFromToken } from "@/services/TokenContext"
+import { getUsernameFromToken } from "@/contexts/TokenContext.tsx"
 import { useCreateOrder } from "@/services/OrderService"
 
 interface Order{
@@ -13,7 +13,6 @@ interface Order{
     total: number
     username: string | undefined
 }
-
 
 const validateBusinessRules = (order: Order): string | null => {
     if (order.total < 0) {
@@ -50,8 +49,8 @@ const buildSchema = (order: Order): { payload: OrderCreate | null, errorMessage:
 }
 
 export const CartSidebar = () => {
-    const { items, removeItem, getTotalPrice, isCartOpen, closeCart } = useCart()
-    const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
+    const { items, removeItem, getTotalPrice, isCartOpen, closeCart, clearCart, removeUnavailableItems } = useCart()
+    const { showBusinessError, showSchemaError, showApiError, showSuccessToast, showErrorToast } = useFormToasts()
     const create = useCreateOrder()
 
     const handleSubmitOrder = () => {
@@ -73,10 +72,29 @@ export const CartSidebar = () => {
         create.mutate(payload!, {
             onSuccess: () => {
                 closeCart()
+                clearCart()
                 showSuccessToast("Orden enviada con éxito", `La compra fue efectuada`)
             }, onError: (error) => {
                 closeCart()
-                showApiError(error, "Error al completar orden")
+                const apiError = error as {
+                    data?: {
+                        message: string
+                        success: boolean
+                        filteredPurchasables: {id: number, name: string, amount: number}[]
+                    }
+                    status?: number
+                    message: string
+                }
+
+                if( apiError.status === 409 ){
+                    const unavailablePurchasables = apiError.data?.filteredPurchasables||[]
+                    const unavailablePurchasablesNames = unavailablePurchasables.map(i => i.name)
+
+                    removeUnavailableItems(unavailablePurchasables)
+                    showErrorToast("Falta de stock en ciertos productos", `Los siguientes productos se eliminaron del carrito por falta de stock: ${unavailablePurchasablesNames}. Se actualizó el carrito según el stock disponible`)
+                }else{
+                    showApiError(error, "Error al completar orden")
+                }
             }
         })
     }

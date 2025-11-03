@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useToken } from "@/services/TokenContext";
+import { useToken } from "@/contexts/TokenContext.tsx";
 import React from "react";
 import { CartIcon } from "@/components/Cart/CartIcon";
 

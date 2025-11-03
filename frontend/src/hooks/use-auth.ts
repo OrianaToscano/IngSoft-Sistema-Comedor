@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {useToken} from "@/services/TokenContext";
+import {useToken} from "@/contexts/TokenContext.tsx";
 import {jwtDecode} from 'jwt-decode';
 
 

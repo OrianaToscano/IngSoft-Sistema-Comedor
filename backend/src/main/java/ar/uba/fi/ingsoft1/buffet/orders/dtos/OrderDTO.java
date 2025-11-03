@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record OrderDTO(
+        @NonNull Long id,
         @NonNull OrderStatus state,
         @NonNull OrderUserDTO user,
         OrderUserDTO employee,
@@ -18,6 +19,7 @@ public record OrderDTO(
 ) {
     public OrderDTO(Order order, List<PurchasableItem> purchasables) {
         this(
+                order.getId(),
                 order.getStatus(),
                 new OrderUserDTO(order.getUser()),
                 order.getEmployee() != null ? new OrderUserDTO(order.getEmployee()) : null,

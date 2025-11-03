@@ -1,4 +1,4 @@
-import { useToken } from "@/services/TokenContext";
+import { useToken } from "@/contexts/TokenContext.tsx";
 import { getRoleFromToken } from "@/lib/token";
 
 export const useRole = () => {

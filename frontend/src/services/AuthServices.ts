@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest } from "@/models/User";
-import { useToken } from "./TokenContext";
+import { useToken } from "../contexts/TokenContext.tsx";
 import { UserCreateSchema, UserCreate} from "@/models/User";
 
 

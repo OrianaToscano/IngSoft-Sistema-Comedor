@@ -9,8 +9,9 @@ import { LoginScreen } from "@/screens/Auth/LoginScreen";
 import { SignupScreen } from "@/screens/Auth/SignupScreen";
 import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen.tsx";
 import { ChangePasswordScreen } from "@/screens/ChangePasswordScreen.tsx";
-import { useToken } from "@/services/TokenContext";
-import {EmployeeManagementScreen} from "@/screens/EmployeeManagementScreen";
+import { useToken } from "@/contexts/TokenContext.tsx";
+import { EmployeeManagementScreen } from "@/screens/EmployeeManagementScreen";
+import { StudentOrdersScreen } from "@/screens/StudentOrdersScreen.tsx";
 import { OrdersManagementScreen } from "@/screens/OrdersManagementScreen";
 
 export const Navigation = () => {
@@ -30,6 +31,9 @@ export const Navigation = () => {
                         </Route>
                         <Route path="/gestionar-pedidos">
                             <OrdersManagementScreen/>
+                        </Route>
+                        <Route path="/ver-pedidos">
+                            <StudentOrdersScreen />
                         </Route>
                         <Route path="/gestionar-menu">
                             <MenuManagementScreen/>

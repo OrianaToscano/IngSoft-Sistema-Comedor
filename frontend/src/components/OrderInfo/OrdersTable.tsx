@@ -14,8 +14,8 @@ import {
 const tableColumns: ColumnConfig[] = [
     {key: 'id', label: 'ID', sortable: true, className: 'w-[100px]'},
     {key: 'cliente', label: 'Cliente', sortable: true},
-    {key: 'status', label: 'Estado', sortable: true},
-    {key: 'finalPrice', label: 'Precio', sortable: true, className: 'text-right'},
+    {key: 'state', label: 'Estado', sortable: true},
+    {key: 'total', label: 'Precio', sortable: true, className: 'text-right'},
     {key: 'acceptedAt', label: 'Aceptado', sortable: true},
     {key: 'id', label: 'Acciones', sortable: false}
 ];

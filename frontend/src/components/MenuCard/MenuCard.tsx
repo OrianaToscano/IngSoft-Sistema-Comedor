@@ -4,7 +4,7 @@ import { AmountCounter } from "@/components/ui/AmountCounter"
 import { Button } from "@/components/ui/Button"
 import type { Purchasable } from "@/models/Purchasable"
 import { useCart } from "@/contexts/CartContext"
-import {useToken} from "@/services/TokenContext"
+import {useToken} from "@/contexts/TokenContext.tsx"
 
 
 type Props = {

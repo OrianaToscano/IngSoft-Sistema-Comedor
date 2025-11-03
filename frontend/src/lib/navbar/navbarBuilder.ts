@@ -41,6 +41,11 @@ export class NavbarBuilder {
     return this;
   }
 
+  buildUserOrders(){
+      this.links.push({ label: "Ver pedidos", to:"/ver-pedidos"})
+      return this;
+  }
+
   make() {
     return this.links;
   }

@@ -1,0 +1,5 @@
+export const STATE_CANCELED = "CANCELED";
+export const STATE_PENDING = "PENDING";
+export const STATE_PREPARING = "PREPARING";
+export const STATE_COMPLETED = "COMPLETED";
+export const STATE_DELIVERED = "DELIVERED";

@@ -1,4 +1,4 @@
-import {useAccessTokenGetter} from "@/services/TokenContext";
+import {useAccessTokenGetter} from "@/contexts/TokenContext.tsx";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 
 import {BASE_API_URL} from "@/config/app-query-client";

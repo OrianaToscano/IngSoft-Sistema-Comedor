@@ -1,7 +1,7 @@
 import {useMemo, useState} from "react";
 import {CommonLayout} from "@/components/CommonLayout/CommonLayout";
 import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection";
-import {useGetLogOrders, useGetMyOrders, useGetOtherOrders, useUpdateOrderStatus} from "@/services/OrderService";
+import {useGetLogOrders, useGetMyOrders, useGetOtherOrders, useUpdateOrderState} from "@/services/OrderService";
 import {useFormToasts} from "@/hooks/use-form-toasts";
 import {type SortableOrderKey, type SortDirection} from "@/components/ui/SortableTableHeader";
 import {OrdersTable, sortData} from "@/components/OrderInfo/OrdersTable";
@@ -14,7 +14,7 @@ export const OrdersManagementScreen = () => {
 
     const {showApiError, showSuccessToast} = useFormToasts();
 
-    const update = useUpdateOrderStatus();
+    const update = useUpdateOrderState();
 
     const [sortKey, setSortKey] = useState<SortableOrderKey>('id');
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');

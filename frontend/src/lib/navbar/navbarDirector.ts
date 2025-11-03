@@ -12,6 +12,7 @@ export class NavbarDirector {
   static createUserNavbar() {
     return new NavbarBuilder()
       .buildMenu()
+      .buildUserOrders()
       .make();
   }
 

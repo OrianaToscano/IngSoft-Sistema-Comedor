@@ -1,5 +1,0 @@
-export const STATUS_CANCELED = "CANCELED";
-export const STATUS_PENDING = "PENDING";
-export const STATUS_PREPARING = "PREPARING";
-export const STATUS_COMPLETED = "COMPLETED";
-export const STATUS_DELIVERED = "DELIVERED";
