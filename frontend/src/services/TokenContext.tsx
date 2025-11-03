@@ -82,7 +82,7 @@ export function useHandleResponse() {
   };
 }
 
-
+// eslint-disable-next-line react-refresh/only-export-components
 export function getUsernameFromToken () {
     const storedData = localStorage.getItem(TOKEN_STORAGE_KEY)
     if (storedData) {

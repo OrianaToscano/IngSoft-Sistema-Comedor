@@ -19,6 +19,7 @@ export class NavbarDirector {
     return new NavbarBuilder()
       .buildMenu()
       .buildStockManagement()
+      .buildOrdersManagement()
       .make();
   }
 
@@ -26,6 +27,7 @@ export class NavbarDirector {
     return new NavbarBuilder()
       .buildMenu()
       .buildStockManagement()
+      .buildOrdersManagement()
       .buildMenuManagement()
       .buildInventoryManagement()
       .buildEmployeeManagement()

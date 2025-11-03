@@ -18,14 +18,14 @@ export const getRoleFromToken = (token: string): DecodedToken["role"] | null => 
   return decodedToken?.role ?? null;
 };
 
-const isDecodedTokenExpired = (decodedToken: any) => {
+const isDecodedTokenExpired = (decodedToken: DecodedToken | null) => {
   return decodedToken?.exp && Date.now() / 1000 > decodedToken.exp
 };
 
-const decodeToken = (token: string) => {
+const decodeToken = (token: string): DecodedToken | null => {
   try {
     const payload = getBase64UrlPayload(token)
-    return JSON.parse(atob(payload));
+    return JSON.parse(atob(payload)) as DecodedToken;
   } catch {
     return null;
   }

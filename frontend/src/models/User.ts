@@ -53,3 +53,10 @@ export const ChangePasswordSchema = z.object({
 });
 
 export type ChangePasswordInput = z.infer<typeof ChangePasswordSchema>;
+
+
+export const SimpleUserSchema = z.object({
+    username: z.string(),
+    name: z.string(),
+    surname: z.string(),
+});

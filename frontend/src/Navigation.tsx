@@ -11,6 +11,7 @@ import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen.tsx";
 import { ChangePasswordScreen } from "@/screens/ChangePasswordScreen.tsx";
 import { useToken } from "@/services/TokenContext";
 import {EmployeeManagementScreen} from "@/screens/EmployeeManagementScreen";
+import { OrdersManagementScreen } from "@/screens/OrdersManagementScreen";
 
 export const Navigation = () => {
     const [tokenState] = useToken();
@@ -26,6 +27,9 @@ export const Navigation = () => {
                         </Route>
                         <Route path="/gestionar-stock">
                             <IngredientStockScreen/>
+                        </Route>
+                        <Route path="/gestionar-pedidos">
+                            <OrdersManagementScreen/>
                         </Route>
                         <Route path="/gestionar-menu">
                             <MenuManagementScreen/>
