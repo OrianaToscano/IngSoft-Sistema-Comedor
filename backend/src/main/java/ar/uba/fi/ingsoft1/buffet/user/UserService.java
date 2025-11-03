@@ -133,34 +133,4 @@ class UserService implements UserDetailsService {
                 .map(userRepository::save)
                 .map(UserDTO::new);
     }
-
-    public void createAdminIfDoesNotExist(UserCreateDTO maybeAdmin) {
-        if (!isAdmin(maybeAdmin)) { return; }
-
-        User admin = new User(
-                maybeAdmin.username(),
-                maybeAdmin.password(),
-                SecurityConfig.ADMIN_ROLE,
-                maybeAdmin.name(),
-                maybeAdmin.surname(),
-                maybeAdmin.email(),
-                maybeAdmin.age(),
-                maybeAdmin.gender(),
-                maybeAdmin.address()
-        );
-
-        userRepository.save(admin);
-    }
-
-    private boolean isAdmin(UserCreateDTO maybeAdmin) {
-        String adminUsername = "admin";
-        String adminPassword = passwordEncoder.encode("1234");
-
-        Optional<User> admin = userRepository.findByUsername(adminUsername);
-
-        boolean adminWasNotCreatedYet = admin.isEmpty();
-        boolean isAdminData = maybeAdmin.username().equals(adminUsername) && maybeAdmin.password().equals(adminPassword);
-
-        return adminWasNotCreatedYet && isAdminData;
-    }
 }
