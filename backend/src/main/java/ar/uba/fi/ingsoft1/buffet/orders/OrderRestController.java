@@ -2,7 +2,9 @@ package ar.uba.fi.ingsoft1.buffet.orders;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderCreationResult;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
@@ -10,6 +12,8 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -42,12 +46,6 @@ public class OrderRestController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-
-    private ResponseEntity<JsonResponse> notEnoughStockResponse(List<PurchasableItem> purchasables) {
-        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Not enough stock");
-        response.buildField("filteredPurchasables", purchasables);
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-    }
     
     @DeleteMapping("/{orderId}")
     public ResponseEntity<JsonResponse> cancelOrder(@PathVariable Long orderId) {
@@ -65,7 +63,9 @@ public class OrderRestController {
     public ResponseEntity<JsonResponse> getOrders(@RequestParam(required = false) String state) {
         try {
             OrderStatus status = state != null ? OrderStatus.valueOf(state.toUpperCase()) : null;
-            List<Order> orders = orderService.getOrders(status);
+            String username = getUsernameFromContext();
+
+            List<OrderDTO> orders = orderService.getOrders(username, status);
 
             JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(orders);            
             return ResponseEntity.ok(response);
@@ -99,5 +99,17 @@ public class OrderRestController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
     }
-    
+
+    private ResponseEntity<JsonResponse> notEnoughStockResponse(List<PurchasableItem> purchasables) {
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Not enough stock");
+        response.buildField("filteredPurchasables", purchasables);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    private String getUsernameFromContext() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        JwtUserDetails details = (JwtUserDetails) authentication.getPrincipal();
+
+        return details.username();
+    }
 }

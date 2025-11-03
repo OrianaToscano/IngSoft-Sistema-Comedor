@@ -5,11 +5,9 @@ import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.ingredients.Ingredient;
 import ar.uba.fi.ingsoft1.buffet.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.*;
-import ar.uba.fi.ingsoft1.buffet.orders.states.CanceledState;
-import ar.uba.fi.ingsoft1.buffet.orders.states.CompletedState;
-import ar.uba.fi.ingsoft1.buffet.orders.states.DeliveredState;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import ar.uba.fi.ingsoft1.buffet.purchasables.IngredientGetterVisitor;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
@@ -50,12 +48,18 @@ public class OrderService {
         }
     }
     
-    public List<Order> getOrders(OrderStatus status) {
-        if (status != null) {
-            return orderRepository.findByStatus(status);
-        } else {
-            return orderRepository.findAll();
-        }
+    public List<OrderDTO> getOrders(String username, OrderStatus status) {
+        List<Order> orders = orderRepository.findUserOrdersByStatus(status != null ? status.toString().toUpperCase() : null, username);
+
+        return orders.stream()
+                .map(order -> {
+                    List<OrderPurchasable> orderPurchasables = orderPurchasablesRepository.findByOrder(order);
+                    List<PurchasableItem> items = orderPurchasables.stream()
+                            .map(PurchasableItem::new)
+                            .toList();
+                    return new OrderDTO(order, items);
+                })
+                .toList();
     }
 
     @Transactional

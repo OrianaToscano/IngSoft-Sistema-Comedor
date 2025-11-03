@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.orders.states;
 
 import ar.uba.fi.ingsoft1.buffet.orders.Order;
 
-public class CompletedState implements OrderState  {
+public class CompletedState implements OrderState {
     public OrderStatus getStatus() {
         return OrderStatus.COMPLETED;
     }
