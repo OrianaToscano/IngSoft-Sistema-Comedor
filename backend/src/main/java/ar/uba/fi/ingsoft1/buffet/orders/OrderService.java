@@ -101,41 +101,36 @@ public class OrderService {
     private List<PurchasableItem> getPurchasablesWithNotEnoughIngredients(List<PurchasableItem> purchasables) {
         List<PurchasableItem> filteredPurchasables = new ArrayList<>();
 
-        Map<Long, Integer> ingredientStocks = ingredientRepository.findAllById(getAllRequiredIngredients(purchasables).keySet())
-                .stream()
-                .collect(Collectors.toMap(Ingredient::getId, Ingredient::getStock));
+        Map<Long, Integer> ingredientStocks = getAllAvailableIngredientsForOrder(purchasables);
 
         for (PurchasableItem item : purchasables) {
-            Purchasable purchasable = purchasableRepository.findById(item.id())
-                    .orElseThrow();
+            Purchasable purchasable = purchasableRepository.findById(item.id()).orElseThrow();
 
-            Map<Long, Integer> requiredIngredientsAPurchasable = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));
-            Map<Long, Integer> requiredIngredients = requiredIngredientsAPurchasable
-                    .entrySet().stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, ingredient -> ingredient.getValue() * item.amount()));
+            Map<Long, Integer> requiredIngredients = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));
 
-            if (areIngredientsEnoughToMake(requiredIngredients, ingredientStocks)) {
-                requiredIngredients.forEach((id, amount) ->
-                    ingredientStocks.put(id, ingredientStocks.get(id) - amount)
-                );
-            } else {
-                filteredPurchasables.add(item);
-            }
+            int availablePurchasableAmount = computeAndConsumeAvailableQuantity(requiredIngredients, ingredientStocks, item);
+            filteredPurchasables.add(new PurchasableItem(item.id(), item.name(), availablePurchasableAmount));
         }
 
         return filteredPurchasables;
     }
 
-    private boolean areIngredientsEnoughToMake(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks) {
+    private boolean notEnoughIngredientsToMake(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks) {
         for (Map.Entry<Long, Integer> required : requiredIngredients.entrySet()) {
             Integer availableAmount = ingredientStocks.get(required.getKey());
 
             if (availableAmount < required.getValue()) {
-                return false;
+                return true;
             }
         }
 
-        return true;
+        return false;
+    }
+
+    private Map<Long, Integer> getAllAvailableIngredientsForOrder(List<PurchasableItem> purchasables) {
+        return ingredientRepository.findAllById(getAllRequiredIngredients(purchasables).keySet())
+                .stream()
+                .collect(Collectors.toMap(Ingredient::getId, Ingredient::getStock));
     }
 
     private Map<Long, Integer> getAllRequiredIngredients(List<PurchasableItem> purchasables) {
@@ -167,6 +162,27 @@ public class OrderService {
     private boolean isOneIngredientNotAvailable(Map<Long, Integer> requiredIngredients, List<Ingredient> ingredients) {
         return ingredients.stream()
                 .anyMatch(ingredient -> ingredient.getStock() < requiredIngredients.getOrDefault(ingredient.getId(), ingredient.getStock()-1));
+    }
+
+    private int computeAndConsumeAvailableQuantity(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks, PurchasableItem item) {
+        int availablePurchasableAmount = 0;
+
+        while (availablePurchasableAmount < item.amount()) {
+            if (notEnoughIngredientsToMake(requiredIngredients, ingredientStocks)) {
+                break;
+            }
+
+            availablePurchasableAmount++;
+            consumeIngredientsForPurchasable(requiredIngredients, ingredientStocks);
+        }
+
+        return availablePurchasableAmount;
+    }
+
+    private void consumeIngredientsForPurchasable(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks) {
+        requiredIngredients.forEach((id, amount) ->
+                ingredientStocks.put(id, ingredientStocks.get(id) - amount)
+        );
     }
 
     private OrderPurchasable createOrderPurchasable(Order order, PurchasableItem item) {
