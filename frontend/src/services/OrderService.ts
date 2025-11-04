@@ -170,3 +170,21 @@ export function useUpdateOrderState() {
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]}),
     });
 }
+
+export function useCancelOrder() {
+    const getAccessToken = useAccessTokenGetter();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (orderId: number) => {
+            const url = `${BASE_API_URL}/orders/${orderId}`;
+            const options = {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+            };
+            return fetchApi(url, options);
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]}),
+    });
+}

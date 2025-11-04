@@ -11,7 +11,7 @@ type StudentOrdersTableProps = {
     description: string
     columns: ColumnConfig[]
     orders: Order[] | undefined
-    onUpdate: (orderId: number, successTitle: string, errorTitle: string) => void
+    onCancel: (orderId: number, successTitle: string, errorTitle: string, errorDescription: string) => void
     showActions: boolean
     isLoading: boolean
     sortKey: SortableOrderKey
@@ -24,7 +24,7 @@ export const StudentOrdersTable = ({
                                        description,
                                        columns,
                                        orders,
-                                       onUpdate,
+                                       onCancel,
                                        showActions,
                                        isLoading,
                                        sortKey,
@@ -52,8 +52,9 @@ export const StudentOrdersTable = ({
         tableContent = orders.map((order) =>
             <StudentOrderRow key={order.id}
                              order={order}
-                             onUpdate={onUpdate}
-                             showActions={showActions}/>)
+                             onCancel={onCancel}
+                             showActions={showActions}
+                             />)
     }
 
     return (

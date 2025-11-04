@@ -9,7 +9,7 @@ import {usePurchasableMenu} from "@/services/PurchasableServices.ts";
 
 type StudentOrderRowProps = {
     order: Order
-    onUpdate: (orderId: number, successTitle: string, errorTitle: string) => void;
+    onCancel: (orderId: number, successTitle: string, errorTitle: string, errorDescription: string) => void;
     showActions: boolean;
 }
 
@@ -22,7 +22,7 @@ const formatTimestamp = (timestamp: string | null | undefined) => {
     }
 }
 
-export const StudentOrderRow = ({order, onUpdate, showActions}: StudentOrderRowProps) => {
+export const StudentOrderRow = ({order, onCancel, showActions}: StudentOrderRowProps) => {
     const stateClasses = getStateStyles(order.state)
     const { data: allProducts } = usePurchasableMenu()
     const { restoreCart } = useCart()
@@ -46,7 +46,7 @@ export const StudentOrderRow = ({order, onUpdate, showActions}: StudentOrderRowP
                     {showActions && (
                         <button
                             onClick={() =>
-                                onUpdate(order.id, "Pedido cancelado", "Error al cancelar el pedido")
+                                onCancel(order.id, "Pedido cancelado", "Error al cancelar el pedido", "El pedido ya está en preparación")
                             }
                             disabled={order.state !== STATE_PENDING}
                             className="bg-muted text-foreground px-3 py-1 rounded-md hover:bg-muted/70 text-xs font-medium disabled:opacity-50"

@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react"
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout"
 import { InfoBody, InfoSection, InfoTitle } from "@/components/InfoSection/InfoSection"
-import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders, useUpdateOrderState } from "@/services/OrderService"
+import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders, useCancelOrder } from "@/services/OrderService"
 import type {ColumnConfig, SortableOrderKey, SortDirection} from "@/components/ui/SortableTableHeader"
 import { StudentOrdersTable } from "@/components/OrderInfo/StudentOrdersTable"
 import { sortOrderData } from "@/components/OrderInfo/SortOrderData"
-import {useFormToasts} from "@/hooks/use-form-toasts.ts";
+import { useFormToasts } from "@/hooks/use-form-toasts.ts";
+import { useToast } from "@/hooks/use-toast.ts";
 
 
 const columns: ColumnConfig[] = [
@@ -22,9 +23,10 @@ const columns: ColumnConfig[] = [
 export const StudentOrdersScreen = () => {
     const { data: activeOrders, isLoading: isLoadingActive } = useGetCurrentUserActiveOrders()
     const { data: historicalOrders, isLoading: isLoadingHistorical } = useGetCurrentUserHistoricalOrders()
-    const { showApiError, showSuccessToast } = useFormToasts();
+    const { showSuccessToast } = useFormToasts();
+    const { toast } = useToast();
 
-    const update = useUpdateOrderState();
+    const cancel = useCancelOrder();
 
     const [sortKey, setSortKey] = useState<SortableOrderKey>("id")
     const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
@@ -38,13 +40,14 @@ export const StudentOrdersScreen = () => {
         }
     }
 
-    const handleUpdate = (orderId: number, successTitle: string, errorTitle: string) => {
-        update.mutate(orderId, {
-            onSuccess: () => {
-                showSuccessToast(successTitle);
-            }, onError: (error: Error) => {
-                showApiError(error, errorTitle);
-            }
+    const handleCancel = (orderId: number, successTitle: string, errorTitle: string, errorDescription: string) => {
+        cancel.mutate(orderId!, {
+            onSuccess: () => showSuccessToast(successTitle),
+            onError: () => toast({
+                variant: "destructive",
+                title: errorTitle,
+                description: errorDescription
+            }),
         });
     }
 
@@ -75,7 +78,7 @@ export const StudentOrdersScreen = () => {
                             description="Tus pedidos en proceso - pendientes de confirmación, aceptados o en preparación"
                             columns={columns}
                             orders={sortedActiveOrders}
-                            onUpdate={handleUpdate}
+                            onCancel={handleCancel}
                             showActions={true}
                             isLoading={isLoadingActive}
                             sortKey={sortKey}
@@ -88,7 +91,7 @@ export const StudentOrdersScreen = () => {
                             description="Pedidos completados o cancelados"
                             columns={columns}
                             orders={sortedHistoricalOrders}
-                            onUpdate={handleUpdate}
+                            onCancel={handleCancel}
                             showActions={false}
                             isLoading={isLoadingHistorical}
                             sortKey={sortKey}
