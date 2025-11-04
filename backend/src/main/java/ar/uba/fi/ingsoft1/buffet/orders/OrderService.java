@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.NotAuthorizedException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
@@ -19,6 +20,7 @@ import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.naming.NoPermissionException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -62,12 +64,17 @@ public class OrderService {
 
         return orders.stream()
                 .map(order -> {
-                    List<OrderPurchasable> orderPurchasables = orderPurchasablesRepository.findByOrder(order);
-                    List<PurchasableItem> items = orderPurchasables.stream()
-                            .map(PurchasableItem::new)
-                            .toList();
+                    List<PurchasableItem> items = getOrderPurchasables(order);
                     return new OrderDTO(order, items);
                 })
+                .toList();
+    }
+
+
+    private List<PurchasableItem> getOrderPurchasables(Order order) {
+        List<OrderPurchasable> orderPurchasables = orderPurchasablesRepository.findByOrder(order);
+        return orderPurchasables.stream()
+                .map(PurchasableItem::new)
                 .toList();
     }
 
@@ -80,14 +87,8 @@ public class OrderService {
         orderRepository.save(order);
     }
 
-
     private void saveOrder(OrderCreateDTO data) {
-        Map<Long, Integer> requiredIngredients = getAllRequiredIngredients(data.purchasables());
-        List<Ingredient> ingredients = ingredientRepository.findAllById(requiredIngredients.keySet());
-
-        if (isOneIngredientNotAvailable(requiredIngredients, ingredients)) {
-            throw new NotEnoughStockException();
-        }
+        validateThereIsEnoughStock(data.purchasables());
 
         User user = userRepository.findByUsername(data.username())
                 .orElseThrow();
@@ -97,6 +98,31 @@ public class OrderService {
             OrderPurchasable orderItem = createOrderPurchasable(order, item);
             orderPurchasablesRepository.save(orderItem);
         }
+    }
+
+    @Transactional
+    public void updateOrderToNextStep(Long orderId, String username) throws NoPermissionException {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OpenApiResourceNotFoundException("Order not found"));
+        User userThatUpdates = userRepository.findByUsername(username)
+                .orElseThrow();
+
+        if (userThatUpdates.getRole().equals("ROLE_" + SecurityConfig.USER_ROLE)) {
+            throw new NotAuthorizedException();
+        }
+
+        User employee = order.getEmployee();
+        if (employee == null) {
+            List<PurchasableItem> purchasables = getOrderPurchasables(order);
+            validateThereIsEnoughStock(purchasables);
+
+            order.setEmployee(userThatUpdates);
+        } else if (!employee.getUsername().equals(username)) {
+            throw new NoPermissionException();
+        }
+
+        order.advanceToNextStep();
+        orderRepository.save(order);
     }
 
     private List<PurchasableItem> getPurchasablesWithNotEnoughIngredients(List<PurchasableItem> purchasables) {
@@ -197,38 +223,13 @@ public class OrderService {
                 item.amount());
     }
 
-    @Transactional
-    public void completeOrder(Long orderId, String employeeUsername) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+    private void validateThereIsEnoughStock(List<PurchasableItem> purchasables) {
+        Map<Long, Integer> requiredIngredients = getAllRequiredIngredients(purchasables);
+        List<Ingredient> ingredients = ingredientRepository.findAllById(requiredIngredients.keySet());
 
-        if (order.getEmployee() == null || !order.getEmployee().getUsername().equals(employeeUsername)) {
-            throw new RuntimeException("You are not assigned to this order");
+        if (isOneIngredientNotAvailable(requiredIngredients, ingredients)) {
+            throw new NotEnoughStockException();
         }
-
-        if (order.getStatus() != OrderStatus.PREPARING) {
-            throw new RuntimeException("Only preparing orders can be completed");
-        }
-
-        order.advanceToNextStep();        
-        orderRepository.save(order);
-    }
-    
-    @Transactional
-    public void deliverOrder(Long orderId, String employeeUsername) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-
-        if (order.getEmployee() == null || !order.getEmployee().getUsername().equals(employeeUsername)) {
-            throw new RuntimeException("You are not assigned to this order");
-        }
-
-        if (order.getStatus() != OrderStatus.COMPLETED) {
-            throw new RuntimeException("Only completed orders can be delivered");
-        }
-
-        order.advanceToNextStep();        
-        orderRepository.save(order);
     }
 
     private String getStatusNameIfExits(OrderStatus status) {
