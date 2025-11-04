@@ -8,10 +8,10 @@ public class CanceledState implements OrderState {
     }
 
     public void nextStep(Order order) {
-        throw new IllegalStateException();
+        throw new IllegalStateException(OrderState.ADVANCE_ERROR);
     }
 
     public void cancel(Order order) {
-        throw new IllegalStateException();
+        throw new IllegalStateException(OrderState.CANCEL_ERROR);
     }
 }

@@ -15,6 +15,7 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
+import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,19 +73,11 @@ public class OrderService {
 
     @Transactional
     public void cancelOrder(Long orderId) {
-        Optional<Order> maybeOrder = orderRepository.findById(orderId);
-        if (maybeOrder.isEmpty()) {
-            throw new RuntimeException("Order not found");
-        }
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OpenApiResourceNotFoundException("Order not found"));
 
-        Order order = maybeOrder.get();
-
-        if (order.getStatus() == OrderStatus.PENDING) {
-            order.cancel();
-            orderRepository.save(order);
-        } else {
-            throw new RuntimeException("Order cannot be canceled at this stage");
-        }
+        order.cancel();
+        orderRepository.save(order);
     }
 
 

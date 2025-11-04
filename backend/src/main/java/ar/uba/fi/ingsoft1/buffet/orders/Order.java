@@ -78,4 +78,9 @@ public class Order {
     public void setCompletedTimestamp() {
         completedAt = LocalDateTime.now();
     }
+
+    @PostLoad
+    private void initStateAfterLoad() {
+        this.state = status.createState();
+    }
 }

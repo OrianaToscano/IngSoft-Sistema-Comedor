@@ -49,14 +49,9 @@ public class OrderRestController {
     
     @DeleteMapping("/{orderId}")
     public ResponseEntity<JsonResponse> cancelOrder(@PathVariable Long orderId) {
-        try {
-            orderService.cancelOrder(orderId);
-            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order canceled successfully.");
-            return ResponseEntity.status(HttpStatus.OK).body(response);
-        } catch (RuntimeException e) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-        }
+        orderService.cancelOrder(orderId);
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order canceled successfully.");
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping

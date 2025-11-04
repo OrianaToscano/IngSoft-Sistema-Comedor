@@ -47,6 +47,9 @@ public class GlobalControllerExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
-
-
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<JsonResponse> handleIllegalStateException(IllegalStateException ex) {
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
 }

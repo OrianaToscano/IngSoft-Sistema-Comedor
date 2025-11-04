@@ -9,10 +9,10 @@ public class PreparingState implements OrderState {
 
     public void nextStep(Order order) {
         order.setState(new CompletedState());
-        order.setAcceptedTimestamp();
+        order.setCompletedTimestamp();
     }
 
     public void cancel(Order order) {
-        throw new IllegalStateException();
+        throw new IllegalStateException(OrderState.CANCEL_ERROR);
     }
 }

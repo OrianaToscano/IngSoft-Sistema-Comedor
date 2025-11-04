@@ -9,10 +9,9 @@ public class CompletedState implements OrderState {
 
     public void nextStep(Order order) {
         order.setState(new DeliveredState());
-        order.setAcceptedTimestamp();
     }
 
     public void cancel(Order order) {
-        throw new IllegalStateException();
+        throw new IllegalStateException(OrderState.CANCEL_ERROR);
     }
 }
