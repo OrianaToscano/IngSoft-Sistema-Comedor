@@ -1,8 +1,7 @@
-import {Order} from "@/models/Order";
-import {format} from 'date-fns';
-import {getStateStyles} from "@/lib/utils";
-import {STATE_PENDING, STATE_PREPARING, STATE_COMPLETED} from "@/config/order-state";
-import {ExpandableProducts} from "@/components/OrderInfo/ExpandableProduct.tsx";
+import { Order } from "@/models/Order";
+import { getStateStyles, formatTimestamp } from "@/lib/utils";
+import { STATE_PENDING, STATE_PREPARING, STATE_COMPLETED } from "@/config/order-state";
+import { ExpandableProducts } from "@/components/OrderInfo/ExpandableProduct";
 
 
 type OrderRowProps = {
@@ -14,18 +13,8 @@ type OrderRowProps = {
 }
 
 
-const formatTimestamp = (timestamp: string | null | undefined) => {
-    if (!timestamp) return "N/A";
-    try {
-        return format(new Date(timestamp), "dd MMM HH:mm");
-    } catch {
-        return "Fecha inválida";
-    }
-}
-
-
 export const OrderRow = ({order, onUpdate, disabled, showTimestamps, showActions}: OrderRowProps) => {
-    const stateClasses = getStateStyles(order.state);
+    const [ state, stateClasses ] = getStateStyles(order.state);
 
     return (<tr className="bg-card hover:bg-muted/50 border-b-0">
         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{order.id}</td>
@@ -37,11 +26,7 @@ export const OrderRow = ({order, onUpdate, disabled, showTimestamps, showActions
 
         <ExpandableProducts purchasables={order.purchasables}/>
 
-        <td className="px-6 py-4 whitespace-nowrap text-sm">
-                <span className={stateClasses}>
-                    {order.state}
-                </span>
-        </td>
+        <td className="px-6 py-4 whitespace-nowrap text-sm"><span className={stateClasses}>{state}</span></td>
 
         <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">${order.total.toFixed(2)}</td>
 

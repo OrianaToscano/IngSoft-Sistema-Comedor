@@ -1,11 +1,10 @@
 import type { Order } from "@/models/Order"
-import { format } from "date-fns"
-import { getStateStyles } from "@/lib/utils"
+import { getStateStyles, formatTimestamp } from "@/lib/utils"
 import { ExpandableProducts } from "@/components/OrderInfo/ExpandableProduct.tsx"
 import { STATE_PENDING } from "@/config/order-state.ts"
 import { ShoppingCart } from "lucide-react"
 import { useCart } from "@/contexts/CartContext.tsx"
-import {usePurchasableMenu} from "@/services/PurchasableServices.ts";
+import { usePurchasableMenu } from "@/services/PurchasableServices.ts";
 
 type StudentOrderRowProps = {
     order: Order
@@ -13,17 +12,8 @@ type StudentOrderRowProps = {
     showActions: boolean;
 }
 
-const formatTimestamp = (timestamp: string | null | undefined) => {
-    if (!timestamp) return "N/A"
-    try {
-        return format(new Date(timestamp), "dd MMM HH:mm")
-    } catch (error) {
-        return `${error}`
-    }
-}
-
 export const StudentOrderRow = ({order, onCancel, showActions}: StudentOrderRowProps) => {
-    const stateClasses = getStateStyles(order.state)
+    const [ state, stateClasses ] = getStateStyles(order.state)
     const { data: allProducts } = usePurchasableMenu()
     const { restoreCart } = useCart()
 
@@ -36,7 +26,7 @@ export const StudentOrderRow = ({order, onCancel, showActions}: StudentOrderRowP
     return (
         <tr className="hover:bg-muted/50">
             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{order.id}</td>
-            <td className="px-6 py-4 whitespace-nowrap text-sm"><span className={stateClasses}>{order.state}</span></td>
+            <td className="px-6 py-4 whitespace-nowrap text-sm"><span className={stateClasses}>{state}</span></td>
             <ExpandableProducts purchasables={order.purchasables}/>
             <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">${order.total.toFixed(2)}</td>
             <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">{formatTimestamp(order.acceptedAt)}</td>
