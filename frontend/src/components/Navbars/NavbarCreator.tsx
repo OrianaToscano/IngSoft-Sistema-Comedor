@@ -6,7 +6,7 @@ import {CartIcon} from "@/components/Cart/CartIcon";
 import {ChevronDown, Menu, User} from "lucide-react";
 
 export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
-    const [_, setTokenState] = useToken();
+    const [, setTokenState] = useToken();
     const {user} = useAuth();
     const [openUserMenu, setOpenUserMenu] = useState(false);
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const Dropdown = ({title, links}: { title: string; links: any[] }) => (
+    const Dropdown = ({title, links}: { title: string; links: LinkItem[] }) => (
         <div className="relative">
             <button
                 onClick={() =>
@@ -114,7 +114,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
                         </div>
 
                         <Link
-                            href="/ver-pedidos"
+                            href={"/ver-pedidos"}
                             className="block px-4 py-3 hover:bg-muted transition-colors text-sm">
                             Mis pedidos
                         </Link>

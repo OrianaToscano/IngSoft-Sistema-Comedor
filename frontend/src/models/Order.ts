@@ -30,8 +30,8 @@ export const OrderSchema = z.object({
     user: SimpleUserSchema,
     employee: SimpleUserSchema.nullish(),
     total: z.number(),
-    acceptedAt: z.iso.datetime({offset: true}).nullish(),
-    completedAt: z.iso.datetime({offset: true}).nullish(),
+    acceptedAt: z.string().nullish(),
+    completedAt: z.string().nullish(),
     purchasables: SimplePurchasableSchema.array()
 });
 

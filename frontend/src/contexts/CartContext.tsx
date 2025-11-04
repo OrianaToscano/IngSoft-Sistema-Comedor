@@ -100,7 +100,7 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
                 return item
             }).filter(item => item.quantity > 0)
         })
-    }, [])
+    }, [updateQuantity])
 
     const restoreCart = useCallback((items: Array<{id: number, name: string, amount: number}>, allProducts: Purchasable[]) => {
         setItems((prev) => {

@@ -41,8 +41,10 @@ export function useGetAllOrders() {
         queryFn: async (): Promise<Order[]> => {
             const url = `${BASE_API_URL}/orders`;
             const options = {
-                method: "GET", headers: {
-                    Accept: "application/json", Authorization: `Bearer ${await getAccessToken()}`,
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
                 },
             };
             const data = await fetchApi(url, options);
@@ -149,22 +151,19 @@ export function useGetCurrentUserHistoricalOrders() {
     }
 }
 
-// pendiente de revisión
+
 export function useUpdateOrderState() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (orderId: number) => {
-            const payload = orderId;
-            const url = `${BASE_API_URL}/orders`;
+            const url = `${BASE_API_URL}/orders/${orderId}`;
             const options = {
-                method: "POST",
+                method: "PATCH",
                 headers: {
-                    "Content-Type": "application/json",
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
-                body: JSON.stringify(payload),
             };
             return fetchApi(url, options);
         }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]}),
