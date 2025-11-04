@@ -23,8 +23,8 @@ public class GlobalControllerExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> handleAccessDenied() {
-        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Access is denied");
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 

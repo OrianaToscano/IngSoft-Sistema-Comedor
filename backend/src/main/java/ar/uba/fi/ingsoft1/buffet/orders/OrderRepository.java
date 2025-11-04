@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
-import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

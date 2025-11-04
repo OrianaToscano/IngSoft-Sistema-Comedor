@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.buffet.orders;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
-import ar.uba.fi.ingsoft1.buffet.common.exception.NotAuthorizedException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
@@ -10,15 +9,12 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderCreationResult;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
-import ar.uba.fi.ingsoft1.buffet.user.User;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.apache.catalina.security.SecurityConfig;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -29,7 +25,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.naming.NoPermissionException;
 import java.util.List;
 
 @RestController
@@ -77,6 +72,15 @@ public class OrderRestController {
         }
     }
 
+    @GetMapping("/{orderId}")
+    public ResponseEntity<JsonResponse> getOrder(
+            @PathVariable Long orderId) {
+        OrderDTO order = orderService.getOrderById(orderId);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(order);
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/{orderId}")
     public ResponseEntity<JsonResponse> updateOder(
             @PathVariable Long orderId
@@ -85,18 +89,9 @@ public class OrderRestController {
 
         try {
             orderService.updateOrderToNextStep(orderId, username);
-        } catch (NotEnoughStockException _) {
-
+        } catch (NotEnoughStockException e) {
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Not enough stock to prepare the order");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-
-        } catch (NotAuthorizedException _) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("User is NOT authorized to update this order");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-
-        } catch (NoPermissionException _) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Employee requesting update did not accept this order");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
         }
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order updated successfully.");

@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
-import ar.uba.fi.ingsoft1.buffet.common.exception.NotAuthorizedException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
@@ -17,10 +16,10 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
 import org.springdoc.api.OpenApiResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.naming.NoPermissionException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -51,7 +50,14 @@ public class OrderService {
             return OrderCreationResult.createFailure(filtered);
         }
     }
-    
+
+    public OrderDTO getOrderById(long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OpenApiResourceNotFoundException("Order not found"));
+
+        return new OrderDTO(order, getOrderPurchasables(order));
+    }
+
     public List<OrderDTO> getOrders(String username, OrderStatus status) {
         User user = userRepository.findByUsername(username).orElseThrow();
 
@@ -101,24 +107,19 @@ public class OrderService {
     }
 
     @Transactional
-    public void updateOrderToNextStep(Long orderId, String username) throws NoPermissionException {
+    public void updateOrderToNextStep(Long orderId, String username) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OpenApiResourceNotFoundException("Order not found"));
-        User userThatUpdates = userRepository.findByUsername(username)
+        User employee = userRepository.findByUsername(username)
                 .orElseThrow();
 
-        if (userThatUpdates.getRole().equals("ROLE_" + SecurityConfig.USER_ROLE)) {
-            throw new NotAuthorizedException();
-        }
-
-        User employee = order.getEmployee();
-        if (employee == null) {
+        if (order.getEmployee() == null) {
             List<PurchasableItem> purchasables = getOrderPurchasables(order);
             validateThereIsEnoughStock(purchasables);
 
-            order.setEmployee(userThatUpdates);
-        } else if (!employee.getUsername().equals(username)) {
-            throw new NoPermissionException();
+            order.setEmployee(employee);
+        } else if (!order.getEmployee().getUsername().equals(username)) {
+            throw new AccessDeniedException("Employee requesting update did not accept this order");
         }
 
         order.advanceToNextStep();
