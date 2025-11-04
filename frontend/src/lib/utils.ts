@@ -1,13 +1,13 @@
 import {type ClassValue, clsx} from 'clsx'
 import {twMerge} from 'tailwind-merge'
-import {OrderStatus} from "@/models/Order";
+import {OrderState} from "@/models/Order";
 import {
     STATE_PENDING,
     STATE_PREPARING,
     STATE_COMPLETED,
     STATE_DELIVERED,
     STATE_CANCELED
-} from "@/config/order-state.ts";
+} from "@/config/order-state";
 
 
 export function cn(...inputs: ClassValue[]) {
@@ -15,10 +15,10 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 
-export const getStatusStyles = (status: OrderStatus): string => {
+export const getStateStyles = (state: OrderState): string => {
     const baseClasses = "px-2 py-1 rounded-full text-xs font-medium";
 
-    switch (status) {
+    switch (state) {
         case STATE_PENDING:
             return `${baseClasses} bg-yellow-500/20 text-yellow-300`;
         case STATE_PREPARING:

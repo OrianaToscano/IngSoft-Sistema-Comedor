@@ -11,46 +11,6 @@ import {
 } from "@/components/ui/SortableTableHeader";
 
 
-const tableColumns: ColumnConfig[] = [
-    {key: 'id', label: 'ID', sortable: true, className: 'w-[100px]'},
-    {key: 'cliente', label: 'Cliente', sortable: true},
-    {key: 'state', label: 'Estado', sortable: true},
-    {key: 'total', label: 'Precio', sortable: true, className: 'text-right'},
-    {key: 'acceptedAt', label: 'Aceptado', sortable: true},
-    {key: 'id', label: 'Acciones', sortable: false}
-];
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const sortData = (data: Order[] | undefined, key: SortableOrderKey, direction: SortDirection): Order[] => {
-    if (!data) return [];
-
-    return [...data].sort((a, b) => {
-        let aVal;
-        let bVal;
-
-        if (key === 'cliente') {
-            aVal = a.user.username.toLowerCase();
-            bVal = b.user.username.toLowerCase();
-        } else {
-            aVal = a[key as keyof Order];
-            bVal = b[key as keyof Order];
-        }
-
-        if (aVal === null || aVal === undefined) return 1;
-        if (bVal === null || bVal === undefined) return -1;
-
-        let comparison = 0;
-        if (aVal > bVal) {
-            comparison = 1;
-        } else if (aVal < bVal) {
-            comparison = -1;
-        }
-
-        return direction === 'desc' ? (comparison * -1) : comparison;
-    });
-};
-
-
 type OrderTableProps = {
     title: string;
     description: string;
@@ -61,6 +21,9 @@ type OrderTableProps = {
     sortKey: SortableOrderKey;
     sortDirection: SortDirection;
     onSort: (key: SortableOrderKey) => void;
+    columns: ColumnConfig[];
+    showTimestamps: boolean;
+    showActions: boolean;
 }
 
 
@@ -73,18 +36,21 @@ export const OrdersTable = ({
                                 disabled,
                                 sortKey,
                                 sortDirection,
-                                onSort
+                                onSort,
+                                columns,
+                                showTimestamps,
+                                showActions
                             }: OrderTableProps) => {
     let tableContent;
     if (isLoading) {
         tableContent = (<tr>
-            <td colSpan={6}>
+            <td colSpan={columns.length}>
                 <LoadingInfo text="Cargando pedidos..."/>
             </td>
         </tr>);
     } else if (!orders || orders.length === 0) {
         tableContent = (<tr>
-            <td colSpan={6} className='px-6 py-4 text-sm font-mono text-muted-foreground text-center'>
+            <td colSpan={columns.length} className='px-6 py-4 text-sm font-mono text-muted-foreground text-center'>
                 No se encontraron pedidos.
             </td>
         </tr>);
@@ -94,6 +60,8 @@ export const OrdersTable = ({
             order={order}
             onUpdate={onUpdate}
             disabled={disabled}
+            showTimestamps={showTimestamps}
+            showActions={showActions}
         />));
     }
 
@@ -105,7 +73,7 @@ export const OrdersTable = ({
         <CardContent>
             <Table>
                 <SortableTableHeader
-                    columns={tableColumns}
+                    columns={columns}
                     sortKey={sortKey}
                     sortDirection={sortDirection}
                     onSort={onSort}

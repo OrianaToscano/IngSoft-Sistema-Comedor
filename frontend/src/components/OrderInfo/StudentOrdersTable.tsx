@@ -15,36 +15,8 @@ const tableColumns: ColumnConfig[] = [
     {key: "state", label: "Estado", sortable: true},
     {key: "total", label: "Precio", sortable: true, className: "text-right"},
     {key: "acceptedAt", label: "Aceptado", sortable: true},
-    {key: "id", label: "Completado", sortable: false},
+    {key: "completedAt", label: "Completado", sortable: true},
 ]
-
-export const sortStudentOrderData = (
-    data: Order[] | undefined,
-    key: SortableOrderKey,
-    direction: SortDirection,
-): Order[] => {
-    if (!data) return []
-
-    return [...data].sort((a, b) => {
-        let aVal
-        let bVal
-
-        aVal = a[key as keyof Order]
-        bVal = b[key as keyof Order]
-
-        if (aVal === null || aVal === undefined) return 1
-        if (bVal === null || bVal === undefined) return -1
-
-        let comparison = 0
-        if (aVal > bVal) {
-            comparison = 1
-        } else if (aVal < bVal) {
-            comparison = -1
-        }
-
-        return direction === "desc" ? comparison * -1 : comparison
-    })
-}
 
 type StudentOrdersTableProps = {
     title: string

@@ -3,8 +3,39 @@ import {CommonLayout} from "@/components/CommonLayout/CommonLayout";
 import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection";
 import {useGetLogOrders, useGetMyOrders, useGetOtherOrders, useUpdateOrderState} from "@/services/OrderService";
 import {useFormToasts} from "@/hooks/use-form-toasts";
-import {type SortableOrderKey, type SortDirection} from "@/components/ui/SortableTableHeader";
-import {OrdersTable, sortData} from "@/components/OrderInfo/OrdersTable";
+import {type ColumnConfig, type SortableOrderKey, type SortDirection} from "@/components/ui/SortableTableHeader";
+import {OrdersTable} from "@/components/OrderInfo/OrdersTable";
+import {sortOrderData} from "@/components/OrderInfo/SortOrderData.tsx";
+
+
+const baseColumns: ColumnConfig[] = [
+    {key: 'id', label: 'ID', sortable: true},
+    {key: 'cliente', label: 'Cliente', sortable: true},
+    {key: 'state', label: 'Estado', sortable: true},
+    {key: 'total', label: 'Precio', sortable: true},
+];
+
+
+const myOrdersCols: ColumnConfig[] = [
+    ...baseColumns,
+    {key: 'acceptedAt', label: 'Aceptado', sortable: true},
+    {key: 'completedAt', label: 'Completado', sortable: true},
+    {key: 'id', label: 'Acciones', sortable: false}
+];
+
+
+const pendingCols: ColumnConfig[] = [
+    ...baseColumns,
+    {key: 'id', label: 'Acciones', sortable: false}
+];
+
+
+const historicCols: ColumnConfig[] = [
+    ...baseColumns,
+    {key: 'acceptedAt', label: 'Aceptado', sortable: true},
+    {key: 'completedAt', label: 'Completado', sortable: true},
+];
+
 
 
 export const OrdersManagementScreen = () => {
@@ -28,9 +59,9 @@ export const OrdersManagementScreen = () => {
         }
     };
 
-    const sortedMyOrders = useMemo(() => sortData(myOrders, sortKey, sortDirection), [myOrders, sortKey, sortDirection]);
-    const sortedOtherOrders = useMemo(() => sortData(otherOrders, sortKey, sortDirection), [otherOrders, sortKey, sortDirection]);
-    const sortedLogOrders = useMemo(() => sortData(logOrders, sortKey, sortDirection), [logOrders, sortKey, sortDirection]);
+    const sortedMyOrders = useMemo(() => sortOrderData(myOrders, sortKey, sortDirection), [myOrders, sortKey, sortDirection]);
+    const sortedOtherOrders = useMemo(() => sortOrderData(otherOrders, sortKey, sortDirection), [otherOrders, sortKey, sortDirection]);
+    const sortedLogOrders = useMemo(() => sortOrderData(logOrders, sortKey, sortDirection), [logOrders, sortKey, sortDirection]);
 
     const handleUpdate = (orderId: number, successTitle: string, errorTitle: string) => {
         update.mutate(orderId, {
@@ -65,6 +96,9 @@ export const OrdersManagementScreen = () => {
                         sortKey={sortKey}
                         sortDirection={sortDirection}
                         onSort={handleSort}
+                        columns={myOrdersCols}
+                        showTimestamps={true}
+                        showActions={true}
                     />
 
                     <OrdersTable
@@ -77,6 +111,9 @@ export const OrdersManagementScreen = () => {
                         sortKey={sortKey}
                         sortDirection={sortDirection}
                         onSort={handleSort}
+                        columns={pendingCols}
+                        showTimestamps={false}
+                        showActions={true}
                     />
 
                     <OrdersTable
@@ -89,6 +126,9 @@ export const OrdersManagementScreen = () => {
                         sortKey={sortKey}
                         sortDirection={sortDirection}
                         onSort={handleSort}
+                        columns={historicCols}
+                        showTimestamps={true}
+                        showActions={false}
                     />
                 </div>
             </section>

@@ -1,5 +1,5 @@
 export interface ApiError extends Error {
-    data: any
+    data: string
     status: number
     statusText: string
 }
@@ -8,8 +8,8 @@ export async function fetchApi(url: string, options: RequestInit = {}) {
     const response = await fetch(url, options);
 
     if (!response.ok) {
-        let errorData: any;
-        let contentType = response.headers.get('content-type');
+        let errorData: { message: string };
+        const contentType = response.headers.get('content-type');
 
         try {
             if (contentType?.includes('application/json')) {
@@ -17,7 +17,7 @@ export async function fetchApi(url: string, options: RequestInit = {}) {
             } else {
                 errorData = { message: await response.text() };
             }
-        } catch (e) {
+        } catch {
             errorData = {
                 message: `Error: ${response.status} ${response.statusText}`
             };

@@ -5,7 +5,8 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout"
 import { InfoBody, InfoSection, InfoTitle } from "@/components/InfoSection/InfoSection"
 import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders } from "@/services/OrderService"
 import type { SortableOrderKey, SortDirection } from "@/components/ui/SortableTableHeader"
-import { StudentOrdersTable, sortStudentOrderData } from "@/components/OrderInfo/StudentOrdersTable"
+import { StudentOrdersTable } from "@/components/OrderInfo/StudentOrdersTable"
+import { sortOrderData } from "@/components/OrderInfo/SortOrderData"
 
 export const StudentOrdersScreen = () => {
     const { data: activeOrders, isLoading: isLoadingActive } = useGetCurrentUserActiveOrders()
@@ -24,11 +25,11 @@ export const StudentOrdersScreen = () => {
     }
 
     const sortedActiveOrders = useMemo(
-        () => sortStudentOrderData(activeOrders, sortKey, sortDirection),
+        () => sortOrderData(activeOrders, sortKey, sortDirection),
         [activeOrders, sortKey, sortDirection],
     )
     const sortedHistoricalOrders = useMemo(
-        () => sortStudentOrderData(historicalOrders, sortKey, sortDirection),
+        () => sortOrderData(historicalOrders, sortKey, sortDirection),
         [historicalOrders, sortKey, sortDirection],
     )
 

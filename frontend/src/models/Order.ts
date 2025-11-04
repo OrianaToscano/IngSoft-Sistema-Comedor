@@ -1,6 +1,7 @@
 import {z} from "zod";
 import {SimpleUserSchema} from "@/models/User";
-import {SimplePurchasableSchema} from "@/models/Purchasable.ts";
+import {SimplePurchasableSchema} from "@/models/Purchasable";
+import {STATE_CANCELED, STATE_COMPLETED, STATE_DELIVERED, STATE_PENDING, STATE_PREPARING,} from "@/config/order-state";
 
 
 export const OrderCreateSchema = z.object({
@@ -18,14 +19,14 @@ export const OrderCreateSchema = z.object({
 export type OrderCreate = z.infer<typeof OrderCreateSchema>;
 
 
-export const OrderStatusSchema = z.enum(["PENDING", "ACCEPTED", "PREPARING", "COMPLETED", "DELIVERED", "CANCELED",]);
+export const OrderStateSchema = z.enum([STATE_PENDING, STATE_PREPARING, STATE_COMPLETED, STATE_DELIVERED, STATE_CANCELED]);
 
-export type OrderStatus = z.infer<typeof OrderStatusSchema>;
+export type OrderState = z.infer<typeof OrderStateSchema>;
 
-// TODO: pendiente de revisión (adaptar al DTO del backend)
+
 export const OrderSchema = z.object({
     id: z.number(),
-    state: OrderStatusSchema,
+    state: OrderStateSchema,
     user: SimpleUserSchema,
     employee: SimpleUserSchema.nullish(),
     total: z.number(),
