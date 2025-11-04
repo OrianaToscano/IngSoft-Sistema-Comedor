@@ -14,6 +14,7 @@ interface CartContextType {
     removeItem: (purchasableId: number) => void
     updateQuantity: (purchasableId: number, quantity: number) => void
     removeUnavailableItems: (outOfStockItems: {id:number, name:string, amount:number}[]) => void
+    restoreCart: (items: {id:number, name:string, amount:number}[], allProducts: Purchasable[]) => void
     clearCart: () => void
     getTotalPrice: () => number
     getTotalItems: () => number
@@ -94,10 +95,38 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
             return prev.map((item) => {
                 const outOfStockItem = outOfStockItems.find(stockItem => stockItem.id === item.purchasable.id)
                 if (outOfStockItem) {
-                    return { ...item, quantity: outOfStockItem.amount }
+                    updateQuantity(outOfStockItem.id, outOfStockItem.amount)
                 }
                 return item
             }).filter(item => item.quantity > 0)
+        })
+    }, [])
+
+    const restoreCart = useCallback((items: Array<{id: number, name: string, amount: number}>, allProducts: Purchasable[]) => {
+        setItems((prev) => {
+            const productsMap = new Map(allProducts.map(product => [product.id, product]))
+            const updatedItems = [...prev]
+
+            items.forEach(restoreItem => {
+                const fullPurchasable = productsMap.get(restoreItem.id)
+
+                if (fullPurchasable) {
+                    const existingIndex = updatedItems.findIndex(item => item.purchasable.id === restoreItem.id)
+
+                    if (existingIndex >= 0) {
+                        updatedItems[existingIndex] = {
+                            ...updatedItems[existingIndex],
+                            quantity: updatedItems[existingIndex].quantity + restoreItem.amount
+                        }
+                    } else {
+                        updatedItems.push({
+                            purchasable: fullPurchasable,
+                            quantity: restoreItem.amount
+                        })
+                    }
+                }
+            })
+            return updatedItems
         })
     }, [])
 
@@ -125,6 +154,7 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
                 removeItem,
                 updateQuantity,
                 removeUnavailableItems,
+                restoreCart,
                 clearCart,
                 getTotalPrice,
                 getTotalItems,

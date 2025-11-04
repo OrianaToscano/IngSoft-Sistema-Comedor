@@ -3,25 +3,16 @@ import {Table} from "@/components/ui/Table"
 import {LoadingInfo} from "@/components/LoadingInfo/LoadingInfo"
 import {StudentOrderRow} from "@/components/OrderInfo/StudentOrderRow"
 import type {Order} from "@/models/Order"
-import {
-    type ColumnConfig,
-    type SortableOrderKey,
-    SortableTableHeader,
-    type SortDirection,
-} from "@/components/ui/SortableTableHeader"
+import { type ColumnConfig, type SortableOrderKey, SortableTableHeader, type SortDirection } from "@/components/ui/SortableTableHeader"
 
-const tableColumns: ColumnConfig[] = [
-    {key: "id", label: "ID", sortable: true, className: "w-[100px]"},
-    {key: "state", label: "Estado", sortable: true},
-    {key: "total", label: "Precio", sortable: true, className: "text-right"},
-    {key: "acceptedAt", label: "Aceptado", sortable: true},
-    {key: "completedAt", label: "Completado", sortable: true},
-]
 
 type StudentOrdersTableProps = {
     title: string
     description: string
+    columns: ColumnConfig[]
     orders: Order[] | undefined
+    onUpdate: (orderId: number, successTitle: string, errorTitle: string) => void
+    showActions: boolean
     isLoading: boolean
     sortKey: SortableOrderKey
     sortDirection: SortDirection
@@ -31,7 +22,10 @@ type StudentOrdersTableProps = {
 export const StudentOrdersTable = ({
                                        title,
                                        description,
+                                       columns,
                                        orders,
+                                       onUpdate,
+                                       showActions,
                                        isLoading,
                                        sortKey,
                                        sortDirection,
@@ -41,7 +35,7 @@ export const StudentOrdersTable = ({
     if (isLoading) {
         tableContent = (
             <tr>
-                <td colSpan={5}>
+                <td colSpan={columns.length} className='px-6 py-4 text-sm font-mono text-muted-foreground text-center'>
                     <LoadingInfo text="Cargando pedidos..."/>
                 </td>
             </tr>
@@ -49,13 +43,17 @@ export const StudentOrdersTable = ({
     } else if (!orders || orders.length === 0) {
         tableContent = (
             <tr>
-                <td colSpan={5} className="px-6 py-4 text-sm font-mono text-muted-foreground text-center">
+                <td colSpan={columns.length} className="px-6 py-4 text-sm font-mono text-muted-foreground text-center">
                     No se encontraron pedidos.
                 </td>
             </tr>
         )
     } else {
-        tableContent = orders.map((order) => <StudentOrderRow key={order.id} order={order}/>)
+        tableContent = orders.map((order) =>
+            <StudentOrderRow key={order.id}
+                             order={order}
+                             onUpdate={onUpdate}
+                             showActions={showActions}/>)
     }
 
     return (
@@ -66,7 +64,7 @@ export const StudentOrdersTable = ({
             </CardHeader>
             <CardContent>
                 <Table>
-                    <SortableTableHeader columns={tableColumns} sortKey={sortKey} sortDirection={sortDirection}
+                    <SortableTableHeader columns={columns} sortKey={sortKey} sortDirection={sortDirection}
                                          onSort={onSort}/>
                     <tbody>{tableContent}</tbody>
                 </Table>

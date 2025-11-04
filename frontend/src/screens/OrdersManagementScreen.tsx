@@ -11,6 +11,7 @@ import {sortOrderData} from "@/components/OrderInfo/SortOrderData.tsx";
 const baseColumns: ColumnConfig[] = [
     {key: 'id', label: 'ID', sortable: true},
     {key: 'cliente', label: 'Cliente', sortable: true},
+    {key: 'id', label: 'Productos', sortable:true},
     {key: 'state', label: 'Estado', sortable: true},
     {key: 'total', label: 'Precio', sortable: true},
 ];

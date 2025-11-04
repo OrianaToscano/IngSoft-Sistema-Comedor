@@ -1,16 +1,30 @@
-"use client"
-
 import { useMemo, useState } from "react"
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout"
 import { InfoBody, InfoSection, InfoTitle } from "@/components/InfoSection/InfoSection"
-import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders } from "@/services/OrderService"
-import type { SortableOrderKey, SortDirection } from "@/components/ui/SortableTableHeader"
+import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders, useUpdateOrderState } from "@/services/OrderService"
+import type {ColumnConfig, SortableOrderKey, SortDirection} from "@/components/ui/SortableTableHeader"
 import { StudentOrdersTable } from "@/components/OrderInfo/StudentOrdersTable"
 import { sortOrderData } from "@/components/OrderInfo/SortOrderData"
+import {useFormToasts} from "@/hooks/use-form-toasts.ts";
+
+
+const columns: ColumnConfig[] = [
+    {key: "id", label: "ID", sortable: true, className: "w-[100px]"},
+    {key: "state", label: "Estado", sortable: true},
+    {key: "id", label:"Productos", sortable:true},
+    {key: "total", label: "Precio", sortable: true, className: "text-right"},
+    {key: "acceptedAt", label: "Aceptado", sortable: true},
+    {key: "completedAt", label: "Completado", sortable: true},
+    {key: 'id', label: 'Acciones', sortable: false}
+]
+
 
 export const StudentOrdersScreen = () => {
     const { data: activeOrders, isLoading: isLoadingActive } = useGetCurrentUserActiveOrders()
     const { data: historicalOrders, isLoading: isLoadingHistorical } = useGetCurrentUserHistoricalOrders()
+    const { showApiError, showSuccessToast } = useFormToasts();
+
+    const update = useUpdateOrderState();
 
     const [sortKey, setSortKey] = useState<SortableOrderKey>("id")
     const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
@@ -22,6 +36,16 @@ export const StudentOrdersScreen = () => {
             setSortKey(key)
             setSortDirection(key === "id" || key === "acceptedAt" ? "desc" : "asc")
         }
+    }
+
+    const handleUpdate = (orderId: number, successTitle: string, errorTitle: string) => {
+        update.mutate(orderId, {
+            onSuccess: () => {
+                showSuccessToast(successTitle);
+            }, onError: (error: Error) => {
+                showApiError(error, errorTitle);
+            }
+        });
     }
 
     const sortedActiveOrders = useMemo(
@@ -49,7 +73,10 @@ export const StudentOrdersScreen = () => {
                         <StudentOrdersTable
                             title="Pedidos Activos"
                             description="Tus pedidos en proceso - pendientes de confirmación, aceptados o en preparación"
+                            columns={columns}
                             orders={sortedActiveOrders}
+                            onUpdate={handleUpdate}
+                            showActions={true}
                             isLoading={isLoadingActive}
                             sortKey={sortKey}
                             sortDirection={sortDirection}
@@ -59,7 +86,10 @@ export const StudentOrdersScreen = () => {
                         <StudentOrdersTable
                             title="Historial de Pedidos"
                             description="Pedidos completados o cancelados"
+                            columns={columns}
                             orders={sortedHistoricalOrders}
+                            onUpdate={handleUpdate}
+                            showActions={false}
                             isLoading={isLoadingHistorical}
                             sortKey={sortKey}
                             sortDirection={sortDirection}

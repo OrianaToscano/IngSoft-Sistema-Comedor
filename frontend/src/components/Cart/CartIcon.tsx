@@ -1,5 +1,3 @@
-"use client"
-
 import { ShoppingCart } from "lucide-react"
 import { useCart } from "@/contexts/CartContext"
 
@@ -10,7 +8,7 @@ export const CartIcon = () => {
     return (
         <button
             onClick={openCart}
-            className="relative p-2 rounded-md hover:bg-accent transition-colors"
+            className="relative p-2"
             aria-label="Abrir carrito"
         >
             <ShoppingCart className="w-5 h-5 text-foreground" />

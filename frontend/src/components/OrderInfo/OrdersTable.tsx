@@ -44,7 +44,7 @@ export const OrdersTable = ({
     let tableContent;
     if (isLoading) {
         tableContent = (<tr>
-            <td colSpan={columns.length}>
+            <td colSpan={columns.length} className='px-6 py-4 text-sm font-mono text-muted-foreground text-center'>
                 <LoadingInfo text="Cargando pedidos..."/>
             </td>
         </tr>);

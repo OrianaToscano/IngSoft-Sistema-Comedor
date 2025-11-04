@@ -2,6 +2,7 @@ import {Order} from "@/models/Order";
 import {format} from 'date-fns';
 import {getStateStyles} from "@/lib/utils";
 import {STATE_PENDING, STATE_PREPARING, STATE_COMPLETED} from "@/config/order-state";
+import {ExpandableProducts} from "@/components/OrderInfo/ExpandableProduct.tsx";
 
 
 type OrderRowProps = {
@@ -33,6 +34,8 @@ export const OrderRow = ({order, onUpdate, disabled, showTimestamps, showActions
             {order.user.name} {order.user.surname}
             <span className="block text-xs text-muted-foreground">{order.user.username}</span>
         </td>
+
+        <ExpandableProducts purchasables={order.purchasables}/>
 
         <td className="px-6 py-4 whitespace-nowrap text-sm">
                 <span className={stateClasses}>
