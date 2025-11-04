@@ -117,6 +117,8 @@ public class OrderService {
             List<PurchasableItem> purchasables = getOrderPurchasables(order);
             validateThereIsEnoughStock(purchasables);
 
+            discountStockFromIngredients(purchasables);
+
             order.setEmployee(employee);
         } else if (!order.getEmployee().getUsername().equals(username)) {
             throw new AccessDeniedException("Employee requesting update did not accept this order");
@@ -124,6 +126,21 @@ public class OrderService {
 
         order.advanceToNextStep();
         orderRepository.save(order);
+    }
+
+    private void discountStockFromIngredients(List<PurchasableItem> purchasables) {
+        Map<Long, Integer> requiredIngredients = getAllRequiredIngredients(purchasables);
+        List<Ingredient> ingredientsForUpdate = ingredientRepository.findAllById(requiredIngredients.keySet());
+
+        for (Ingredient ingredient : ingredientsForUpdate) {
+            Long id = ingredient.getId();
+            Integer stockNeeded = requiredIngredients.getOrDefault(id, 0);
+
+            int currentStock = ingredient.getStock();
+            ingredient.setStock(currentStock - stockNeeded);
+        }
+
+        ingredientRepository.saveAll(ingredientsForUpdate);
     }
 
     private List<PurchasableItem> getPurchasablesWithNotEnoughIngredients(List<PurchasableItem> purchasables) {
