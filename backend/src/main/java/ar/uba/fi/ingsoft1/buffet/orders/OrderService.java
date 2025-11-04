@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.orders;
 
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.ingredients.Ingredient;
 import ar.uba.fi.ingsoft1.buffet.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
@@ -49,7 +50,14 @@ public class OrderService {
     }
     
     public List<OrderDTO> getOrders(String username, OrderStatus status) {
-        List<Order> orders = orderRepository.findUserOrdersByStatus(status != null ? status.toString().toUpperCase() : null, username);
+        User user = userRepository.findByUsername(username).orElseThrow();
+
+        List<Order> orders;
+        if (user.getRole().equals(SecurityConfig.USER_ROLE)) {
+            orders = orderRepository.findUserOrdersByStatus(getStatusNameIfExits(status), username);
+        } else {
+            orders = orderRepository.findAllOrdersByStatus(getStatusNameIfExits(status));
+        }
 
         return orders.stream()
                 .map(order -> {
@@ -228,6 +236,10 @@ public class OrderService {
 
         order.advanceToNextStep();        
         orderRepository.save(order);
+    }
+
+    private String getStatusNameIfExits(OrderStatus status) {
+        return status != null ? status.toString().toUpperCase() : null;
     }
 
 }
