@@ -1,7 +1,9 @@
-import React, { Dispatch, useCallback, useContext, useState } from "react";
+import React, {Dispatch, useCallback, useContext, useState} from "react";
 
-import { AuthResponse, AuthResponseSchema } from "@/models/User";
-import { useRefresh } from "@/services/AuthServices";
+import {AuthResponse, AuthResponseSchema} from "@/models/User.ts";
+import {useRefresh} from "@/services/AuthServices.ts";
+import { jwtDecode } from 'jwt-decode';
+import { isTokenValid } from "@/lib/token.ts";
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -80,12 +82,28 @@ export function useHandleResponse() {
   };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
+export function getUsernameFromToken () {
+    const storedData = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (storedData) {
+        const tokens = AuthResponseSchema.parse(JSON.parse(storedData));
+        const accessToken = tokens.accessToken;
+        const decodedToken = jwtDecode(accessToken)
+        return decodedToken.sub
+    }
+}
+
+
 const getInitialTokenState = (): TokenContextData => {
   const storedData = localStorage.getItem(TOKEN_STORAGE_KEY);
   if (storedData) {
     try {
       const tokens = AuthResponseSchema.parse(JSON.parse(storedData));
-      return { state: "LOGGED_IN", tokens };
+
+      if (isTokenValid(tokens.accessToken)) {
+          return { state: "LOGGED_IN", tokens };
+      }
+
     } catch (err) {
       console.error(err);
     }

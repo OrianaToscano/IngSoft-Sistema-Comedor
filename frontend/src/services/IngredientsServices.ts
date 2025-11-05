@@ -8,7 +8,7 @@ import {
     IngredientStockUpdate,
     IngredientStockUpdateSchema
 } from "@/models/Ingredient";
-import {useAccessTokenGetter} from "@/services/TokenContext";
+import {useAccessTokenGetter} from "@/contexts/TokenContext.tsx";
 import {fetchApi} from "@/lib/api";
 
 

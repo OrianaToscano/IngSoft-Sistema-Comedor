@@ -47,7 +47,13 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String address;
 
-    public User(String username, String password, String role, String name, String surname, String email, Integer age, String gender, String address) {
+    @Column
+    private String photoUrl;
+
+    @Column
+    private Float credit;
+
+    public User(String username, String password, String role, String name, String surname, String email, Integer age, String gender, String address, String photoUrl) {
         this.username = username;
         this.password = password;
         this.role = role;
@@ -57,6 +63,8 @@ public class User implements UserDetails, UserCredentials {
         this.age = age;
         this.gender = gender;
         this.address = address;
+        this.photoUrl = photoUrl;
+        this.credit = 0.f;
     }
 
     public String getName() {
@@ -78,9 +86,23 @@ public class User implements UserDetails, UserCredentials {
     public String getAddress() {
         return address;
     }
+    public String getPhotoUrl() {
+        return photoUrl;
+    }
+    public Float getCredit() {
+        return credit;
+    }
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public void setPhotoUrl(String photoUrl) {
+        this.photoUrl = photoUrl;
+    }
+
+    public void setCredit(Float newCredit) {
+        this.credit = newCredit;
     }
 
     // NO BORRAR

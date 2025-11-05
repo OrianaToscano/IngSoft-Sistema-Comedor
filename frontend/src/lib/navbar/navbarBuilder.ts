@@ -21,6 +21,11 @@ export class NavbarBuilder {
     return this;
   }
 
+  buildOrdersManagement() {
+    this.links.push({ label: "Gestionar pedidos", to: "/gestionar-pedidos"})
+    return this
+  }
+
   buildMenuManagement() {
     this.links.push({ label: "Gestionar menú", to: "/gestionar-menu"})
     return this;
@@ -34,6 +39,11 @@ export class NavbarBuilder {
   buildEmployeeManagement() {
     this.links.push({ label: "Gestionar empleados", to: "/gestionar-empleados"})
     return this;
+  }
+
+  buildUserOrders(){
+      this.links.push({ label: "Ver pedidos", to:"/ver-pedidos"})
+      return this;
   }
 
   make() {

@@ -1,19 +1,21 @@
-import { useMutation } from "@tanstack/react-query";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest } from "@/models/User";
-import { useToken } from "./TokenContext";
+import { useToken } from "../contexts/TokenContext.tsx";
 import { UserCreateSchema, UserCreate} from "@/models/User";
 
 
 export function useLogin() {
     const [, setToken] = useToken();
+    const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (req: LoginRequest) => {
             const tokens = await auth("POST", "/sessions", req);
             setToken({ state: "LOGGED_IN", tokens });
         },
+        onSuccess: () => qc.invalidateQueries({queryKey: ["userProfile"]})
     });
 }
 
@@ -57,6 +59,7 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
 
 export function useSignup() {
     const [, setToken] = useToken();
+    const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (req: UserCreate) => {
@@ -64,6 +67,7 @@ export function useSignup() {
             const tokens = await auth("POST", "/users", parsed);
             setToken({ state: "LOGGED_IN", tokens });
         },
+        onSuccess: () => qc.invalidateQueries({queryKey: ["userProfile"]})
     });
 }
 

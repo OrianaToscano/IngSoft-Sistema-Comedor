@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,7 @@ import java.util.Optional;
 
 @Service
 @Transactional
-class UserService implements UserDetailsService {
+public class UserService implements UserDetailsService {
 
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -111,6 +112,28 @@ class UserService implements UserDetailsService {
 
         assert maybeUser.isPresent();
         return maybeUser.get();
+    }
+
+    public Optional<UserDTO> updateCredit(String username, UserCreditUpdateDTO data) {
+        if(data.addedCredit() <= 0){
+            throw new IllegalArgumentException("Added credit must be greater than zero");
+        }
+        return userRepository.findByUsername(username)
+                .map(user -> {
+                    Float credit = user.getCredit();
+                    user.setCredit(credit+data.addedCredit());
+                    userRepository.save(user);
+                    return new UserDTO(user);
+                });
+    }
+
+    public Optional<UserDTO> updatePhoto(String username, UserPhotoUpdateDTO data) {
+        return userRepository.findByUsername(username)
+                .map(user -> {
+                    user.setPhotoUrl(data.newUrl());
+                    userRepository.save(user);
+                    return new UserDTO(user);
+                });
     }
 
 

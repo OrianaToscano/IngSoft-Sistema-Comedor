@@ -6,4 +6,8 @@ public class PurchasableNotFoundException extends RuntimeException {
     public PurchasableNotFoundException() {
         super(message);
     }
+
+    public PurchasableNotFoundException(String customMessage) {
+        super(customMessage);
+    }
 }

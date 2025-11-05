@@ -8,9 +8,9 @@ public record PurchasableDTO(
         String description,
         String category,
         Float price,
-        Boolean available
+        Integer available
 ) {
-    public PurchasableDTO(Purchasable purchasable) {
-        this(purchasable.getId(), purchasable.getName(), purchasable.getDescription(), purchasable.getCategory(), purchasable.getPrice(), true);
+    public PurchasableDTO(Purchasable purchasable, int availableAmount) {
+        this(purchasable.getId(), purchasable.getName(), purchasable.getDescription(), purchasable.getCategory(), purchasable.getPrice(), availableAmount);
     }
 }

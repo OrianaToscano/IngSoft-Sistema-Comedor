@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -70,7 +71,7 @@ public class UserRepositoryTest {
         Integer age = 5;
         String gender = "some gender";
         String address = "some address";
-        userRepository.save(new User(username, password, role, name, surname, email, age, gender, address));
+        userRepository.save(new User(username, password, role, name, surname, email, age, gender, address, null));
 
         Optional<User> foundUser = userRepository.findByUsername(TEST_USERNAME);
         Optional<User> foundOtherUser = userRepository.findByUsername(username);
@@ -93,7 +94,7 @@ public class UserRepositoryTest {
     }
 
     private void saveUser() {
-        User user = new User(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        User user = new User(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
         userRepository.save(user);
     }
 }

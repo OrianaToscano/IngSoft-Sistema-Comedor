@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.purchasables.combos;
 
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
+import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableVisitor;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -36,7 +37,10 @@ public class Combo extends Purchasable {
     }
 
     public Map<Long, Integer> getComponents() {
-    return products; // devuelve el map real de productos y cantidades
-}
+        return products; // devuelve el map real de productos y cantidades
+    }
 
+    public <T> T accept(PurchasableVisitor<T> visitor) {
+        return visitor.visit(this);
+    }
 }

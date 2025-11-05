@@ -12,6 +12,7 @@ export class NavbarDirector {
   static createUserNavbar() {
     return new NavbarBuilder()
       .buildMenu()
+      .buildUserOrders()
       .make();
   }
 
@@ -19,6 +20,7 @@ export class NavbarDirector {
     return new NavbarBuilder()
       .buildMenu()
       .buildStockManagement()
+      .buildOrdersManagement()
       .make();
   }
 
@@ -26,6 +28,7 @@ export class NavbarDirector {
     return new NavbarBuilder()
       .buildMenu()
       .buildStockManagement()
+      .buildOrdersManagement()
       .buildMenuManagement()
       .buildInventoryManagement()
       .buildEmployeeManagement()

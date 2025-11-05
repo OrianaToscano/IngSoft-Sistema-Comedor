@@ -22,5 +22,11 @@ export const useFormToasts = () => {
         toast({title, description})
     }
 
-    return {showBusinessError, showSchemaError, showApiError, showSuccessToast}
+    const showErrorToast = (title: string, description: string) => {
+        toast({
+            variant: "destructive", title, description
+        })
+    }
+
+    return {showBusinessError, showSchemaError, showApiError, showSuccessToast, showErrorToast}
 }

@@ -10,7 +10,7 @@ import {
     Purchasable,
     PurchasableSchema,
 } from "@/models/Purchasable";
-import {useAccessTokenGetter} from "@/services/TokenContext";
+import {useAccessTokenGetter} from "@/contexts/TokenContext.tsx";
 import {fetchApi} from "@/lib/api";
 
 

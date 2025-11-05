@@ -2,6 +2,9 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -130,8 +133,8 @@ public class UserRestControllerTest {
     void testAdminCanPromoteUser() throws Exception {
         mockServices();
 
-        UserDTO userToPromote = new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
-        UserDTO promotedUser = new UserDTO(TEST_USERNAME, "ROLE_EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO userToPromote = new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
+        UserDTO promotedUser = new UserDTO(TEST_USERNAME, "ROLE_EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
 
         when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(userToPromote));
         when(userService.updateRole(userToPromote)).thenReturn(promotedUser);
@@ -149,8 +152,8 @@ public class UserRestControllerTest {
     void testAdminCanDemoteEmployee() throws Exception {
         mockServices();
 
-        UserDTO userToDemote = new UserDTO(TEST_USERNAME, "ROLE_EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
-        UserDTO demotedUser = new UserDTO(TEST_USERNAME, "ROLE_USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO userToDemote = new UserDTO(TEST_USERNAME, "ROLE_EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
+        UserDTO demotedUser = new UserDTO(TEST_USERNAME, "ROLE_USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
 
         when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(userToDemote));
         when(userService.updateRole(userToDemote)).thenReturn(demotedUser);
@@ -168,7 +171,7 @@ public class UserRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void testAdminCannotChangeAdminRole() throws Exception {
-        UserDTO adminUser = new UserDTO(TEST_USERNAME, "ROLE_ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO adminUser = new UserDTO(TEST_USERNAME, "ROLE_ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
 
         when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(adminUser));
 
@@ -202,13 +205,13 @@ public class UserRestControllerTest {
     }
 
     private UserCreateDTO makeUserCreateDTO() {
-        return new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        return new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
     }
 
 
     private void mockGetUsers() {
-        UserDTO mockUser = new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
-        List<UserDTO> mockUsers = List.of(mockUser);
+        UserDTO userDTO = new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
+        List<UserDTO> mockUsers = List.of(userDTO);
 
         when(userService.getUsers()).thenReturn(mockUsers);
     }

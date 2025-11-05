@@ -6,7 +6,7 @@ export const PurchasableSchema = z.object({
     description: z.string(),
     category: z.string(),
     price: z.float64(),
-    available: z.boolean()
+    available: z.number().int()
 });
 
 export type Purchasable = z.infer<typeof PurchasableSchema>;
@@ -36,3 +36,9 @@ export const PriceUpdateSchema = z.object({
 }).strict();
 
 export type PriceUpdate = z.infer<typeof PriceUpdateSchema>;
+
+export const SimplePurchasableSchema = z.object({
+    id: z.number(),
+    name: z.string(),
+    amount: z.number()
+})

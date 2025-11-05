@@ -65,7 +65,7 @@ public class PurchasableRestControllerTest {
                 .andExpect(jsonPath("$.results[0].description").value(TEST_DESCRIPTION + id))
                 .andExpect(jsonPath("$.results[0].category").value(TEST_CATEGORY + id))
                 .andExpect(jsonPath("$.results[0].price").value(TEST_PRICE_MULTIPLIER * id))
-                .andExpect(jsonPath("$.results[0].available").value(false));
+                .andExpect(jsonPath("$.results[0].available").value(0));
     }
 
     @Test
@@ -101,7 +101,7 @@ public class PurchasableRestControllerTest {
                     .andExpect(jsonPath(root + ".description").value(TEST_DESCRIPTION + (i+1)))
                     .andExpect(jsonPath(root + ".category").value(TEST_CATEGORY + (i+1)))
                     .andExpect(jsonPath(root + ".price").value(closeTo(TEST_PRICE_MULTIPLIER * (i + 1), 0.001)))
-                    .andExpect(jsonPath(root + ".available").value((i+1) % 2 == 0));
+                    .andExpect(jsonPath(root + ".available").value(i % 2));
         }
     }
 
@@ -109,7 +109,7 @@ public class PurchasableRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testAdminCanPostANewProduct() throws Exception {
         final long id = 1L;
-        mockCreateProduct(id, true);
+        mockCreateProduct(id, 1);
 
         String body = generatePostProductBody();
 
@@ -126,7 +126,7 @@ public class PurchasableRestControllerTest {
     @WithMockUser
     void testStudentCannotPostANewProduct() throws Exception {
         final long id = 1L;
-        mockCreateCombo(id, true);
+        mockCreateCombo(id, 1);
 
         String body = generatePostProductBody();
 
@@ -140,7 +140,7 @@ public class PurchasableRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testAdminCanPostANewCombo() throws Exception {
         final long id = 1L;
-        mockCreateCombo(id, true);
+        mockCreateCombo(id, 1);
 
         String body = generatePostComboBody();
 
@@ -157,7 +157,7 @@ public class PurchasableRestControllerTest {
     @WithMockUser
     void testStudentCannotPostANewCombo() throws Exception {
         final long id = 1L;
-        mockCreateCombo(id, true);
+        mockCreateCombo(id, 1);
 
         String body = generatePostComboBody();
 
@@ -171,8 +171,8 @@ public class PurchasableRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testPostedPurchasableCanBeFoundInTheGivenLocation() throws Exception {
         final long id = 1L;
-        final boolean isAvailable = false;
-        PurchasableDTO dto = mockCreateProduct(id, isAvailable);
+        int availableQuantity = 0;
+        PurchasableDTO dto = mockCreateProduct(id, availableQuantity);
         when(purchasableService.getPurchasableById(id)).thenReturn(Optional.of(dto));
 
         String body = generatePostProductBody();
@@ -192,14 +192,14 @@ public class PurchasableRestControllerTest {
                 .andExpect(jsonPath(root + ".description").value(TEST_DESCRIPTION))
                 .andExpect(jsonPath(root + ".category").value(TEST_CATEGORY))
                 .andExpect(jsonPath(root + ".price").value(TEST_PRICE_MULTIPLIER))
-                .andExpect(jsonPath(root + ".available").value(isAvailable));
+                .andExpect(jsonPath(root + ".available").value(availableQuantity));
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void testPostPurchasableBadRequest() throws Exception {
         final long id = 12;
-        mockCreateCombo(id, true);
+        mockCreateCombo(id, 1);
 
         String body = generateCommonBody(); // misses products
 
@@ -215,11 +215,11 @@ public class PurchasableRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testAdminCanUpdateProductPrice() throws Exception {
         final long id = 1L;
-        final boolean isAvailable = true;
+        final int availableQuantity = 3;
         final float newPrice = TEST_PRICE_MULTIPLIER * 10;
 
-        mockCreateProduct(id, isAvailable);
-        mockUpdateProduct(id, newPrice, isAvailable);
+        mockCreateProduct(id, availableQuantity);
+        mockUpdateProduct(id, newPrice, availableQuantity);
 
         String updateBody = "{\"newPrice\": %.2f}".formatted(newPrice);
 
@@ -235,10 +235,10 @@ public class PurchasableRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testCannotUpdatePriceIfSmallerThanZero() throws Exception {
         final long id = 2L;
-        final boolean isAvailable = true;
+        final int availableQuantity = 3;
         final float newPrice = -TEST_PRICE_MULTIPLIER;
 
-        mockCreateProduct(id, isAvailable);
+        mockCreateProduct(id, availableQuantity);
 
         String body = generatePostProductBody();
         mockMvc.perform(post("/purchasables/products")
@@ -279,9 +279,9 @@ public class PurchasableRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void testAdminCanDeleteProduct() throws Exception {
         final long id = 1L;
-        final boolean isAvailable = true;
+        final int availableQuantity = 3;
 
-        mockCreateProduct(id, isAvailable);
+        mockCreateProduct(id, availableQuantity);
 
         mockMvc.perform(delete("/purchasables/" + id))
                 .andExpect(status().isOk())
@@ -293,9 +293,9 @@ public class PurchasableRestControllerTest {
     @WithMockUser
     void testStudentCannotDeleteProduct() throws Exception {
         final long id = 1L;
-        final boolean isAvailable = true;
+        final int availableQuantity = 3;
 
-        mockCreateProduct(id, isAvailable);
+        mockCreateProduct(id, availableQuantity);
 
         mockMvc.perform(delete("/purchasables/" + id))
                 .andExpect(status().isForbidden());
@@ -374,7 +374,7 @@ public class PurchasableRestControllerTest {
         when(purchasableService.getPurchasables()).thenReturn(dtos);
     }
 
-    private PurchasableDTO mockCreateProduct(long id, boolean is_available) {
+    private PurchasableDTO mockCreateProduct(long id, Integer is_available) {
         PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, is_available);
 
         when(purchasableService.createPurchasable(new ProductCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
@@ -383,17 +383,17 @@ public class PurchasableRestControllerTest {
         return dto;
     }
 
-    private PurchasableDTO mockUpdateProduct (long id, float newPrice, boolean isAvailable) {
-        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, newPrice, isAvailable);
-
+    private PurchasableDTO mockUpdateProduct (long id, float newPrice, int availableQuantity) {
+        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, newPrice, availableQuantity);
+        
         when(purchasableService.updatePurchasable(id, new PurchasableUpdateDTO(Optional.of(newPrice)))).thenReturn(Optional.of(dto));
 
         return dto;
     }
 
-    private void mockCreateCombo(long id, boolean is_available) {
+    private void mockCreateCombo(long id, int availableQuantity) {
         when(purchasableService.createPurchasable(new ComboCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
-                .thenReturn(new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, is_available));
+                .thenReturn(new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, availableQuantity));
     }
 
     private List<PurchasableDTO> createPurchasablesDTO(int amount) {
@@ -404,7 +404,7 @@ public class PurchasableRestControllerTest {
             final String description = "description" + i;
             final String category = "category" + i;
             final float price = i * 0.5f;
-            final boolean available = i % 2 == 0;
+            final int available = (i+1) % 2;
             dtos.add(new PurchasableDTO((long) i, name, description, category, price, available));
         }
 
