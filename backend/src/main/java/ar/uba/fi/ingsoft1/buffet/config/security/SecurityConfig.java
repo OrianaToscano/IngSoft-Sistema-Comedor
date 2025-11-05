@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers("/users/profile").permitAll()
+                        .requestMatchers("users/credit").permitAll()
 
                         .requestMatchers(HttpMethod.PATCH, "/orders/**").hasAnyRole(EMPLOYEE_ROLE, ADMIN_ROLE)
                         .requestMatchers("/users", "/orders/**").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)

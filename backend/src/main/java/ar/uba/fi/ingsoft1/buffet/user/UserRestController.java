@@ -3,10 +3,9 @@ package ar.uba.fi.ingsoft1.buffet.user;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserProfileDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -21,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
@@ -85,6 +85,45 @@ class UserRestController {
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(userProfileDTO);
         return ResponseEntity.ok().body(response);
+    }
+
+    @PatchMapping("/credit")
+    public ResponseEntity<JsonResponse> updateUserCredit(
+            @Valid @RequestBody UserCreditUpdateDTO updateDTO
+    ) {
+        try{
+            String username = getUsernameFromContext();
+            Optional<UserDTO> updatedUser = userService.updateCredit(username, updateDTO);
+
+            if (updatedUser.isEmpty()) {
+                JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("User not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            }
+
+            JsonResponse response = JsonResponseDirector.createSuccessfulResponse("User credit updated successfully");
+            return ResponseEntity.ok().body(response);
+
+        }catch (IllegalArgumentException e){
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Price must be equal or greater than zero.");
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
+        }
+    }
+
+    @PatchMapping("/profile")
+    public ResponseEntity<JsonResponse> updateUserCredit(
+            @Valid @RequestBody UserPhotoUpdateDTO updateDTO
+    ) {
+        String username = getUsernameFromContext();
+        Optional<UserDTO> updatedUser = userService.updatePhoto(username, updateDTO);
+
+        if (updatedUser.isEmpty()) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("User not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("User photo updated successfully");
+        return ResponseEntity.ok().body(response);
+
     }
 
     private String getUsernameFromContext() {

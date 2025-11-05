@@ -1,10 +1,44 @@
 import type React from "react"
 import { useState } from "react"
-import { useToast } from "@/hooks/use-toast"
 import { useSignup } from "@/services/AuthServices"
-import { UserCreateSchema } from "@/models/User"
-import { ZodError } from "zod"
+import { UserCreateSchema, UserCreate} from "@/models/User"
 import { supabase } from "@/lib/supabase.ts"
+import {useFormToasts} from "@/hooks/use-form-toasts.ts";
+
+interface User {
+    username: string
+    password: string
+    name: string
+    surname: string
+    email: string
+    age: string
+    gender: string
+    address: string
+    photoUrl: string | undefined
+}
+
+const buildSchema = (user: User): { data: UserCreate | null, errorMessage: string | null } => {
+    const rawPayload: UserCreate = {
+        username: user.name,
+        password: user.password,
+        name: user.name,
+        surname: user.name,
+        email: user.email,
+        age: Number.parseInt(user.age),
+        gender: user.gender,
+        address: user.address,
+        photoUrl: user.photoUrl || undefined
+    }
+    const result = UserCreateSchema.safeParse(rawPayload)
+
+    if (result.success) {
+        return {data: result.data, errorMessage: null}
+    } else {
+        const first = result.error.issues?.[0]
+        return {data: null, errorMessage: first?.message ?? "Error de formato de datos"}
+    }
+}
+
 
 export default function SignupForm() {
     const [form, setForm] = useState({
@@ -18,9 +52,10 @@ export default function SignupForm() {
         address: "",
     })
 
+
     const [photoFile, setPhotoFile] = useState<File | null>(null)
 
-    const { toast } = useToast()
+    const {showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const signup = useSignup()
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -46,37 +81,22 @@ export default function SignupForm() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        try {
-            let photoUrl: string | null = null
-            if (photoFile) {
-                photoUrl = await uploadPhoto(photoFile)
-            }
 
-            const parsed = UserCreateSchema.parse({
-                ...form,
-                age: Number(form.age),
-                role: "ROLE_USER",
-                photoUrl,
-            })
-
-            signup.mutate(parsed, {
-                onSuccess: () => toast({ title: "Cuenta creada con éxito", duration: 2000 }),
-                onError: (err) =>
-                    toast({
-                        variant: "destructive",
-                        title: "Error al registrarse",
-                        description: String(err),
-                    }),
-            })
-        } catch (err) {
-            if (err instanceof ZodError) {
-                toast({
-                    variant: "destructive",
-                    title: "Error de validación",
-                    description: err.issues[0]?.message,
-                })
-            }
+        let photoUrl: string | undefined
+        if (photoFile) {
+            photoUrl = await uploadPhoto(photoFile)
         }
+
+        const {data: data, errorMessage: schemaError} = buildSchema({...form, photoUrl})
+        if (schemaError) {
+            showSchemaError(schemaError)
+            return
+        }
+
+        signup.mutate(data!, {
+            onSuccess: () => showSuccessToast("Cuenta creada correctamente"),
+            onError: (err) => showApiError(err, "Error al registrarse"),
+        })
     }
 
     return (

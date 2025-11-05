@@ -101,8 +101,8 @@ public class User implements UserDetails, UserCredentials {
         this.photoUrl = photoUrl;
     }
 
-    public void setCredit(Float credit) {
-        this.credit = credit;
+    public void setCredit(Float newCredit) {
+        this.credit = newCredit;
     }
 
     // NO BORRAR

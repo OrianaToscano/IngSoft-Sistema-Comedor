@@ -114,6 +114,28 @@ public class UserService implements UserDetailsService {
         return maybeUser.get();
     }
 
+    public Optional<UserDTO> updateCredit(String username, UserCreditUpdateDTO data) {
+        if(data.addedCredit() <= 0){
+            throw new IllegalArgumentException("Added credit must be greater than zero");
+        }
+        return userRepository.findByUsername(username)
+                .map(user -> {
+                    Float credit = user.getCredit();
+                    user.setCredit(credit+data.addedCredit());
+                    userRepository.save(user);
+                    return new UserDTO(user);
+                });
+    }
+
+    public Optional<UserDTO> updatePhoto(String username, UserPhotoUpdateDTO data) {
+        return userRepository.findByUsername(username)
+                .map(user -> {
+                    user.setPhotoUrl(data.newUrl());
+                    userRepository.save(user);
+                    return new UserDTO(user);
+                });
+    }
+
 
     private Optional<UserDTO> promoteUser(String username) {
         return userRepository.findByUsername(username)

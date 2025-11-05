@@ -13,6 +13,8 @@ import { useToken } from "@/contexts/TokenContext.tsx";
 import { EmployeeManagementScreen } from "@/screens/EmployeeManagementScreen";
 import { StudentOrdersScreen } from "@/screens/StudentOrdersScreen.tsx";
 import { OrdersManagementScreen } from "@/screens/OrdersManagementScreen";
+import {AddFundsScreen} from "@/screens/AddFundsScreen.tsx";
+import ChangeUserPhotoScreen from "@/screens/ChangeUserPhotoScreen.tsx";
 
 export const Navigation = () => {
     const [tokenState] = useToken();
@@ -34,6 +36,12 @@ export const Navigation = () => {
                         </Route>
                         <Route path="/ver-pedidos">
                             <StudentOrdersScreen />
+                        </Route>
+                        <Route path="/sumar-creditos">
+                            <AddFundsScreen />
+                        </Route>
+                        <Route path="/subir-foto">
+                            <ChangeUserPhotoScreen />
                         </Route>
                         <Route path="/gestionar-menu">
                             <MenuManagementScreen/>

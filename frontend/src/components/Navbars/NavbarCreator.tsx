@@ -13,7 +13,6 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const username = data ? `${data.name} ${data.surname}` : "Cargando...";
     const logOut = () => setTokenState({state: "LOGGED_OUT"});
 
     const employeeRoutes = ["/gestionar-stock", "/gestionar-pedidos"];
@@ -33,6 +32,11 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+
+    useEffect(() => {
+        console.log('User data updated:', data);
+        console.log('Loading state:', isLoading);
+    }, [data, isLoading]);
 
     const Dropdown = ({title, links}: { title: string; links: LinkItem[] }) => (
         <div className="relative">
@@ -93,10 +97,10 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
                 >
                     {isLoading ? (
                         <div className="w-full h-full rounded-full bg-muted animate-pulse"/>
-                    ) : data?.photoUrl ? (
+                    ) : data && data.photoUrl ? (
                         <img
-                            src={data.photoUrl}
-                            alt={username}
+                            src={`${data.photoUrl}?t=${new Date().getTime()}`}
+                            alt={`${data.name} ${data.surname}`}
                             className="w-full h-full rounded-full object-cover"
                         />
                     ) : (
@@ -109,12 +113,23 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
                         className="absolute right-0 top-12 bg-background shadow-lg rounded-lg py-2 min-w-[200px] border border-border z-50 origin-top animate-in fade-in zoom-in-95 duration-150">
                         <div className="px-4 py-3">
                             <div className="text-sm font-semibold text-foreground">
-                                {username}
+                                {data ? `${data.name} ${data.surname}` : "Cargando..."}
                             </div>
                             <div className="text-sm text-muted-foreground mt-1">
-                                Créditos: $ {data?.credit}
+                                Créditos: $ {data?.credit ?? 0}
                             </div>
                         </div>
+                        <Link
+                            href={"/sumar-creditos"}
+                            className="block px-4 py-3 hover:bg-muted transition-colors text-sm">
+                            Sumar Créditos
+                        </Link>
+
+                        <Link
+                            href={"/subir-foto"}
+                            className="block px-4 py-3 hover:bg-muted transition-colors text-sm">
+                            Cambiar la foto de perfil
+                        </Link>
 
                         <Link
                             href={"/ver-pedidos"}
@@ -129,6 +144,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
                         </button>
                     </div>
                 )}
+
             </div>
         </div>
     );
