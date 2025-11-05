@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughCreditException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
@@ -51,11 +52,12 @@ public class OrderService {
     public OrderCreationResult createOrder(OrderCreateDTO data) {
         try {
             saveOrder(data);
-            return OrderCreationResult.createSuccess();
-        } catch (NotEnoughStockException e) {
+        } catch (NotEnoughStockException | NotEnoughCreditException e) {
             List<PurchasableItem> filtered = stockService.getPurchasablesWithNotEnoughIngredients(data.purchasables());
-            return OrderCreationResult.createFailure(filtered);
+            return OrderCreationResult.createFailure(e.getMessage(), filtered);
         }
+
+        return OrderCreationResult.createSuccess();
     }
 
     public OrderDTO getOrderById(long id) {
@@ -95,8 +97,14 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OpenApiResourceNotFoundException("Order not found"));
 
+        User user = userRepository.findByUsername(order.getUsername())
+                .orElseThrow();
+
         order.cancel();
         orderRepository.save(order);
+
+        user.setCredit(user.getCredit() + order.getFinalPrice());
+        userRepository.save(user);
     }
 
     private void saveOrder(OrderCreateDTO data) {
@@ -104,6 +112,14 @@ public class OrderService {
 
         User user = userRepository.findByUsername(data.username())
                 .orElseThrow();
+
+        if (user.getCredit() < data.total()) {
+            throw new NotEnoughCreditException();
+        }
+
+        user.setCredit(user.getCredit() - data.total());
+        user = userRepository.save(user);
+
         Order order = orderRepository.save(new Order(user, data.total()));
 
         for (PurchasableItem item : data.purchasables()) {

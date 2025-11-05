@@ -33,9 +33,9 @@ public class OrderRestController {
         OrderCreationResult result = orderService.createOrder(data);
 
         if (result.failed()) {
-            return notEnoughStockResponse(result.filteredPurchasables());
+            return badCreationResponse(result.message(), result.filteredPurchasables());
         }
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order created successfully.");
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(result.message());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -91,8 +91,8 @@ public class OrderRestController {
         return ResponseEntity.ok(response);
     }
 
-    private ResponseEntity<JsonResponse> notEnoughStockResponse(List<PurchasableItem> purchasables) {
-        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Not enough stock");
+    private ResponseEntity<JsonResponse> badCreationResponse(String message, List<PurchasableItem> purchasables) {
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(message);
         response.buildField("filteredPurchasables", purchasables);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }

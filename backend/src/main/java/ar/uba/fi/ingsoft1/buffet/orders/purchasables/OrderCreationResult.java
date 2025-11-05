@@ -6,14 +6,17 @@ import java.util.List;
 
 public record OrderCreationResult(
         boolean success,
+        String message,
         List<PurchasableItem> filteredPurchasables
 ) {
-    public static OrderCreationResult createFailure(List<PurchasableItem> filteredPurchasables) {
-        return new OrderCreationResult(false, filteredPurchasables);
+    public static final String SUCCESS_MESSAGEs = "Order created successfully.";
+
+    public static OrderCreationResult createFailure(String message, List<PurchasableItem> filteredPurchasables) {
+        return new OrderCreationResult(false, message, filteredPurchasables);
     }
 
     public static OrderCreationResult createSuccess() {
-        return new OrderCreationResult(true, List.of());
+        return new OrderCreationResult(true, SUCCESS_MESSAGEs, List.of());
     }
 
     public boolean failed() {

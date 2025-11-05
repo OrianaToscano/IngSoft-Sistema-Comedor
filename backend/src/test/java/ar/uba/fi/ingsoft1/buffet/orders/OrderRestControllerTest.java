@@ -91,7 +91,7 @@ public class OrderRestControllerTest {
     @Test
     @WithMockUser(roles = {"USER"})
     void testMakeNewOrderNotEnoughStock() throws Exception {
-        OrderCreationResult failureResult = OrderCreationResult.createFailure(testPurchasableItems);
+        OrderCreationResult failureResult = OrderCreationResult.createFailure("Not enough stock", testPurchasableItems);
         when(orderService.createOrder(any(OrderCreateDTO.class))).thenReturn(failureResult);
 
         String body = generatePostOrderBody();
