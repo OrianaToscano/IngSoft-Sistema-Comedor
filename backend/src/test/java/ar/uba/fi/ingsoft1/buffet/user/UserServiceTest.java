@@ -1,6 +1,9 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +42,7 @@ class UserServiceTest {
         when(userRepository.findByUsername(anyString()))
                 .thenReturn(Optional.empty());
         when(userRepository.findByUsername(TEST_USERNAME))
-                .thenReturn(Optional.of(new User(TEST_USERNAME, passwordHash, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS)));
+                .thenReturn(Optional.of(new User(TEST_USERNAME, passwordHash, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null)));
 
         var key = "0".repeat(64);
         userService = new UserService(
@@ -70,7 +73,7 @@ class UserServiceTest {
 
     @Test
     void testCreateUser() {
-        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME+"_new", TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME+"_new", TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
 
         Optional<TokenDTO> tokenDTO = userService.createUser(dto);
         assertTrue(tokenDTO.isPresent());
@@ -78,10 +81,10 @@ class UserServiceTest {
 
     @Test
     void testCannotCreateAnAlreadyExistingUser() {
-        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserCreateDTO dto = new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
         userService.createUser(dto);
 
-        Optional<TokenDTO> tokenDTO = userService.createUser(new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, "", "", "", 1, "", ""));
+        Optional<TokenDTO> tokenDTO = userService.createUser(new UserCreateDTO(TEST_USERNAME, TEST_PASSWORD, "", "", "", 1, "", "", ""));
         assertFalse(tokenDTO.isPresent());
     }
 
@@ -112,9 +115,9 @@ class UserServiceTest {
     void testGetUsersFiltersOutAdmins() {
         UserRepository userRepository = mock(UserRepository.class);
         var users = List.of(
-                new User("user1", "pass", "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS),
-                new User("admin1", "pass", "ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS),
-                new User("emp1", "pass", "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS)
+                new User("user1", "pass", "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null),
+                new User("admin1", "pass", "ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null),
+                new User("emp1", "pass", "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null)
         );
         when(userRepository.findAll()).thenReturn(users);
 
@@ -133,7 +136,7 @@ class UserServiceTest {
 
     @Test
     void testUpdateRolePromotesUser() {
-        User user = new User(TEST_USERNAME, "pass", "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        User user = new User(TEST_USERNAME, "pass", "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
         UserRepository userRepository = mock(UserRepository.class);
         when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
@@ -145,7 +148,7 @@ class UserServiceTest {
                 new RefreshTokenService(1L, 20, mock())
         );
 
-        UserDTO input = new UserDTO(TEST_USERNAME, "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO input = new UserDTO(TEST_USERNAME, "USER", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
         UserDTO updated = service.updateRole(input);
 
         assertEquals("EMPLOYEE", updated.role());
@@ -155,7 +158,7 @@ class UserServiceTest {
 
     @Test
     void testUpdateRoleDemotesEmployee() {
-        User user = new User(TEST_USERNAME, "pass", "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        User user = new User(TEST_USERNAME, "pass", "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
         UserRepository userRepository = mock(UserRepository.class);
         when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
@@ -167,7 +170,7 @@ class UserServiceTest {
                 new RefreshTokenService(1L, 20, mock())
         );
 
-        UserDTO input = new UserDTO(TEST_USERNAME, "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO input = new UserDTO(TEST_USERNAME, "EMPLOYEE", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
         UserDTO updated = service.updateRole(input);
 
         assertEquals("USER", updated.role());
@@ -183,7 +186,31 @@ class UserServiceTest {
                 new RefreshTokenService(1L, 20, mock())
         );
 
-        UserDTO input = new UserDTO(TEST_USERNAME, "ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        UserDTO input = new UserDTO(TEST_USERNAME, "ADMIN", TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null, 0F);
         assertThrows(IllegalArgumentException.class, () -> service.updateRole(input));
+    }
+
+    @Test
+    void testGetUserByUsernameUserExists() {
+        Optional<UserDTO> result = userService.getUserByUsername(TEST_USERNAME);
+
+        assertTrue(result.isPresent());
+        UserDTO userDTO = result.get();
+        assertEquals(TEST_USERNAME, userDTO.username());
+        assertEquals(TEST_NAME, userDTO.name());
+        assertEquals(TEST_SURNAME, userDTO.surname());
+        assertEquals(TEST_EMAIL, userDTO.email());
+        assertEquals(TEST_AGE, userDTO.age());
+        assertEquals(TEST_GENDER, userDTO.gender());
+        assertEquals(TEST_ADDRESS, userDTO.address());
+    }
+
+    @Test
+    void testGetUserByUsernameUserDoesNotExist() {
+        String nonExistentUsername = "nonexistentuser";
+
+        Optional<UserDTO> result = userService.getUserByUsername(nonExistentUsername);
+
+        assertTrue(result.isEmpty());
     }
 }

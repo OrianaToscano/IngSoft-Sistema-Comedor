@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.user.password.reset.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,8 @@ public class PasswordResetRestControllerTest {
                 TEST_EMAIL,
                 TEST_AGE,
                 TEST_GENDER,
-                TEST_ADDRESS
+                TEST_ADDRESS,
+                null
         );
 
         userService.createUser(testUserDTO);

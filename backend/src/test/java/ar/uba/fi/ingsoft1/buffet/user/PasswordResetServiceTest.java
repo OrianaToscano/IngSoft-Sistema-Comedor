@@ -49,7 +49,7 @@ class PasswordResetServiceTest {
     void setUp() {
 
         passwordEncoder = new BCryptPasswordEncoder();
-        testUser = new User(TEST_USERNAME, passwordEncoder.encode(TEST_PASSWORD), TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
+        testUser = new User(TEST_USERNAME, passwordEncoder.encode(TEST_PASSWORD), TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
         mockDependencies();
 
         passwordResetService = new PasswordResetService(

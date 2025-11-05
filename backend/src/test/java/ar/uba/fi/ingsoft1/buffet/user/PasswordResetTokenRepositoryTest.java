@@ -48,7 +48,6 @@ public class PasswordResetTokenRepositoryTest {
     private User testUser1;
     private User testUser2;
     private PasswordResetToken validToken;
-    private PasswordResetToken expiredToken;
     private PasswordResetToken anotherValidToken;
 
     @BeforeEach
@@ -57,8 +56,8 @@ public class PasswordResetTokenRepositoryTest {
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        testUser1 = new User(TEST_USERNAME, passwordEncoder.encode(TEST_PASSWORD), TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS);
-        testUser2 = new User(TEST_USERNAME + "2", passwordEncoder.encode(TEST_PASSWORD + "2"), TEST_ROLE,TEST_NAME + "2",TEST_SURNAME + "2","2" + TEST_EMAIL,TEST_AGE + 5,"female",TEST_ADDRESS + " 2");
+        testUser1 = new User(TEST_USERNAME, passwordEncoder.encode(TEST_PASSWORD), TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
+        testUser2 = new User(TEST_USERNAME + "2", passwordEncoder.encode(TEST_PASSWORD + "2"), TEST_ROLE,TEST_NAME + "2",TEST_SURNAME + "2","2" + TEST_EMAIL,TEST_AGE + 5,"female",TEST_ADDRESS + " 2", null);
 
         userRepository.save(testUser1);
         userRepository.save(testUser2);
