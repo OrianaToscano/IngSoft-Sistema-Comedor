@@ -47,7 +47,8 @@ public class OrderRestController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-    
+
+
     @DeleteMapping("/{orderId}")
     public ResponseEntity<JsonResponse> cancelOrder(@PathVariable Long orderId) {
         orderService.cancelOrder(orderId);
@@ -90,6 +91,7 @@ public class OrderRestController {
         try {
             orderService.updateOrderToNextStep(orderId, username);
         } catch (NotEnoughStockException e) {
+            orderService.cancelOrder(orderId);
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Not enough stock to prepare the order");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }

@@ -29,7 +29,7 @@ export function useCreateOrder() {
                 body: JSON.stringify(payload),
             };
             return fetchApi(url, options);
-        }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]}),
+        }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]})
     });
 }
 
@@ -106,7 +106,6 @@ export function useGetCurrentUserOrders() {
             if (!allOrders || !currentUser) {
                 return []
             }
-            // Filter orders where the current user is the customer
             return allOrders.filter((order) => order.user.username === currentUser.username)
         }, [allOrders, currentUser]),
         isLoading: isLoadingAll || isLoadingAuth,
@@ -153,21 +152,22 @@ export function useGetCurrentUserHistoricalOrders() {
 
 
 export function useUpdateOrderState() {
-    const getAccessToken = useAccessTokenGetter();
-    const qc = useQueryClient();
+    const getAccessToken = useAccessTokenGetter()
+    const qc = useQueryClient()
 
     return useMutation({
         mutationFn: async (orderId: number) => {
-            const url = `${BASE_API_URL}/orders/${orderId}`;
+            const url = `${BASE_API_URL}/orders/${orderId}`
             const options = {
                 method: "PATCH",
                 headers: {
                     Authorization: `Bearer ${await getAccessToken()}`,
                 },
-            };
-            return fetchApi(url, options);
-        }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]}),
-    });
+            }
+            return fetchApi(url, options)
+        },
+        onSettled: () => qc.invalidateQueries({ queryKey: ["orders"] })
+    })
 }
 
 export function useCancelOrder() {
