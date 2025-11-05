@@ -6,7 +6,7 @@ export const PurchasableSchema = z.object({
     description: z.string(),
     category: z.string(),
     price: z.float64(),
-    available: z.boolean()
+    available: z.number().int()
 });
 
 export type Purchasable = z.infer<typeof PurchasableSchema>;

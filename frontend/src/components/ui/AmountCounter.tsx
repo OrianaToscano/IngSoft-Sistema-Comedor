@@ -37,6 +37,7 @@ export function AmountCounter({ item }: Props) {
             <span className="w-8 text-center font-bold">{currentQuantity}</span>
             <button
                 onClick={handleAdd}
+                disabled={currentQuantity >= item.available}
                 className="p-2 rounded-md bg-secondary hover:bg-secondary/80 transition-colors"
                 aria-label="Aumentar cantidad">
                 <Plus className="w-4 h-4" />
