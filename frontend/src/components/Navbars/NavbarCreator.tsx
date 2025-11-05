@@ -1,19 +1,19 @@
 import {Link} from "wouter";
 import {useToken} from "@/contexts/TokenContext.tsx";
-import {useAuth} from "@/hooks/use-auth.ts";
+import {useGetUserProfile} from "@/services/UserServices.ts"
 import React, {useEffect, useRef, useState} from "react";
 import {CartIcon} from "@/components/Cart/CartIcon";
 import {ChevronDown, Menu, User} from "lucide-react";
 
 export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
     const [, setTokenState] = useToken();
-    const {user} = useAuth();
+    const { data, isLoading } = useGetUserProfile();;
+
     const [openUserMenu, setOpenUserMenu] = useState(false);
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
 
-    const username = user?.username ?? "Usuario no identificado";
-
+    const username = data ? `${data.name} ${data.surname}` : "Cargando...";
     const logOut = () => setTokenState({state: "LOGGED_OUT"});
 
     const employeeRoutes = ["/gestionar-stock", "/gestionar-pedidos"];
@@ -47,8 +47,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
             </button>
 
             {openDropdown === title && (
-                <div className=" absolute left-0 top-8 bg-background shadow-lg rounded-lg py-2 min-w-[180px] border
-                border-border z-50 origin-top animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute left-0 top-8 bg-background shadow-lg rounded-lg py-2 min-w-[180px] border border-border z-50 origin-top animate-in fade-in zoom-in-95 duration-150">
                     {links.map((link) => (
                         <Link
                             key={link.to}
@@ -65,9 +64,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
 
     return (
         <div className="flex items-center gap-6 relative" ref={menuRef}>
-            <button
-                className="p-2 rounded-md hover:bg-muted transition-colors md:hidden"
-            >
+            <button className="p-2 rounded-md hover:bg-muted transition-colors md:hidden">
                 <Menu className="w-6 h-6 text-foreground"/>
             </button>
 
@@ -81,12 +78,8 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
                         {link.label}
                     </Link>
                 ))}
-                {employeeLinks.length > 0 && (
-                    <Dropdown title="Gestión" links={employeeLinks}/>
-                )}
-                {adminLinks.length > 0 && (
-                    <Dropdown title="Administrador" links={adminLinks}/>
-                )}
+                {employeeLinks.length > 0 && <Dropdown title="Gestión" links={employeeLinks}/>}
+                {adminLinks.length > 0 && <Dropdown title="Administrador" links={adminLinks}/>}
             </div>
 
             <button className="p-2 rounded-full hover:bg-muted transition-colors">
@@ -96,20 +89,30 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
             <div className="relative">
                 <button
                     onClick={() => setOpenUserMenu((p) => !p)}
-                    className="p-2 rounded-full hover:bg-muted transition-colors">
-                    <User className="w-8 h-8 text-foreground"/>
+                    className="w-10 h-10 rounded-full hover:bg-muted transition-colors overflow-hidden flex items-center justify-center"
+                >
+                    {isLoading ? (
+                        <div className="w-full h-full rounded-full bg-muted animate-pulse"/>
+                    ) : data?.photoUrl ? (
+                        <img
+                            src={data.photoUrl}
+                            alt={username}
+                            className="w-full h-full rounded-full object-cover"
+                        />
+                    ) : (
+                        <User className="w-6 h-6 text-foreground"/>
+                    )}
                 </button>
 
                 {openUserMenu && (
                     <div
-                        className="absolute right-0 top-12 bg-background shadow-lg rounded-lg py-2 min-w-[200px] border border-border z-50
-                        origin-top animate-in fade-in zoom-in-95 duration-150">
+                        className="absolute right-0 top-12 bg-background shadow-lg rounded-lg py-2 min-w-[200px] border border-border z-50 origin-top animate-in fade-in zoom-in-95 duration-150">
                         <div className="px-4 py-3">
                             <div className="text-sm font-semibold text-foreground">
                                 {username}
                             </div>
-                            <div className="text-xs text-muted-foreground mt-1">
-                                Créditos: $0
+                            <div className="text-sm text-muted-foreground mt-1">
+                                Créditos: $ {data?.credit}
                             </div>
                         </div>
 

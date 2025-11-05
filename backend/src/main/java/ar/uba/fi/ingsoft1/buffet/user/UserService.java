@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;

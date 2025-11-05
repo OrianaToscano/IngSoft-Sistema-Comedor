@@ -2,6 +2,11 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserProfileDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -11,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -67,5 +74,23 @@ class UserRestController {
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(user);
         return ResponseEntity.ok().body(response);
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<JsonResponse> getProfileData() {
+        String username = getUsernameFromContext();
+        UserDTO user = userService.getUserByUsername(username).get();
+
+        UserProfileDTO userProfileDTO = new UserProfileDTO(user.name(), user.surname(), user.credit(), user.photoUrl());
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(userProfileDTO);
+        return ResponseEntity.ok().body(response);
+    }
+
+    private String getUsernameFromContext() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        JwtUserDetails details = (JwtUserDetails) authentication.getPrincipal();
+
+        return details.username();
     }
 }

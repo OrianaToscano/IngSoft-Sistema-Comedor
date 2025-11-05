@@ -2,7 +2,7 @@ import {useAccessTokenGetter} from "@/contexts/TokenContext.tsx";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 
 import {BASE_API_URL} from "@/config/app-query-client";
-import {User, UserSchema} from "@/models/User";
+import {User, UserSchema, UserProfile, UserProfileSchema} from "@/models/User";
 import {fetchApi} from "@/lib/api";
 
 
@@ -22,6 +22,27 @@ export function useGetUsers() {
             };
             const data = await fetchApi(url, options);
             return UserSchema.array().parse(data.results);
+        },
+    });
+}
+
+
+export function useGetUserProfile() {
+    const getAccessToken = useAccessTokenGetter();
+
+    return useQuery({
+        queryKey: ["users"],
+        queryFn: async (): Promise<UserProfile> => {
+            const url = `${BASE_API_URL}/users/profile`;
+            const options = {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                    Authorization: `Bearer ${await getAccessToken()}`,
+                },
+            };
+            const data = await fetchApi(url, options);
+            return UserProfileSchema.parse(data.results);
         },
     });
 }

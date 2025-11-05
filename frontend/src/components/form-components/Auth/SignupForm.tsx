@@ -1,12 +1,10 @@
-"use client"
-
 import type React from "react"
-
 import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { useSignup } from "@/services/AuthServices"
 import { UserCreateSchema } from "@/models/User"
 import { ZodError } from "zod"
+import { supabase } from "@/lib/supabase.ts"
 
 export default function SignupForm() {
     const [form, setForm] = useState({
@@ -20,18 +18,45 @@ export default function SignupForm() {
         address: "",
     })
 
+    const [photoFile, setPhotoFile] = useState<File | null>(null)
+
     const { toast } = useToast()
     const signup = useSignup()
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [e.target.name]: e.target.value })
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+        setForm({ ...form, [e.target.name]: e.target.value })
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            setPhotoFile(e.target.files[0])
+        }
+    }
+
+    const uploadPhoto = async (file: File): Promise<string> => {
+        const fileName = `${Date.now()}_${file.name}`
+
+        const { error: uploadError } = await supabase.storage
+            .from("user-photos")
+            .upload(fileName, file)
+        if (uploadError) throw uploadError
+
+        const { data } = supabase.storage.from("user-photos").getPublicUrl(fileName)
+        return data.publicUrl
+    }
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         try {
+            let photoUrl: string | null = null
+            if (photoFile) {
+                photoUrl = await uploadPhoto(photoFile)
+            }
+
             const parsed = UserCreateSchema.parse({
                 ...form,
                 age: Number(form.age),
                 role: "ROLE_USER",
+                photoUrl,
             })
 
             signup.mutate(parsed, {
@@ -70,13 +95,17 @@ export default function SignupForm() {
                     <Input label="Correo electrónico" name="email" type="email" value={form.email} onChange={handleChange} />
                     <Input label="Edad" name="age" type="number" value={form.age} onChange={handleChange} />
                     <Input label="Género" name="gender" value={form.gender} onChange={handleChange} />
-                    <Input
-                        label="Dirección"
-                        name="address"
-                        value={form.address}
-                        onChange={handleChange}
-                        className="md:col-span-2"
-                    />
+                    <Input label="Dirección" name="address" value={form.address} onChange={handleChange} className="md:col-span-2" />
+
+                    <div className="md:col-span-2">
+                        <label className="block mb-2 text-sm font-medium text-foreground">Foto de perfil</label>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handlePhotoChange}
+                            className="w-full"
+                        />
+                    </div>
 
                     <div className="md:col-span-2 pt-2">
                         <button

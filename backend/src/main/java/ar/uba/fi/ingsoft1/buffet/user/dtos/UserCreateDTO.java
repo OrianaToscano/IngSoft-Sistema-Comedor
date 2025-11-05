@@ -1,6 +1,8 @@
-package ar.uba.fi.ingsoft1.buffet.user;
+package ar.uba.fi.ingsoft1.buffet.user.dtos;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.buffet.user.User;
+import ar.uba.fi.ingsoft1.buffet.user.UserCredentials;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -16,9 +18,11 @@ public record UserCreateDTO(
         @NotBlank @Email String email,
         @NotNull @Min(0) Integer age,
         @NotBlank String gender,
-        @NotBlank String address
+        @NotBlank String address,
+        String photoUrl
+
 ) implements UserCredentials {
     public User asUser(Function<String, String> encryptPassword) {
-        return new User(username, encryptPassword.apply(password), SecurityConfig.USER_ROLE, name, surname, email, age, gender, address);
+        return new User(username, encryptPassword.apply(password), SecurityConfig.USER_ROLE, name, surname, email, age, gender, address, photoUrl);
     }
 }
