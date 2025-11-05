@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.combos.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.stock.StockPurchasableService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,30 +21,31 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PurchasableService {
     private final PurchasableRepository purchasableRepository;
+    private final StockPurchasableService stockService;
 
     public List<PurchasableDTO> getPurchasables() {
         return purchasableRepository.findAll().stream()
                 .filter(Purchasable::isActive)
-                .map(PurchasableDTO::new)
+                .map(this::getPurchasableWithAvailability)
                 .toList();
     }
 
     public Optional<PurchasableDTO> getPurchasableById(long id) {
-        Optional<Purchasable> purchasable = purchasableRepository.findById(id);
+        Optional<Purchasable> maybePurchasable = purchasableRepository.findById(id);
 
-        if (cannotFindPurchasable(purchasable)) {
+        if (cannotFindPurchasable(maybePurchasable)) {
             throw new PurchasableNotFoundException();
         }
 
-        return purchasable.map(PurchasableDTO::new);
+        return maybePurchasable.map(this::getPurchasableWithAvailability);
     }
 
     public PurchasableDTO createPurchasable(ComboCreateDTO data) {
-        return new PurchasableDTO(purchasableRepository.save(data.asCombo()));
+        return getPurchasableWithAvailability(purchasableRepository.save(data.asCombo()));
     }
 
     public PurchasableDTO createPurchasable(ProductCreateDTO data) {
-        return new PurchasableDTO(purchasableRepository.save(data.asProduct()));
+        return getPurchasableWithAvailability(purchasableRepository.save(data.asProduct()));
     }
 
     public Optional<PurchasableDTO> updatePurchasable(long id, PurchasableUpdateDTO updateDTO) {
@@ -57,7 +59,7 @@ public class PurchasableService {
                     return purchasable;
                 })
                 .map(purchasableRepository::save)
-                .map(PurchasableDTO::new);
+                .map(this::getPurchasableWithAvailability);
     }
 
     public void deletePurchasable(long id) {
@@ -76,7 +78,7 @@ public class PurchasableService {
 
     private void logicallyDeletePurchasable(PurchasableDTO purchasableDTO) {
         purchasableRepository.findById(purchasableDTO.id())
-                .map( purchasable -> {
+                .map(purchasable -> {
                     purchasable.logicallyDelete();
                     return purchasable;
                 })
@@ -100,4 +102,8 @@ public class PurchasableService {
                 .collect(Collectors.toList());
     }
 
+    private PurchasableDTO getPurchasableWithAvailability(Purchasable purchasable) {
+        int availabilityAmount = stockService.purchasableAvailabilityAmount(purchasable);
+        return new PurchasableDTO(purchasable, availabilityAmount);
+    }
 }

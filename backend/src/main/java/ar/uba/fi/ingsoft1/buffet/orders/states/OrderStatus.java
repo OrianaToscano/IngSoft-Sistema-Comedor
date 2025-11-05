@@ -8,7 +8,7 @@ public enum OrderStatus {
     PREPARING(PreparingState::new),
     COMPLETED(CompletedState::new),
     DELIVERED(DeliveredState::new);
-    
+
     private final Supplier<? extends OrderState> stateInstance;
 
     OrderStatus(Supplier<? extends OrderState> supplier) {

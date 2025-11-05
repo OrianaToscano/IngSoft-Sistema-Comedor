@@ -1,6 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.orders.purchasables;
 
-import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
+import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
 
 import java.util.List;
 

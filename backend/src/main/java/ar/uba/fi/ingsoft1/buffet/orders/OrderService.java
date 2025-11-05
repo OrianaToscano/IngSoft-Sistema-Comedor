@@ -1,27 +1,27 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
-import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
-import ar.uba.fi.ingsoft1.buffet.ingredients.Ingredient;
-import ar.uba.fi.ingsoft1.buffet.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
-import ar.uba.fi.ingsoft1.buffet.orders.dtos.PurchasableItem;
-import ar.uba.fi.ingsoft1.buffet.orders.purchasables.*;
+import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderCreationResult;
+import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
+import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasableId;
+import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasablesRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
-import ar.uba.fi.ingsoft1.buffet.purchasables.IngredientGetterVisitor;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
+import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
+import ar.uba.fi.ingsoft1.buffet.stock.StockOrderService;
 import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
 import org.springdoc.api.OpenApiResourceNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
 @Service
 public class OrderService {
@@ -30,14 +30,21 @@ public class OrderService {
     private final UserRepository userRepository;
     private final OrderPurchasablesRepository orderPurchasablesRepository;
     private final PurchasableRepository purchasableRepository;
-    private final IngredientRepository ingredientRepository;
+    private final StockOrderService stockService;
 
-    public OrderService(OrderRepository orderRepository, UserRepository userRepository, OrderPurchasablesRepository orderPurchasablesRepository, PurchasableRepository purchasableRepository, IngredientRepository ingredientRepository) {
+    @Autowired
+    public OrderService(
+            OrderRepository orderRepository,
+            UserRepository userRepository,
+            OrderPurchasablesRepository orderPurchasablesRepository,
+            PurchasableRepository purchasableRepository,
+            StockOrderService stockService
+    ) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.orderPurchasablesRepository = orderPurchasablesRepository;
         this.purchasableRepository = purchasableRepository;
-        this.ingredientRepository = ingredientRepository;
+        this.stockService = stockService;
     }
 
     @Transactional
@@ -46,7 +53,7 @@ public class OrderService {
             saveOrder(data);
             return OrderCreationResult.createSuccess();
         } catch (NotEnoughStockException e) {
-            List<PurchasableItem> filtered = getPurchasablesWithNotEnoughIngredients(data.purchasables());
+            List<PurchasableItem> filtered = stockService.getPurchasablesWithNotEnoughIngredients(data.purchasables());
             return OrderCreationResult.createFailure(filtered);
         }
     }
@@ -76,11 +83,10 @@ public class OrderService {
                 .toList();
     }
 
-
     private List<PurchasableItem> getOrderPurchasables(Order order) {
         List<OrderPurchasable> orderPurchasables = orderPurchasablesRepository.findByOrder(order);
         return orderPurchasables.stream()
-                .map(PurchasableItem::new)
+                .map(item -> new PurchasableItem(item.getPurchasable(), item.getAmount()))
                 .toList();
     }
 
@@ -94,7 +100,7 @@ public class OrderService {
     }
 
     private void saveOrder(OrderCreateDTO data) {
-        validateThereIsEnoughStock(data.purchasables());
+        stockService.validateThereIsEnoughStock(data.purchasables());
 
         User user = userRepository.findByUsername(data.username())
                 .orElseThrow();
@@ -115,9 +121,9 @@ public class OrderService {
 
         if (order.getEmployee() == null) {
             List<PurchasableItem> purchasables = getOrderPurchasables(order);
-            validateThereIsEnoughStock(purchasables);
+            stockService.validateThereIsEnoughStock(purchasables);
 
-            discountStockFromIngredients(purchasables);
+            stockService.discountStockFromIngredients(purchasables);
 
             order.setEmployee(employee);
         } else if (!order.getEmployee().getUsername().equals(username)) {
@@ -126,108 +132,6 @@ public class OrderService {
 
         order.advanceToNextStep();
         orderRepository.save(order);
-    }
-
-    private void discountStockFromIngredients(List<PurchasableItem> purchasables) {
-        Map<Long, Integer> requiredIngredients = getAllRequiredIngredients(purchasables);
-        List<Ingredient> ingredientsForUpdate = ingredientRepository.findAllById(requiredIngredients.keySet());
-
-        for (Ingredient ingredient : ingredientsForUpdate) {
-            Long id = ingredient.getId();
-            Integer stockNeeded = requiredIngredients.getOrDefault(id, 0);
-
-            int currentStock = ingredient.getStock();
-            ingredient.setStock(currentStock - stockNeeded);
-        }
-
-        ingredientRepository.saveAll(ingredientsForUpdate);
-    }
-
-    private List<PurchasableItem> getPurchasablesWithNotEnoughIngredients(List<PurchasableItem> purchasables) {
-        List<PurchasableItem> filteredPurchasables = new ArrayList<>();
-
-        Map<Long, Integer> ingredientStocks = getAllAvailableIngredientsForOrder(purchasables);
-
-        for (PurchasableItem item : purchasables) {
-            Purchasable purchasable = purchasableRepository.findById(item.id()).orElseThrow();
-
-            Map<Long, Integer> requiredIngredients = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));
-
-            int availablePurchasableAmount = computeAndConsumeAvailableQuantity(requiredIngredients, ingredientStocks, item);
-            filteredPurchasables.add(new PurchasableItem(item.id(), item.name(), availablePurchasableAmount));
-        }
-
-        return filteredPurchasables;
-    }
-
-    private boolean notEnoughIngredientsToMake(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks) {
-        for (Map.Entry<Long, Integer> required : requiredIngredients.entrySet()) {
-            Integer availableAmount = ingredientStocks.get(required.getKey());
-
-            if (availableAmount < required.getValue()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private Map<Long, Integer> getAllAvailableIngredientsForOrder(List<PurchasableItem> purchasables) {
-        return ingredientRepository.findAllById(getAllRequiredIngredients(purchasables).keySet())
-                .stream()
-                .collect(Collectors.toMap(Ingredient::getId, Ingredient::getStock));
-    }
-
-    private Map<Long, Integer> getAllRequiredIngredients(List<PurchasableItem> purchasables) {
-        Map<Long, Integer> requiredIngredients = new HashMap<>();
-
-        for (PurchasableItem item : purchasables) {
-            updateRequiredIngredientsWith(requiredIngredients, item);
-        }
-
-        return requiredIngredients;
-    }
-
-    private void updateRequiredIngredientsWith(Map<Long, Integer> requiredIngredients, PurchasableItem item) {
-        Purchasable purchasable = purchasableRepository.findById(item.id())
-                .orElseThrow(() -> new PurchasableNotFoundException("Purchasable cannot be added because it does not exist."));
-
-        Map<Long, Integer> purchasableIngredients = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));
-
-        addAllIngredientsFrom(requiredIngredients, purchasableIngredients, item.amount());
-    }
-
-    private void addAllIngredientsFrom(Map<Long, Integer> requiredIngredients, Map<Long, Integer> purchasableIngredients, Integer itemAmount) {
-        for (Map.Entry<Long, Integer> ingredient : purchasableIngredients.entrySet()) {
-            Integer newAmount = requiredIngredients.getOrDefault(ingredient.getKey(), 0) + ingredient.getValue() * itemAmount;
-            requiredIngredients.put(ingredient.getKey(), newAmount);
-        }
-    }
-
-    private boolean isOneIngredientNotAvailable(Map<Long, Integer> requiredIngredients, List<Ingredient> ingredients) {
-        return ingredients.stream()
-                .anyMatch(ingredient -> ingredient.getStock() < requiredIngredients.getOrDefault(ingredient.getId(), ingredient.getStock()-1));
-    }
-
-    private int computeAndConsumeAvailableQuantity(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks, PurchasableItem item) {
-        int availablePurchasableAmount = 0;
-
-        while (availablePurchasableAmount < item.amount()) {
-            if (notEnoughIngredientsToMake(requiredIngredients, ingredientStocks)) {
-                break;
-            }
-
-            availablePurchasableAmount++;
-            consumeIngredientsForPurchasable(requiredIngredients, ingredientStocks);
-        }
-
-        return availablePurchasableAmount;
-    }
-
-    private void consumeIngredientsForPurchasable(Map<Long, Integer> requiredIngredients, Map<Long, Integer> ingredientStocks) {
-        requiredIngredients.forEach((id, amount) ->
-                ingredientStocks.put(id, ingredientStocks.get(id) - amount)
-        );
     }
 
     private OrderPurchasable createOrderPurchasable(Order order, PurchasableItem item) {
@@ -239,15 +143,6 @@ public class OrderService {
                 order,
                 purchasable,
                 item.amount());
-    }
-
-    private void validateThereIsEnoughStock(List<PurchasableItem> purchasables) {
-        Map<Long, Integer> requiredIngredients = getAllRequiredIngredients(purchasables);
-        List<Ingredient> ingredients = ingredientRepository.findAllById(requiredIngredients.keySet());
-
-        if (isOneIngredientNotAvailable(requiredIngredients, ingredients)) {
-            throw new NotEnoughStockException();
-        }
     }
 
     private String getStatusNameIfExits(OrderStatus status) {

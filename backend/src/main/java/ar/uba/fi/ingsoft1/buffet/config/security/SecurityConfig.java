@@ -51,7 +51,6 @@ public class SecurityConfig {
                         .requestMatchers("/users/profile").permitAll()
 
                         .requestMatchers(HttpMethod.PATCH, "/orders/**").hasAnyRole(EMPLOYEE_ROLE, ADMIN_ROLE)
-                        .requestMatchers(HttpMethod.GET, "/orders").hasAnyRole(EMPLOYEE_ROLE, ADMIN_ROLE)
                         .requestMatchers("/users", "/orders/**").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
 
                         .requestMatchers(HttpMethod.GET, "/ingredients", "/ingredients/*").hasAnyRole(EMPLOYEE_ROLE, ADMIN_ROLE)

@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.orders.dtos;
 
+import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
 import lombok.NonNull;
 
 import java.util.List;
