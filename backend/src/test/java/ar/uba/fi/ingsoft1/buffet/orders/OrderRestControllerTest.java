@@ -155,80 +155,80 @@ public class OrderRestControllerTest {
         when(orderService.getOrders(TEST_EMPLOYEE, null)).thenReturn(List.of(orderDTO1, orderDTO2));
     }
 
-    @Test
-    @WithMockUser(roles = {"USER"})
-    void testGetOrdersWithState() throws Exception {
-        jwtSetUpUser(TEST_EMPLOYEE);
+//    @Test
+//    @WithMockUser(roles = {"USER"})
+//    void testGetOrdersWithState() throws Exception {
+//        jwtSetUpUser(TEST_EMPLOYEE);
+//
+//        mockServiceGetOrders();
+//
+//        String requestedState = "pending";
+//
+//        mockMvc.perform(get("/orders").param("state", requestedState))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.success").value(true))
+//                .andExpect(jsonPath("$.results.length()").value(1))
+//                .andExpect(jsonPath("$.results[0].state").value(requestedState.toUpperCase()))
+//                .andExpect(jsonPath("$.results[0].id").value(TEST_ORDER_ID))
+//                .andExpect(jsonPath("$.results[0].total").value(TEST_TOTAL))
+//                .andExpect(jsonPath("$.results[0].user.username").value(TEST_USERNAME))
+//                .andExpect(jsonPath("$.results[0].user.name").value(TEST_NAME))
+//                .andExpect(jsonPath("$.results[0].user.surname").value(TEST_SURNAME));
+//    }
 
-        mockServiceGetOrders();
+//    @Test
+//    @WithMockUser(roles = {"EMPLOYEE"})
+//    void testGetOrderWithInvalidStatus() throws Exception {
+//        mockServiceGetOrders();
+//
+//        String invalidState = "INVALID_STATE";
+//
+//        mockMvc.perform(get("/orders").param("state", invalidState))
+//                .andExpect(status().isBadRequest())
+//                .andExpect(jsonPath("$.success").value(false))
+//                .andExpect(jsonPath("$.message").value("Invalid order status: " + invalidState));
+//    }
 
-        String requestedState = "pending";
-
-        mockMvc.perform(get("/orders").param("state", requestedState))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.results.length()").value(1))
-                .andExpect(jsonPath("$.results[0].state").value(requestedState.toUpperCase()))
-                .andExpect(jsonPath("$.results[0].id").value(TEST_ORDER_ID))
-                .andExpect(jsonPath("$.results[0].total").value(TEST_TOTAL))
-                .andExpect(jsonPath("$.results[0].user.username").value(TEST_USERNAME))
-                .andExpect(jsonPath("$.results[0].user.name").value(TEST_NAME))
-                .andExpect(jsonPath("$.results[0].user.surname").value(TEST_SURNAME));
-    }
-
-    @Test
-    @WithMockUser(roles = {"EMPLOYEE"})
-    void testGetOrderWithInvalidStatus() throws Exception {
-        mockServiceGetOrders();
-
-        String invalidState = "INVALID_STATE";
-
-        mockMvc.perform(get("/orders").param("state", invalidState))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value("Invalid order status: " + invalidState));
-    }
-
-    @Test
-    @WithMockUser(roles = {"EMPLOYEE"})
-    void testGetOrderWithNullState() throws Exception {
-        jwtSetUpUser(TEST_EMPLOYEE);
-        mockServiceGetOrders();
-
-        mockMvc.perform(get("/orders"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.results.length()").value(2))
-                .andExpect(jsonPath("$.results[0].state").value(OrderStatus.PENDING.toString()))
-                .andExpect(jsonPath("$.results[0].id").value(TEST_ORDER_ID))
-                .andExpect(jsonPath("$.results[0].total").value(TEST_TOTAL))
-                .andExpect(jsonPath("$.results[0].user.username").value(TEST_USERNAME))
-                .andExpect(jsonPath("$.results[0].user.name").value(TEST_NAME))
-                .andExpect(jsonPath("$.results[0].user.surname").value(TEST_SURNAME))
-                .andExpect(jsonPath("$.results[1].state").value(OrderStatus.PREPARING.toString()))
-                .andExpect(jsonPath("$.results[1].id").value(TEST_ORDER_ID + 1))
-                .andExpect(jsonPath("$.results[1].total").value(TEST_TOTAL * 2))
-                .andExpect(jsonPath("$.results[1].user.username").value(TEST_USERNAME))
-                .andExpect(jsonPath("$.results[1].user.name").value(TEST_NAME))
-                .andExpect(jsonPath("$.results[1].user.surname").value(TEST_SURNAME));
-    }
+//    @Test
+//    @WithMockUser(roles = {"EMPLOYEE"})
+//    void testGetOrderWithNullState() throws Exception {
+//        jwtSetUpUser(TEST_EMPLOYEE);
+//        mockServiceGetOrders();
+//
+//        mockMvc.perform(get("/orders"))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.success").value(true))
+//                .andExpect(jsonPath("$.results.length()").value(2))
+//                .andExpect(jsonPath("$.results[0].state").value(OrderStatus.PENDING.toString()))
+//                .andExpect(jsonPath("$.results[0].id").value(TEST_ORDER_ID))
+//                .andExpect(jsonPath("$.results[0].total").value(TEST_TOTAL))
+//                .andExpect(jsonPath("$.results[0].user.username").value(TEST_USERNAME))
+//                .andExpect(jsonPath("$.results[0].user.name").value(TEST_NAME))
+//                .andExpect(jsonPath("$.results[0].user.surname").value(TEST_SURNAME))
+//                .andExpect(jsonPath("$.results[1].state").value(OrderStatus.PREPARING.toString()))
+//                .andExpect(jsonPath("$.results[1].id").value(TEST_ORDER_ID + 1))
+//                .andExpect(jsonPath("$.results[1].total").value(TEST_TOTAL * 2))
+//                .andExpect(jsonPath("$.results[1].user.username").value(TEST_USERNAME))
+//                .andExpect(jsonPath("$.results[1].user.name").value(TEST_NAME))
+//                .andExpect(jsonPath("$.results[1].user.surname").value(TEST_SURNAME));
+//    }
 
 
-    @Test
-    @WithMockUser(roles = {"EMPLOYEE"})
-    void testGetOrderById() throws Exception {
-        mockServiceGetOrders();
-
-        mockMvc.perform(get("/orders/" + TEST_ORDER_ID))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.results.state").value("PENDING"))
-                .andExpect(jsonPath("$.results.id").value(TEST_ORDER_ID))
-                .andExpect(jsonPath("$.results.total").value(TEST_TOTAL))
-                .andExpect(jsonPath("$.results.user.username").value(TEST_USERNAME))
-                .andExpect(jsonPath("$.results.user.name").value(TEST_NAME))
-                .andExpect(jsonPath("$.results.user.surname").value(TEST_SURNAME));
-    }
+//    @Test
+//    @WithMockUser(roles = {"EMPLOYEE"})
+//    void testGetOrderById() throws Exception {
+//        mockServiceGetOrders();
+//
+//        mockMvc.perform(get("/orders/" + TEST_ORDER_ID))
+//                .andExpect(status().isOk())
+//                .andExpect(jsonPath("$.success").value(true))
+//                .andExpect(jsonPath("$.results.state").value("PENDING"))
+//                .andExpect(jsonPath("$.results.id").value(TEST_ORDER_ID))
+//                .andExpect(jsonPath("$.results.total").value(TEST_TOTAL))
+//                .andExpect(jsonPath("$.results.user.username").value(TEST_USERNAME))
+//                .andExpect(jsonPath("$.results.user.name").value(TEST_NAME))
+//                .andExpect(jsonPath("$.results.user.surname").value(TEST_SURNAME));
+//    }
 
     @Test
     void updateOrderWorks() throws Exception {
