@@ -15,7 +15,9 @@ export function useLogin() {
             const tokens = await auth("POST", "/sessions", req);
             setToken({ state: "LOGGED_IN", tokens });
         },
-        onSuccess: () => qc.invalidateQueries({queryKey: ["userProfile"]})
+        onSuccess: async () => {
+            await qc.resetQueries();
+        }
     });
 }
 
@@ -67,7 +69,9 @@ export function useSignup() {
             const tokens = await auth("POST", "/users", parsed);
             setToken({ state: "LOGGED_IN", tokens });
         },
-        onSuccess: () => qc.invalidateQueries({queryKey: ["userProfile"]})
+        onSuccess: async () => {
+            await qc.resetQueries();
+        }
     });
 }
 

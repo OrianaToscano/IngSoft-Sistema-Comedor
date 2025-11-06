@@ -29,7 +29,10 @@ export function useCreateOrder() {
                 body: JSON.stringify(payload),
             };
             return fetchApi(url, options);
-        }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]})
+        }, onSuccess: () => {
+            qc.invalidateQueries({queryKey: ["orders"]})
+            qc.invalidateQueries({queryKey: ["userProfile"]})
+        }
     });
 }
 
@@ -184,6 +187,9 @@ export function useCancelOrder() {
                 },
             };
             return fetchApi(url, options);
-        }, onSuccess: () => qc.invalidateQueries({queryKey: ["orders"]}),
+        }, onSuccess: () => {
+                qc.invalidateQueries({queryKey: ["orders"]})
+                qc.invalidateQueries({queryKey: ["userProfile"]})
+        }
     });
 }

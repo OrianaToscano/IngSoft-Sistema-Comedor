@@ -99,7 +99,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
                         <div className="w-full h-full rounded-full bg-muted animate-pulse"/>
                     ) : data && data.photoUrl ? (
                         <img
-                            src={`${data.photoUrl}?t=${new Date().getTime()}`}
+                            src={`${data.photoUrl}`}
                             alt={`${data.name} ${data.surname}`}
                             className="w-full h-full rounded-full object-cover"
                         />

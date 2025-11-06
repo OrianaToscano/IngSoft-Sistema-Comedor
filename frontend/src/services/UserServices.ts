@@ -44,6 +44,10 @@ export function useGetUserProfile() {
             const data = await fetchApi(url, options);
             return UserProfileSchema.parse(data.results);
         },
+        staleTime: Infinity,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }
 
