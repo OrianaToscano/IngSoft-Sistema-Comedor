@@ -19,10 +19,10 @@ interface User {
 
 const buildSchema = (user: User): { data: UserCreate | null, errorMessage: string | null } => {
     const rawPayload: UserCreate = {
-        username: user.name,
+        username: user.username,
         password: user.password,
         name: user.name,
-        surname: user.name,
+        surname: user.surname,
         email: user.email,
         age: Number.parseInt(user.age),
         gender: user.gender,

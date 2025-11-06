@@ -86,15 +86,16 @@ export const CartSidebar = () => {
                     message: string
                 }
 
-                if( apiError.status === 409 ){
-                    const unavailablePurchasables = apiError.data?.filteredPurchasables||[]
-                    const unavailablePurchasablesNames = unavailablePurchasables.map(i => i.name)
-
-                    removeUnavailableItems(unavailablePurchasables)
-                    showErrorToast("Falta de stock en ciertos productos", `Los siguientes productos se eliminaron del carrito por falta de stock: ${unavailablePurchasablesNames}. Se actualizó el carrito según el stock disponible`)
-                }else{
+                if( apiError.status !== 409 ){
                     showApiError(error, "Error al completar orden")
+                    return
                 }
+
+                const unavailablePurchasables = apiError.data?.filteredPurchasables||[]
+                const unavailablePurchasablesNames = unavailablePurchasables.map(i => i.name)
+
+                removeUnavailableItems(unavailablePurchasables)
+                showErrorToast("Falta de stock en ciertos productos", `Los siguientes productos se eliminaron del carrito por falta de stock: ${unavailablePurchasablesNames}. Se actualizó el carrito según el stock disponible`)
             }
         })
     }
