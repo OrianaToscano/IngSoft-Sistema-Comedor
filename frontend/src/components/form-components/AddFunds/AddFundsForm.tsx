@@ -4,11 +4,19 @@ import { useFormToasts } from "@/hooks/use-form-toasts.ts"
 import { useUpdateCredit } from "@/services/UserServices.ts"
 import { UserCreditUpdateSchema, UserCreditUpdate } from "@/models/User";
 
+interface CreditCard {
+    number: string
+    holder: string
+    expiration: string
+    cvv: string
+    amount: string
+}
+
 export const CreditCardFrontValidationSchema = z.object({
-    cardNumber: z
+    number: z
         .string()
         .regex(/^\d{13,19}$/, "El número de tarjeta debe tener entre 13 y 19 dígitos"),
-    cardHolder: z
+    holder: z
         .string()
         .min(1, "El nombre del titular es obligatorio")
         .regex(/^[a-zA-ZÀ-ÿ\s]+$/, "El nombre del titular solo puede contener letras"),
@@ -31,64 +39,104 @@ function validateExpiration(exp: string) {
     return expDate > now
 }
 
+const validateBusinessRules = (card: CreditCard): string | null => {
+    const quantity = Number(card.amount);
+    if (isNaN(quantity) || quantity <= 0) {
+        return `El crédito a depositar debe ser un número válido`
+    }
+    if (card.number.length < 13 || card.number.length > 19) {
+        return "El número de tarjeta debe tener entre 13 y 19 dígitos"
+    }
+    if (!/^\d+$/.test(card.number)) {
+        return "El número de tarjeta solo puede contener dígitos"
+    }
+    if (card.holder.trim() === "") {
+        return "El nombre del titular es obligatorio"
+    }
+    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(card.holder)) {
+        return "El nombre del titular solo puede contener letras"
+    }
+    if (!/^(0[1-9]|1[0-2])\/(\d{2})$/.test(card.expiration)) {
+        return "Formato de vencimiento inválido (MM/AA)"
+    }
+    if (!validateExpiration(card.expiration)) {
+        return "La tarjeta está vencida"
+    }
+    if (!/^\d{3,4}$/.test(card.cvv)) {
+        return "El CVV debe tener 3 o 4 dígitos"
+    }
+    return null
+}
+
+const buildSchema = (card: CreditCard): { data: UserCreditUpdate | null, errorMessage: string | null } => {
+    const cardResult = CreditCardFrontValidationSchema.safeParse(card)
+    if (!cardResult.success) {
+        const first = cardResult.error.issues?.[0]
+        return { data: null, errorMessage: first?.message ?? "Error en los datos de la tarjeta" }
+    }
+    const payload = { addedCredit: Number(card.amount) }
+
+    const amountResult = UserCreditUpdateSchema.safeParse(payload)
+    return { data: amountResult.data!, errorMessage: null }
+}
+
 export default function AddFundsForm() {
-    const [form, setForm] = useState({
-        cardNumber: "",
-        cardHolder: "",
-        expiration: "",
-        cvv: "",
-        amount: "",
-    })
-    const { showApiError, showSuccessToast, showSchemaError } = useFormToasts()
+    const [cardNumber, setCardNumber] = useState("")
+    const [cardHolder, setCardHolder] = useState("")
+    const [cardExpiration, setExpiration] = useState("")
+    const [cardCvv, setCvv] = useState("")
+    const [amount, setAmount] = useState("")
+
+    const { showApiError, showSuccessToast, showSchemaError, showBusinessError } = useFormToasts()
     const update = useUpdateCredit()
 
-    const [errors, setErrors] = useState<Record<string, string>>({})
-
-    const handleChange = (field: keyof typeof form, value: string) => {
-        setForm((prev) => ({ ...prev, [field]: value }))
-
-        const fieldSchema = CreditCardFrontValidationSchema.shape[field]
-        const result = fieldSchema.safeParse(value)
-
-        if (result.success) {
-            setErrors((prev) => ({ ...prev, [field]: "" }))
-        } else {
-            const message = result.error.issues?.[0]?.message || "Valor inválido"
-            setErrors((prev) => ({ ...prev, [field]: message }))
-        }
-    }
-
-    const buildSchema = (fields: typeof form): { data: UserCreditUpdate | null, errorMessage: string | null } => {
-        const cardResult = CreditCardFrontValidationSchema.safeParse(fields)
-        if (!cardResult.success) {
-            const first = cardResult.error.issues?.[0]
-            return { data: null, errorMessage: first?.message ?? "Error en los datos de la tarjeta" }
-        }
-
-        const amount = Number.parseFloat(form.amount)
-        const payload = { addedCredit: amount }
-        const result = UserCreditUpdateSchema.safeParse(payload)
-        if (!result.success) {
-            const first = result.error.issues?.[0]
-            return { data: null, errorMessage: first?.message ?? "Error de formato en el monto" }
-        }
-
-        return { data: result.data, errorMessage: null }
+    const resetForm = () => {
+        setCardNumber("")
+        setCardHolder("")
+        setExpiration("")
+        setCvv("")
+        setAmount("")
     }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        const {data: data, errorMessage: schemaError} = buildSchema(form)
+        const creditCard: CreditCard = {
+            number: cardNumber,
+            holder: cardHolder,
+            expiration: cardExpiration,
+            cvv: cardCvv,
+            amount: amount
+        }
+
+        const businessError = validateBusinessRules(creditCard)
+        if (businessError) {
+            showBusinessError(businessError)
+            return
+        }
+
+        const { data, errorMessage: schemaError } = buildSchema(creditCard)
         if (schemaError) {
             showSchemaError(schemaError)
             return
         }
 
-        update.mutate({addedCredit: data!}, {
-            onSuccess: () => showSuccessToast("Monto acreditado correctamente", `Se sumaron ${form.amount} creditos a tu cuenta`),
+        update.mutate({ addedCredit: data! }, {
+            onSuccess: () => {
+                showSuccessToast("Monto acreditado correctamente", `Se sumaron ${amount} creditos a tu cuenta`)
+                resetForm()
+            },
             onError: (err) => showApiError(err, "No se pudo acreditar el dinero")
         })
+    }
+
+    const formatExpiration = (value: string) => {
+        const cleanValue = value.replace(/\D/g, '');
+        if (cleanValue.length <= 2) {
+            return cleanValue;
+        } else {
+            return `${cleanValue.slice(0, 2)}/${cleanValue.slice(2, 4)}`;
+        }
     }
 
     return (
@@ -100,46 +148,77 @@ export default function AddFundsForm() {
                 </p>
 
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <Input
-                        label="Número de tarjeta"
-                        name="cardNumber"
-                        value={form.cardNumber}
-                        onChange={handleChange}
-                        className="md:col-span-2"
-                        error={errors.cardNumber}
-                    />
-                    <Input
-                        label="Titular"
-                        name="cardHolder"
-                        value={form.cardHolder}
-                        onChange={handleChange}
-                        className="md:col-span-2"
-                        error={errors.cardHolder}
-                    />
-                    <Input
-                        label="Vencimiento (MM/AA)"
-                        name="expiration"
-                        value={form.expiration}
-                        onChange={handleChange}
-                        error={errors.expiration}
-                    />
-                    <Input
-                        label="CVV"
-                        name="cvv"
-                        type="password"
-                        value={form.cvv}
-                        onChange={handleChange}
-                        error={errors.cvv}
-                    />
-                    <Input
-                        label="Monto a cargar ($)"
-                        name="amount"
-                        type="number"
-                        value={form.amount}
-                        onChange={handleChange}
-                        className="md:col-span-2"
-                        error={errors.amount}
-                    />
+                    <div className="md:col-span-2 ">
+                        <label className="block mb-2 text-sm font-medium text-foreground">Número de tarjeta</label>
+                        <input
+                            id="number"
+                            name="cardNumber"
+                            type="text"
+                            inputMode="numeric"
+                            value={cardNumber}
+                            onChange={(e) => setCardNumber(e.target.value.replace(/\D/g, ''))}
+                            className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
+                            placeholder="1234567890123456"
+                            maxLength={19}
+                        />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="block mb-2 text-sm font-medium text-foreground">Titular</label>
+                        <input
+                            id="holder"
+                            name="cardHolder"
+                            type="text"
+                            value={cardHolder}
+                            onChange={(e) => setCardHolder(e.target.value)}
+                            className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
+                            placeholder="JUAN PEREZ"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 text-sm font-medium text-foreground">Vencimiento (MM/AA)</label>
+                        <input
+                            id="expiration"
+                            name="expiration"
+                            type="text"
+                            value={cardExpiration}
+                            onChange={(e) => setExpiration(formatExpiration(e.target.value))}
+                            className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
+                            placeholder="MM/AA"
+                            maxLength={5}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 text-sm font-medium text-foreground">CVV</label>
+                        <input
+                            id="cvv"
+                            name="cvv"
+                            type="password"
+                            inputMode="numeric"
+                            value={cardCvv}
+                            onChange={(e) => setCvv(e.target.value.replace(/\D/g, ''))}
+                            className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
+                            placeholder="123"
+                            maxLength={4}
+                        />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="block mb-2 text-sm font-medium text-foreground">Monto a cargar ($)</label>
+                        <input
+                            id="amount"
+                            name="amount"
+                            type="number"
+                            value={amount}
+                            onChange={(e) => setAmount(e.target.value)}
+                            className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
+                            placeholder="0.00"
+                            min="0"
+                            step="0.01"
+                        />
+                    </div>
 
                     <div className="md:col-span-2 pt-2">
                         <button
@@ -152,23 +231,6 @@ export default function AddFundsForm() {
                     </div>
                 </form>
             </div>
-        </div>
-    )
-}
-
-function Input({ label, name, value, onChange, type = "text", className = "", error }: any) {
-    return (
-        <div className={className}>
-            <label className="block mb-2 text-sm font-medium text-foreground">{label}</label>
-            <input
-                name={name}
-                type={type}
-                value={value}
-                onChange={(e) => onChange(name, e.target.value)}
-                required
-                className="w-full px-3 py-2 rounded-md bg-background border border-input focus:border-ring focus:ring-1 focus:ring-ring outline-none transition-colors text-foreground"
-            />
-            {error && <div className="mt-1 text-sm text-destructive">{error}</div>}
         </div>
     )
 }

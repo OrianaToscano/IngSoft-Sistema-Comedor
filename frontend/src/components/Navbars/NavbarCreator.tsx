@@ -20,7 +20,6 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
 
     const employeeLinks = links.filter((link) => employeeRoutes.includes(link.to));
     const adminLinks = links.filter((link) => adminRoutes.includes(link.to));
-    const ungroupedLinks = links.filter((link) => !employeeRoutes.includes(link.to) && !adminRoutes.includes(link.to));
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -32,11 +31,6 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
-
-    useEffect(() => {
-        console.log('User data updated:', data);
-        console.log('Loading state:', isLoading);
-    }, [data, isLoading]);
 
     const Dropdown = ({title, links}: { title: string; links: LinkItem[] }) => (
         <div className="relative">
@@ -73,15 +67,13 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
             </button>
 
             <div className="hidden md:flex items-center gap-6">
-                {ungroupedLinks.map((link) => (
-                    <Link
-                        key={link.to}
-                        href={link.to}
-                        className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-                    >
-                        {link.label}
-                    </Link>
-                ))}
+                <Link
+                    key="ver-menu"
+                    href="/ver-menu"
+                    className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+                >
+                    Ver menú
+                </Link>
                 {employeeLinks.length > 0 && <Dropdown title="Gestión" links={employeeLinks}/>}
                 {adminLinks.length > 0 && <Dropdown title="Administrador" links={adminLinks}/>}
             </div>
