@@ -91,25 +91,25 @@ public class UserRestControllerTest {
                 .andExpect(jsonPath("$.message").value("User already exists"));
     }
 
-//    @Test
-//    @WithMockUser(roles = {"ADMIN"}, username = "ADMIN")
-//    void testGetUsers() throws Exception {
-//        mockServices();
-//        mockGetUsers();
-//
-//        mockMvc.perform(get("/users")
-//                .contentType(MediaType.APPLICATION_JSON))
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$.success").value(true))
-//                .andExpect(jsonPath("$.results").isArray())
-//                .andExpect(jsonPath("$.results[0].username").value(TEST_USERNAME))
-//                .andExpect(jsonPath("$.results[0].name").value(TEST_NAME))
-//                .andExpect(jsonPath("$.results[0].surname").value(TEST_SURNAME))
-//                .andExpect(jsonPath("$.results[0].email").value(TEST_EMAIL))
-//                .andExpect(jsonPath("$.results[0].age").value(TEST_AGE))
-//                .andExpect(jsonPath("$.results[0].gender").value(TEST_GENDER))
-//                .andExpect(jsonPath("$.results[0].address").value(TEST_ADDRESS));
-//    }
+    @Test
+    @WithMockUser(roles = {"ADMIN"}, username = "ADMIN")
+    void testGetUsers() throws Exception {
+        mockServices();
+        mockGetUsers();
+
+        mockMvc.perform(get("/users")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.results").isArray())
+                .andExpect(jsonPath("$.results[0].username").value(TEST_USERNAME))
+                .andExpect(jsonPath("$.results[0].name").value(TEST_NAME))
+                .andExpect(jsonPath("$.results[0].surname").value(TEST_SURNAME))
+                .andExpect(jsonPath("$.results[0].email").value(TEST_EMAIL))
+                .andExpect(jsonPath("$.results[0].age").value(TEST_AGE))
+                .andExpect(jsonPath("$.results[0].gender").value(TEST_GENDER))
+                .andExpect(jsonPath("$.results[0].address").value(TEST_ADDRESS));
+    }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})

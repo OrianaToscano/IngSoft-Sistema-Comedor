@@ -200,16 +200,16 @@ public class OrderRepositoryTest {
         assertEquals(order.getCompletedAt(), otherOrder.getCompletedAt());
     }
 
-    private void assertTwoUsersAreEqual(User u, User o) {
-        assertEquals(u.getUsername(), o.getUsername());
-        assertEquals(u.getPassword(), o.getPassword());
-        assertEquals(u.getRole(), o.getRole());
-        assertEquals(u.getName(), o.getName());
-        assertEquals(u.getSurname(), o.getSurname());
-        assertEquals(u.getEmail(), o.getEmail());
-        assertEquals(u.getAge(), o.getAge());
-        assertEquals(u.getAddress(), o.getAddress());
-        assertEquals(u.getPhotoUrl(), o.getPhotoUrl());
-        assertEquals(u.getCredit(), o.getCredit());
+    private void assertTwoUsersAreEqual(User user, User anotherUser) {
+        assertEquals(user.getUsername(), anotherUser.getUsername());
+        assertEquals(user.getPassword(), anotherUser.getPassword());
+        assertEquals(user.getRole(), anotherUser.getRole());
+        assertEquals(user.getName(), anotherUser.getName());
+        assertEquals(user.getSurname(), anotherUser.getSurname());
+        assertEquals(user.getEmail(), anotherUser.getEmail());
+        assertEquals(user.getAge(), anotherUser.getAge());
+        assertEquals(user.getAddress(), anotherUser.getAddress());
+        assertEquals(user.getPhotoUrl(), anotherUser.getPhotoUrl());
+        assertEquals(user.getCredit(), anotherUser.getCredit());
     }
 }

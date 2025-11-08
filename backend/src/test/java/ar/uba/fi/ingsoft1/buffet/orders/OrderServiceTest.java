@@ -34,7 +34,6 @@ import static org.mockito.Mockito.*;
 
 public class OrderServiceTest {
 
-    // Constantes para datos de prueba
     private static final String TEST_USERNAME = "testuser";
     private static final String TEST_EMPLOYEE_USERNAME = "employee1";
     private static final Float TEST_TOTAL = 100.0f;
@@ -73,6 +72,7 @@ public class OrderServiceTest {
     @BeforeEach
     void setup() {
         testUser = new User(TEST_USERNAME, "password", SecurityConfig.USER_ROLE, "Test", "User", "test@example.com", 25, "Male", "Test Address", null);
+        testUser.setCredit(TEST_TOTAL*10);
         testEmployee = new User(TEST_EMPLOYEE_USERNAME, "password", "EMPLOYEE", "Employee", "User", "employee@example.com", 30, "Male", "Employee Address", null);
 
 
@@ -101,6 +101,7 @@ public class OrderServiceTest {
         initService();
 
         when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(testUser)).thenReturn(testUser);
         when(userRepository.findByUsername(TEST_EMPLOYEE_USERNAME)).thenReturn(Optional.of(testEmployee));
         when(purchasableRepository.findById(TEST_PURCHASABLE_ID)).thenReturn(Optional.of(testPurchasable));
         when(ingredientRepository.findAllById(any())).thenReturn(List.of(testIngredient));
@@ -162,18 +163,18 @@ public class OrderServiceTest {
         );
     }
 
-//    @Test
-//    void testCreateOrderOnePurchasableSuccess() {
-//        // enough stock
-//        when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT);
-//
-//        orderService.createOrder(testOrderCreateDTO);
-//
-//        verify(orderRepository).save(any(Order.class));
-//        verify(ingredientRepository).findAllById(any(Set.class));
-//        verify(userRepository).findByUsername(TEST_USERNAME);
-//        verify(orderPurchasablesRepository).save(any(OrderPurchasable.class));
-//    }
+    @Test
+    void testCreateOrderOnePurchasableSuccess() {
+        // enough stock
+        when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT);
+
+        orderService.createOrder(testOrderCreateDTO);
+
+        verify(orderRepository).save(any(Order.class));
+        verify(ingredientRepository).findAllById(any(Set.class));
+        verify(userRepository).findByUsername(TEST_USERNAME);
+        verify(orderPurchasablesRepository).save(any(OrderPurchasable.class));
+    }
 
     @Test
     void testCreateOrderNotEnoughStock() {
@@ -346,19 +347,19 @@ public class OrderServiceTest {
         assertEquals(0, completedOrders.size());
     }
 
-//    @Test
-//    void testCancelOrderSuccess() {
-//        Order testOrderToCancel = mock();
-//        Long anotherId = 12L;
-//        when(orderRepository.findById(anotherId)).thenReturn(Optional.of(testOrderToCancel));
-//        doNothing().when(testOrderToCancel).cancel();
-//
-//        orderService.cancelOrder(anotherId);
-//
-//        verify(orderRepository).findById(anotherId);
-//        verify(testOrderToCancel).cancel();
-//        verify(orderRepository).save(testOrderToCancel);
-//    }
+    @Test
+    void testCancelOrderSuccess() {
+        Order testOrderToCancel = mock();
+        Long anotherId = 12L;
+        when(orderRepository.findById(anotherId)).thenReturn(Optional.of(testOrderToCancel));
+        when(testOrderToCancel.getUsername()).thenReturn(TEST_USERNAME);
+
+        orderService.cancelOrder(anotherId);
+
+        verify(orderRepository).findById(anotherId);
+        verify(testOrderToCancel).cancel();
+        verify(orderRepository).save(testOrderToCancel);
+    }
 
     @Test
     void testCancelOrderNotFound() {
