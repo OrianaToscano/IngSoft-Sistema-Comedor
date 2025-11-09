@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.orders;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughCreditException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
@@ -30,14 +31,12 @@ public class OrderRestController {
     public ResponseEntity<JsonResponse> makeNewOrder(
             @NonNull @RequestBody OrderCreateDTO data
     ) {
-        OrderCreationResult result = orderService.createOrder(data);
-
-        if (result.failed()) {
-            return badCreationResponse(result.message(), result.filteredPurchasables());
+        try {
+            return createOrder(data);
+        } catch (NotEnoughCreditException e) {
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Balance is not enoguh to pay order");
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
         }
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(result.message());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @DeleteMapping("/{orderId}")
@@ -89,6 +88,17 @@ public class OrderRestController {
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Order updated successfully.");
         return ResponseEntity.ok(response);
+    }
+
+    private ResponseEntity<JsonResponse> createOrder(OrderCreateDTO data) {
+        OrderCreationResult result = orderService.createOrder(data);
+
+        if (result.failed()) {
+            return badCreationResponse(result.message(), result.filteredPurchasables());
+        }
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(result.message());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     private ResponseEntity<JsonResponse> badCreationResponse(String message, List<PurchasableItem> purchasables) {

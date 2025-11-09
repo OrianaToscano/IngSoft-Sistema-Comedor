@@ -52,7 +52,7 @@ public class OrderService {
     public OrderCreationResult createOrder(OrderCreateDTO data) {
         try {
             saveOrder(data);
-        } catch (NotEnoughStockException | NotEnoughCreditException e) {
+        } catch (NotEnoughStockException e) {
             List<PurchasableItem> filtered = stockService.getPurchasablesWithNotEnoughIngredients(data.purchasables());
             return OrderCreationResult.createFailure(e.getMessage(), filtered);
         }
