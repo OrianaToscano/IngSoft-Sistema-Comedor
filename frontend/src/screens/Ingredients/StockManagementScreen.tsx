@@ -1,10 +1,10 @@
-import {Card, CardContent} from "@/components/ui/Card"
-import {CommonLayout} from "@/components/CommonLayout/CommonLayout"
-import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection"
+import {Card, CardContent} from "@/components/ui/Card.tsx"
+import {CommonLayout} from "@/components/CommonLayout/CommonLayout.tsx"
+import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection.tsx"
 
-import AddIngredientForm from "@/components/form-components/StockManagement/AddIngredientForm"
-import RemoveIngredientForm from "@/components/form-components/StockManagement/RemoveIngredientForm"
-import UpdateStockForm from "@/components/form-components/StockManagement/UpdateStockForm"
+import AddIngredientForm from "@/components/form-components/StockManagement/AddIngredientForm.tsx"
+import RemoveIngredientForm from "@/components/form-components/StockManagement/RemoveIngredientForm.tsx"
+import UpdateStockForm from "@/components/form-components/StockManagement/UpdateStockForm.tsx"
 
 export const StockManagementScreen = () => {
     return (<CommonLayout>

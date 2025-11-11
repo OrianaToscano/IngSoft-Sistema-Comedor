@@ -11,7 +11,7 @@ import { useCreateOrder } from "@/services/OrderService"
 interface Order{
     purchasables: CartItem[]
     total: number
-    username: string | undefined
+    username: string | null
 }
 
 const validateBusinessRules = (order: Order): string | null => {

@@ -1,8 +1,8 @@
-import {Card, CardContent} from "@/components/ui/Card"
-import {CommonLayout} from "@/components/CommonLayout/CommonLayout"
-import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection"
+import {Card, CardContent} from "@/components/ui/Card.tsx"
+import {CommonLayout} from "@/components/CommonLayout/CommonLayout.tsx"
+import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection.tsx"
 
-import UpdateRoleForm from "@/components/form-components/EmployeeManagement/UpdateRoleForm"
+import UpdateRoleForm from "@/components/form-components/EmployeeManagement/UpdateRoleForm.tsx"
 
 
 export const EmployeeManagementScreen = () => {

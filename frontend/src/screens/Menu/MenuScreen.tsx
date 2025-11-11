@@ -1,9 +1,9 @@
-import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection";
-import {CommonLayout} from "@/components/CommonLayout/CommonLayout";
-import {MenuCard} from "@/components/MenuCard/MenuCard";
+import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection.tsx";
+import {CommonLayout} from "@/components/CommonLayout/CommonLayout.tsx";
+import {MenuCard} from "@/components/MenuCard/MenuCard.tsx";
 import {LoadingInfo} from "@/components/LoadingInfo/LoadingInfo.tsx";
 
-import {useCategories, usePurchasableMenu} from "@/services/PurchasableServices";
+import {useCategories, usePurchasableMenu} from "@/services/PurchasableServices.ts";
 
 export const MenuScreen = () => {
     const purchasablesData = usePurchasableMenu();

@@ -1,24 +1,12 @@
 import { useMemo, useState } from "react"
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout"
-import { InfoBody, InfoSection, InfoTitle } from "@/components/InfoSection/InfoSection"
-import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders, useCancelOrder } from "@/services/OrderService"
-import type {ColumnConfig, SortableOrderKey, SortDirection} from "@/components/ui/SortableTableHeader"
-import { StudentOrdersTable } from "@/components/OrderInfo/StudentOrdersTable"
-import { sortOrderData } from "@/components/OrderInfo/SortOrderData"
+import { CommonLayout } from "@/components/CommonLayout/CommonLayout.tsx"
+import { InfoBody, InfoSection, InfoTitle } from "@/components/InfoSection/InfoSection.tsx"
+import { useGetCurrentUserActiveOrders, useGetCurrentUserHistoricalOrders, useCancelOrder } from "@/services/OrderService.ts"
+import { SortableOrderKey, SortDirection } from "@/components/OrderInfo/OrderColumnDefinitions.tsx";
+import { StudentOrdersTable } from "@/components/OrderInfo/StudentOrdersTable.tsx"
+import { sortData } from "@/components/ui/SortData.tsx"
 import { useFormToasts } from "@/hooks/use-form-toasts.ts";
 import { useToast } from "@/hooks/use-toast.ts";
-
-
-const columns: ColumnConfig[] = [
-    {key: "id", label: "ID", sortable: true, className: "w-[100px]"},
-    {key: "state", label: "Estado", sortable: true},
-    {key: "id", label:"Productos", sortable:true},
-    {key: "total", label: "Precio", sortable: true, className: "text-right"},
-    {key: "acceptedAt", label: "Aceptado", sortable: true},
-    {key: "completedAt", label: "Completado", sortable: true},
-    {key: 'id', label: 'Acciones', sortable: false}
-]
-
 
 export const StudentOrdersScreen = () => {
     const { data: activeOrders, isLoading: isLoadingActive } = useGetCurrentUserActiveOrders()
@@ -33,7 +21,7 @@ export const StudentOrdersScreen = () => {
 
     const handleSort = (key: SortableOrderKey) => {
         if (sortKey === key) {
-            setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
+            setSortDirection((prev: string) => (prev === "asc" ? "desc" : "asc"))
         } else {
             setSortKey(key)
             setSortDirection(key === "id" || key === "acceptedAt" ? "desc" : "asc")
@@ -52,11 +40,11 @@ export const StudentOrdersScreen = () => {
     }
 
     const sortedActiveOrders = useMemo(
-        () => sortOrderData(activeOrders, sortKey, sortDirection),
+        () => sortData(activeOrders, sortKey, sortDirection),
         [activeOrders, sortKey, sortDirection],
     )
     const sortedHistoricalOrders = useMemo(
-        () => sortOrderData(historicalOrders, sortKey, sortDirection),
+        () => sortData(historicalOrders, sortKey, sortDirection),
         [historicalOrders, sortKey, sortDirection],
     )
 
@@ -76,7 +64,7 @@ export const StudentOrdersScreen = () => {
                         <StudentOrdersTable
                             title="Pedidos Activos"
                             description="Tus pedidos en proceso - pendientes de confirmación, aceptados o en preparación"
-                            columns={columns}
+                            variant={"active"}
                             orders={sortedActiveOrders}
                             onCancel={handleCancel}
                             showActions={true}
@@ -89,7 +77,7 @@ export const StudentOrdersScreen = () => {
                         <StudentOrdersTable
                             title="Historial de Pedidos"
                             description="Pedidos completados o cancelados"
-                            columns={columns}
+                            variant={"historical"}
                             orders={sortedHistoricalOrders}
                             onCancel={handleCancel}
                             showActions={false}

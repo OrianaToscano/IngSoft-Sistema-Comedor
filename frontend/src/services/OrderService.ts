@@ -1,16 +1,10 @@
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {BASE_API_URL} from "@/config/app-query-client";
-import {Order, OrderCreate, OrderCreateSchema, OrderSchema} from "@/models/Order";
-import {useAccessTokenGetter} from "@/contexts/TokenContext.tsx";
-import {fetchApi} from "@/lib/api";
-import {useMemo} from "react";
-import {useAuth} from "@/hooks/use-auth";
-import {
-    STATE_PENDING,
-    STATE_DELIVERED,
-    STATE_CANCELED
-} from "@/config/order-state";
-
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Order, OrderCreate, OrderCreateSchema, OrderSchema } from "@/models/Order";
+import { useMemo } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { STATE_PENDING, STATE_DELIVERED, STATE_CANCELED } from "@/config/order-state";
+import { useAccessTokenGetter } from "@/contexts/TokenContext.tsx";
+import { ApiService } from "@/services/ApiServices";
 
 export function useCreateOrder() {
     const getAccessToken = useAccessTokenGetter();
@@ -19,20 +13,16 @@ export function useCreateOrder() {
     return useMutation({
         mutationFn: async (input: OrderCreate) => {
             const payload = OrderCreateSchema.parse(input);
-            const url = `${BASE_API_URL}/orders`;
-            const options = {
+            return ApiService.authenticatedRequest(getAccessToken, "/orders", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${await getAccessToken()}`,
-                },
                 body: JSON.stringify(payload),
-            };
-            return fetchApi(url, options);
-        }, onSuccess: () => {
-            qc.invalidateQueries({queryKey: ["orders"]})
-            qc.invalidateQueries({queryKey: ["userProfile"]})
-        }
+            });
+        },
+        onSuccess: () => {
+            qc.invalidateQueries({queryKey: ["orders"]}).then(() =>
+                qc.invalidateQueries({ queryKey: ["userProfile"] })
+            );
+        },
     });
 }
 
@@ -42,18 +32,14 @@ export function useGetAllOrders() {
     return useQuery({
         queryKey: ["orders"],
         queryFn: async (): Promise<Order[]> => {
-            const url = `${BASE_API_URL}/orders`;
-            const options = {
-                method: "GET",
-                headers: {
-                    Accept: "application/json",
-                    Authorization: `Bearer ${await getAccessToken()}`,
-                },
-            };
-            const data = await fetchApi(url, options);
+            const data = await ApiService.authenticatedRequest<{ results: unknown[] }>(
+                getAccessToken,
+                "/orders",
+                { method: "GET" }
+            );
             return OrderSchema.array().parse(data.results);
         },
-    })
+    });
 }
 
 export function useGetMyOrders() {
@@ -62,115 +48,98 @@ export function useGetMyOrders() {
 
     return {
         data: useMemo(() => {
-            if (!allOrders || !currentUser) {
-                return [];
-            }
-            return allOrders.filter(order => !(order.state === STATE_CANCELED || order.state === STATE_DELIVERED) && order.employee?.username === currentUser.username);
+            if (!allOrders || !currentUser) return [];
+            return allOrders.filter(
+                (order) =>
+                    !(order.state === STATE_CANCELED || order.state === STATE_DELIVERED) &&
+                    order.employee?.username === currentUser.username
+            );
         }, [allOrders, currentUser]),
-        isLoading: isLoadingAll || isLoadingAuth
-    }
+        isLoading: isLoadingAll || isLoadingAuth,
+    };
 }
 
 export function useGetOtherOrders() {
-    const {data: allOrders, isLoading: isLoadingAll} = useGetAllOrders();
-    const {user: currentUser, isLoading: isLoadingAuth} = useAuth();
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders();
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth();
 
     return {
         data: useMemo(() => {
-            if (!allOrders || !currentUser) {
-                return [];
-            }
-            return allOrders.filter(order => order.state === STATE_PENDING && !(order.employee));
+            if (!allOrders || !currentUser) return [];
+            return allOrders.filter((order) => order.state === STATE_PENDING && !order.employee);
         }, [allOrders, currentUser]),
-        isLoading: isLoadingAll || isLoadingAuth
+        isLoading: isLoadingAll || isLoadingAuth,
     };
 }
 
 export function useGetLogOrders() {
-    const {data: allOrders, isLoading: isLoadingAll} = useGetAllOrders();
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders();
 
     return {
         data: useMemo(() => {
-            if (!allOrders) {
-                return [];
-            }
-            return allOrders.filter(order => order.state === STATE_CANCELED || order.state === STATE_DELIVERED);
+            if (!allOrders) return [];
+            return allOrders.filter((order) => order.state === STATE_CANCELED || order.state === STATE_DELIVERED);
         }, [allOrders]),
-        isLoading: isLoadingAll
+        isLoading: isLoadingAll,
     };
 }
 
 export function useGetCurrentUserOrders() {
-    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders()
-    const { user: currentUser, isLoading: isLoadingAuth } = useAuth()
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders();
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth();
 
     return {
         data: useMemo(() => {
-            if (!allOrders || !currentUser) {
-                return []
-            }
-            return allOrders.filter((order) => order.user.username === currentUser.username)
+            if (!allOrders || !currentUser) return [];
+            return allOrders.filter((order) => order.user.username === currentUser.username);
         }, [allOrders, currentUser]),
         isLoading: isLoadingAll || isLoadingAuth,
-    }
+    };
 }
 
 export function useGetCurrentUserActiveOrders() {
-    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders()
-    const { user: currentUser, isLoading: isLoadingAuth } = useAuth()
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders();
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth();
 
     return {
         data: useMemo(() => {
-            if (!allOrders || !currentUser) {
-                return []
-            }
+            if (!allOrders || !currentUser) return [];
             return allOrders.filter(
                 (order) =>
                     order.user.username === currentUser.username &&
-                    !(order.state === STATE_CANCELED || order.state === STATE_DELIVERED),
-            )
+                    !(order.state === STATE_CANCELED || order.state === STATE_DELIVERED)
+            );
         }, [allOrders, currentUser]),
         isLoading: isLoadingAll || isLoadingAuth,
-    }
+    };
 }
 
 export function useGetCurrentUserHistoricalOrders() {
-    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders()
-    const { user: currentUser, isLoading: isLoadingAuth } = useAuth()
+    const { data: allOrders, isLoading: isLoadingAll } = useGetAllOrders();
+    const { user: currentUser, isLoading: isLoadingAuth } = useAuth();
 
     return {
         data: useMemo(() => {
-            if (!allOrders || !currentUser) {
-                return []
-            }
+            if (!allOrders || !currentUser) return [];
             return allOrders.filter(
                 (order) =>
                     order.user.username === currentUser.username &&
-                    (order.state === STATE_CANCELED || order.state === STATE_DELIVERED),
-            )
+                    (order.state === STATE_CANCELED || order.state === STATE_DELIVERED)
+            );
         }, [allOrders, currentUser]),
         isLoading: isLoadingAll || isLoadingAuth,
-    }
+    };
 }
 
-
 export function useUpdateOrderState() {
-    const getAccessToken = useAccessTokenGetter()
-    const qc = useQueryClient()
+    const getAccessToken = useAccessTokenGetter();
+    const qc = useQueryClient();
 
     return useMutation({
-        mutationFn: async (orderId: number) => {
-            const url = `${BASE_API_URL}/orders/${orderId}`
-            const options = {
-                method: "PATCH",
-                headers: {
-                    Authorization: `Bearer ${await getAccessToken()}`,
-                },
-            }
-            return fetchApi(url, options)
-        },
-        onSettled: () => qc.invalidateQueries({ queryKey: ["orders"] })
-    })
+        mutationFn: async (orderId: number) =>
+            ApiService.authenticatedRequest(getAccessToken, `/orders/${orderId}`, { method: "PATCH" }),
+        onSettled: () => qc.invalidateQueries({ queryKey: ["orders"] }),
+    });
 }
 
 export function useCancelOrder() {
@@ -178,18 +147,10 @@ export function useCancelOrder() {
     const qc = useQueryClient();
 
     return useMutation({
-        mutationFn: async (orderId: number) => {
-            const url = `${BASE_API_URL}/orders/${orderId}`;
-            const options = {
-                method: "DELETE",
-                headers: {
-                    Authorization: `Bearer ${await getAccessToken()}`,
-                },
-            };
-            return fetchApi(url, options);
-        }, onSuccess: () => {
-                qc.invalidateQueries({queryKey: ["orders"]})
-                qc.invalidateQueries({queryKey: ["userProfile"]})
-        }
+        mutationFn: async (orderId: number) =>
+            ApiService.authenticatedRequest(getAccessToken, `/orders/${orderId}`, { method: "DELETE" }),
+        onSuccess: () => {
+            qc.invalidateQueries({queryKey: ["orders"]}).then(() => qc.invalidateQueries({ queryKey: ["userProfile"] }));
+        },
     });
 }

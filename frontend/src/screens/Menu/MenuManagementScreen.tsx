@@ -1,11 +1,11 @@
-import {Card, CardContent} from "@/components/ui/Card"
-import {CommonLayout} from "@/components/CommonLayout/CommonLayout"
-import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection"
+import {Card, CardContent} from "@/components/ui/Card.tsx"
+import {CommonLayout} from "@/components/CommonLayout/CommonLayout.tsx"
+import {InfoBody, InfoSection, InfoTitle} from "@/components/InfoSection/InfoSection.tsx"
 
-import AddComboForm from "@/components/form-components/MenuManagement/AddComboForm"
-import AddProductForm from "@/components/form-components/MenuManagement/AddProductForm"
-import RemovePurchasableForm from "@/components/form-components/MenuManagement/RemovePurchasableForm"
-import UpdatePriceForm from "@/components/form-components/MenuManagement/UpdatePriceForm"
+import AddComboForm from "@/components/form-components/MenuManagement/AddComboForm.tsx"
+import AddProductForm from "@/components/form-components/MenuManagement/AddProductForm.tsx"
+import RemovePurchasableForm from "@/components/form-components/MenuManagement/RemovePurchasableForm.tsx"
+import UpdatePriceForm from "@/components/form-components/MenuManagement/UpdatePriceForm.tsx"
 
 export const MenuManagementScreen = () => {
     return (<CommonLayout>

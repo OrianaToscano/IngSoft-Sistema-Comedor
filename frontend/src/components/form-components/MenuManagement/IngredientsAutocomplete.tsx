@@ -166,7 +166,7 @@ export function IngredientsAutocomplete({
                 ref={inputRef}
                 id={label}
                 type="text"
-                className="flex-grow bg-transparent outline-none text-gray-900 placeholder-gray-400"
+                className="flex-grow bg-transparent outline-none placeholder-gray-400"
                 value={searchQuery}
                 onChange={(e) => {
                     setSearchQuery(e.target.value)
