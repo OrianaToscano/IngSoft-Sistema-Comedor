@@ -1,0 +1,41 @@
+package ar.uba.fi.ingsoft1.buffet.promos;
+
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
+import io.swagger.v3.core.util.Json;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/promos")
+@RequiredArgsConstructor
+public class PromoRestController {
+
+    private final PromoService promoService;
+
+    @PostMapping
+    public ResponseEntity<JsonResponse> createPromo(
+            @Valid @RequestBody PromoCreateDTO data
+            ) {
+        promoService.createPromo(data);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo created successfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/{promoId}")
+    public ResponseEntity<JsonResponse> deletePromo(
+            @PathVariable long promoId
+    ) {
+        promoService.deletePromo(promoId);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo deleted successfully");
+        return ResponseEntity.ok().body(response);
+    }
+
+}
