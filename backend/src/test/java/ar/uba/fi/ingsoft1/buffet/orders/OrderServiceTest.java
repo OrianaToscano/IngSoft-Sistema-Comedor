@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughCreditException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.ingredients.Ingredient;
@@ -380,6 +381,16 @@ public class OrderServiceTest {
         }
 
         assertTrue(exceptionThrown);
+    }
+
+    @Test
+    void testCreateOrderNotEnoughCredit() {
+        testUser.setCredit(TEST_TOTAL * 0);
+
+        assertThrows(NotEnoughCreditException.class, () -> orderService.createOrder(testOrderCreateDTO));
+
+        verify(orderRepository, never()).save(any(Order.class));
+        verify(orderPurchasablesRepository, never()).save(any(OrderPurchasable.class));
     }
 }
 

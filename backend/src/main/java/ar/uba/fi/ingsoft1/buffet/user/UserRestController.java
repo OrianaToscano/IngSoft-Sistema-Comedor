@@ -3,8 +3,6 @@ package ar.uba.fi.ingsoft1.buffet.user;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -110,7 +108,7 @@ class UserRestController {
     }
 
     @PatchMapping("/profile")
-    public ResponseEntity<JsonResponse> updateUserCredit(
+    public ResponseEntity<JsonResponse> updateUserPhoto(
             @Valid @RequestBody UserPhotoUpdateDTO updateDTO
     ) {
         String username = getUsernameFromContext();

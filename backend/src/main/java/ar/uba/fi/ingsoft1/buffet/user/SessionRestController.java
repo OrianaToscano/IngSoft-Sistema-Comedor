@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.buffet.user;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.RefreshDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserLoginDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

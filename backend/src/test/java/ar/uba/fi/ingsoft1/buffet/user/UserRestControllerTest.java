@@ -2,9 +2,8 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
+import ar.uba.fi.ingsoft1.buffet.config.security.WithMockJwtUser;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -17,6 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -35,8 +36,10 @@ public class UserRestControllerTest {
     private static final Integer TEST_AGE = 21;
     private static final String TEST_GENDER = "male";
     private static final String TEST_ADDRESS = "Av. Street 231";
+    private static final Float TEST_CREDIT = 1000F;
+    private static final String TEST_PHOTO_URL = "https://picsum.photos/200";
 
-    private static final String mockedAccesKey = "my_super_secret_access_key";
+    private static final String mockedAccessKey = "my_super_secret_access_key";
     private static final String mockedRefreshToken = "an_incredible_refresh_token";
 
     @Autowired
@@ -51,7 +54,7 @@ public class UserRestControllerTest {
 
     void mockServices() {
         when(userService.createUser(makeUserCreateDTO()))
-                .thenReturn(Optional.of(new TokenDTO(mockedAccesKey, mockedRefreshToken)));
+                .thenReturn(Optional.of(new TokenDTO(mockedAccessKey, mockedRefreshToken)));
     }
 
     @Test
@@ -63,7 +66,7 @@ public class UserRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.accessToken").value(mockedAccesKey))
+                .andExpect(jsonPath("$.accessToken").value(mockedAccessKey))
                 .andExpect(jsonPath("$.refreshToken").value(mockedRefreshToken))
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("User created successfully"));
@@ -75,7 +78,7 @@ public class UserRestControllerTest {
         String body = generatePostUserBody();
 
         when(userService.createUser(makeUserCreateDTO()))
-                .thenReturn(Optional.of(new TokenDTO(mockedAccesKey, mockedRefreshToken)))
+                .thenReturn(Optional.of(new TokenDTO(mockedAccessKey, mockedRefreshToken)))
                 .thenReturn(Optional.empty());
 
         mockMvc.perform(post("/users")
@@ -170,7 +173,120 @@ public class UserRestControllerTest {
 
     }
 
+    @Test
+    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
+    void testGetProfileData() throws Exception {
+        when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(makeUserDTO()));
 
+        mockMvc.perform(get("/users/profile")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.results.name").value(TEST_NAME))
+                .andExpect(jsonPath("$.results.surname").value(TEST_SURNAME))
+                .andExpect(jsonPath("$.results.credit").value(TEST_CREDIT))
+                .andExpect(jsonPath("$.results.photoUrl").value(TEST_PHOTO_URL));
+    }
+
+    @Test
+    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
+    void testUpdateUserCredit() throws Exception {
+        String requestBody = """
+            {
+                "addedCredit": %f
+            }
+            """.formatted(TEST_CREDIT);
+
+        when(userService.updateCredit(eq(TEST_USERNAME), any(UserCreditUpdateDTO.class)))
+                .thenReturn(Optional.of(makeUserDTO()));
+
+        mockMvc.perform(patch("/users/credit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("User credit updated successfully"));
+    }
+
+    @Test
+    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
+    void testCannotUpdateUserCreditIfUserNotFound() throws Exception {
+        String requestBody = """
+            {
+                "addedCredit": %f
+            }
+            """.formatted(TEST_CREDIT);
+
+        when(userService.updateCredit(eq(TEST_USERNAME), any(UserCreditUpdateDTO.class)))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(patch("/users/credit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("User not found"));
+    }
+
+    @Test
+    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
+    void testCannotUpdateUserCreditIfCreditSmallerThanZero() throws Exception {
+        String requestBody = """
+            {
+                "addedCredit": %f
+            }
+            """.formatted(-TEST_CREDIT);
+
+        when(userService.updateCredit(eq(TEST_USERNAME), any(UserCreditUpdateDTO.class)))
+                .thenThrow(new IllegalArgumentException("Price must be equal or greater than zero."));
+
+        mockMvc.perform(patch("/users/credit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Price must be equal or greater than zero."));
+    }
+
+    @Test
+    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
+    void testUpdateUserPhoto() throws Exception {
+        String requestBody = """
+            {
+                "newUrl": "%s"
+            }
+            """.formatted(TEST_PHOTO_URL);
+
+        when(userService.updatePhoto(eq(TEST_USERNAME), any(UserPhotoUpdateDTO.class)))
+                .thenReturn(Optional.of(makeUserDTO()));
+
+        mockMvc.perform(patch("/users/profile")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("User photo updated successfully"));
+    }
+
+    @Test
+    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
+    void testCannotUpdateUserPhotoIfUserNotFound() throws Exception {
+        String requestBody = """
+            {
+                "newUrl": "%s"
+            }
+            """.formatted(TEST_PHOTO_URL);
+
+        when(userService.updatePhoto(eq(TEST_USERNAME), any(UserPhotoUpdateDTO.class)))
+                .thenReturn(Optional.empty());
+
+        mockMvc.perform(patch("/users/profile")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("User not found"));
+    }
 
     private String generatePostUserBody() {
         return """
@@ -199,4 +315,7 @@ public class UserRestControllerTest {
         when(userService.getUsers()).thenReturn(mockUsers);
     }
 
+    private UserDTO makeUserDTO() {
+        return new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, TEST_PHOTO_URL, TEST_CREDIT);
+    }
 }
