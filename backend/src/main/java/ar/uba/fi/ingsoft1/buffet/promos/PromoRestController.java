@@ -2,9 +2,13 @@ package ar.uba.fi.ingsoft1.buffet.promos;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.orders.Order;
+import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
 import io.swagger.v3.core.util.Json;
 import jakarta.validation.Valid;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,4 +42,14 @@ public class PromoRestController {
         return ResponseEntity.ok().body(response);
     }
 
+    @PutMapping
+    public ResponseEntity<JsonResponse> applyPromo(
+            @NonNull @RequestBody PromoApplyDTO data
+    ) {
+        OrderCreateDTO newOrder = promoService.applyPromos(data);
+
+
+        return null;
+//        JsonResponse response = new JsonResponse().buildField()
+    }
 }

@@ -37,8 +37,6 @@ public class Promo implements Evaluable, Applicable {
     public Promo(String name, String description) {
         this.name = name;
         this.description = description;
-
-
         this.active = true;
     }
 

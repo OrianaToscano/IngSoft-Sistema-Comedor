@@ -1,25 +1,34 @@
 package ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.total;
 
 import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
+import ar.uba.fi.ingsoft1.buffet.promos.enums.DiscountTypes;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 import jakarta.persistence.Entity;
 
 @Entity
 public class TotalDiscountAction extends Action {
-    private String discountType;
+    private DiscountTypes discountType;
     private Integer discountValue;
 
     public TotalDiscountAction(TotalDiscountActionDTO dto) {
-        // TODO cambiar si uso enums
-        discountType = dto.getDiscountType();
+        discountType = DiscountTypes.valueOf(dto.getDiscountType());
         discountValue = dto.getDiscountValue();
     }
 
     @Override
     public void apply(OrderPreview orderPreview) {
-        // TODO implementar metod considering discount type
+        switch (discountType) {
+            case DiscountTypes.FIXED:
+                applyFixed(orderPreview);
+                break;
+            case DiscountTypes.PERCENTAGE:
+                applyPercentage(orderPreview);
+                break;
+        }
+    }
 
-        applyFixed(orderPreview);
+    private void applyPercentage(OrderPreview orderPreview) {
+
     }
 
     private void applyFixed(OrderPreview orderPreview) {

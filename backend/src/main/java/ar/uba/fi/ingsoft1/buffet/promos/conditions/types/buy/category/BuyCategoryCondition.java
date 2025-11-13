@@ -1,11 +1,12 @@
 package ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.category;
 
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
+import ar.uba.fi.ingsoft1.buffet.promos.enums.QuantityOperator;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 
 public class BuyCategoryCondition extends Condition {
     private String category;
-    private String operator;
+    private QuantityOperator operator;
     private Integer amount;
     private Integer spends;
 
@@ -20,9 +21,8 @@ public class BuyCategoryCondition extends Condition {
 
     public BuyCategoryCondition(BuyCategoryConditionDTO dto) {
         category = dto.getCategory();
-        operator = dto.getOperator(); // TODO cambiarlo si usamos Enums
+        operator = QuantityOperator.valueOf(dto.getOperator());
         amount = dto.getAmount();
         spends = dto.getSpends();
     }
-
 }
