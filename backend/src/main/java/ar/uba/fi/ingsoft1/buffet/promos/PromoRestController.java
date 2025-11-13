@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.orders.Order;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
 import io.swagger.v3.core.util.Json;
@@ -46,10 +47,9 @@ public class PromoRestController {
     public ResponseEntity<JsonResponse> applyPromo(
             @NonNull @RequestBody PromoApplyDTO data
     ) {
-        OrderCreateDTO newOrder = promoService.applyPromos(data);
+        OrderComparisonDTO order = promoService.applyPromos(data);
 
-
-        return null;
-//        JsonResponse response = new JsonResponse().buildField()
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(order);
+        return ResponseEntity.ok(response);
     }
 }

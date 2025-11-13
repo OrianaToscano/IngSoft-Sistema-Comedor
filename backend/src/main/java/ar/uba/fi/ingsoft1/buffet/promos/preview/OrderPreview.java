@@ -1,64 +1,85 @@
 package ar.uba.fi.ingsoft1.buffet.promos.preview;
 
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderItemComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
+import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
+import org.springdoc.api.OpenApiResourceNotFoundException;
 
 import java.util.*;
 
 public class OrderPreview {
+    private Map<Long, PurchasableDTO> purchasablesById;
     private Float total;
+    private final Float originalTotal;
     private PaymentMethod paymentMethod;
     private String username;
     private String mail;
     private String role;
     private List<OrderPreviewItem> items;
 
-    public OrderPreview(OrderCreateDTO order) {
+    public OrderPreview(OrderCreateDTO order, Map<Long, PurchasableDTO> purchasablesById, List<OrderPreviewItem> items) {
         this.total = order.total();
+        this.originalTotal = order.total();
         this.username = order.username();
+        this.purchasablesById = purchasablesById;
+        this.items = items;
     }
 
     public OrderCreateDTO toOrderDTO() {
-        List<PurchasableItem> purchasableItems = itemsToPurchasables();
+        List<PurchasableItem> purchasableItems = items
+                .stream()
+                .map(OrderPreviewItem::toPurchasableItem)
+                .toList();
 
         return new OrderCreateDTO(purchasableItems, total, username);
     }
 
-    private List<PurchasableItem> itemsToPurchasables() {
-        Set<Long> idsSaved = Set.of();
-
-        List<PurchasableItem> purchasableItems = List.of();
-
-        for (OrderPreviewItem item : items) {
-            Long purchasableId = item.getId();
-            if (!idsSaved.contains(purchasableId)) {
-                idsSaved.add(purchasableId);
-
-                Integer amount = getAmountOfPurchasable(purchasableId);
-                String name = item.getName();
-                PurchasableItem newItem = new PurchasableItem(purchasableId, name, amount);
-
-                purchasableItems.add(newItem);
-            }
-        }
-
-        return purchasableItems;
+    public List<OrderPreviewItem> getItems() {
+        return items;
     }
 
-    public Integer getAmountOfPurchasable(Long purchasableId) {
-        Integer counter = 0;
+    public PurchasableDTO getPurchasableById(Long purchasableId) {
+        return purchasablesById.getOrDefault(purchasableId, null);
+    }
+
+    public Float getPurchasablePriceById(Long purchasableId) {
+        if (!purchasablesById.containsKey(purchasableId)) {
+            throw new OpenApiResourceNotFoundException("Purchasable Not found");
+        }
+
+        return purchasablesById.get(purchasableId).price();
+    }
+
+    public void addPurchasableById(Long purchasableId, Float price, Integer amount) {
+        OrderPreviewItem newItem = null;
         for (OrderPreviewItem item : items) {
             if (purchasableId.equals(item.getId())) {
-                counter++;
+                newItem = item;
+                break;
             }
         }
-        return counter;
-    }
 
-    public void addItem(OrderPreviewItem newItem) {
-        this.total += newItem.getPrice();
-        this.items.add(newItem);
+        if (newItem != null) {
+            Integer previousAmount = newItem.getAmount();
+            newItem.setAmount(previousAmount + amount);
+
+            Float previousPrice = newItem.getTotalPrice();
+            Float addedPrice = price * amount;
+            newItem.setPrice(previousPrice + addedPrice);
+        } else {
+            PurchasableDTO purchasableDTO = purchasablesById.get(purchasableId);
+
+            PurchasableItem purchasableItem = new PurchasableItem(purchasableId, purchasableDTO.name(), amount);
+            newItem = new OrderPreviewItem(purchasableItem, price);
+
+
+            this.total += newItem.getTotalPrice();
+            this.items.add(newItem);
+        }
+
     }
 
     public void setTotal(float newTotal) {
@@ -91,5 +112,9 @@ public class OrderPreview {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Float getOriginalTotal() {
+        return originalTotal;
     }
 }

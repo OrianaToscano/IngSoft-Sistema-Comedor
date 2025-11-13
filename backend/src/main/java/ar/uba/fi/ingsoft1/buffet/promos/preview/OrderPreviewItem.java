@@ -1,29 +1,48 @@
 package ar.uba.fi.ingsoft1.buffet.promos.preview;
 
-import ar.uba.fi.ingsoft1.buffet.orders.Order;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
 
-import java.util.List;
-
 public class OrderPreviewItem {
-    private PurchasableDTO purchasableDTO;
-    private Float price;
+    private PurchasableItem purchasableItem;
 
-    public OrderPreviewItem(PurchasableDTO purchasableDTO, Float purchasablePrice) {
-        this.purchasableDTO = purchasableDTO;
-        this.price = purchasablePrice;
+    private Integer amount;
+    private Float TotalPrice;
+
+    public OrderPreviewItem(PurchasableItem purchasableItem, Float purchasablePrice) {
+        this.purchasableItem = purchasableItem;
+        this.TotalPrice = purchasablePrice;
+        this.amount = purchasableItem.amount();
     }
 
-    public Float getPrice() {
-        return price;
+    public PurchasableItem toPurchasableItem() {
+        return new PurchasableItem(this.getId(), this.getName(), this.getAmount());
+    }
+
+    public Float getTotalPrice() {
+        return TotalPrice;
+    }
+
+    public void setPrice(Float newPrice) {
+        this.TotalPrice = newPrice;
     }
 
     public Long getId() {
-        return purchasableDTO.id();
+        return purchasableItem.id();
     }
 
     public String getName() {
-        return purchasableDTO.name();
+        return purchasableItem.name();
+    }
+
+    public Integer getAmount() {
+        return amount;
+    }
+
+    public void setAmount(Integer amount) {
+        this.amount = amount;
+    }
+
+    public Integer getOriginalAmount() {
+        return this.purchasableItem.amount();
     }
 }

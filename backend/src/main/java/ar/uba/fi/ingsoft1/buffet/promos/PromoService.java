@@ -1,28 +1,26 @@
 package ar.uba.fi.ingsoft1.buffet.promos;
 
-import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.ActionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.ActionMapper;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.types.AndAction;
-import ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.total.TotalDiscountAction;
-import ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.total.TotalDiscountActionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionMapper;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.AndCondition;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewBuilder;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItem;
-import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableService;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
+import ar.uba.fi.ingsoft1.buffet.user.UserService;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
 import jakarta.transaction.Transactional;
-import lombok.NonNull;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -38,20 +36,23 @@ public class PromoService {
     private final PromoRepository promoRepository;
     private final ConditionMapper conditionMapper;
     private final ActionMapper actionMapper;
+    // TODO verificar si conviene que sea el repository en lugar del service por tema de dependencia
+    // O quizas conviene modularizar esta lógica en components
     private final PurchasableService purchasableService;
+    private final UserService userService;
 
-    public PromoService(PromoRepository promoRepository, ConditionMapper conditionMapper, ActionMapper actionMapper, PurchasableService purchasableService) {
+    public PromoService(PromoRepository promoRepository, ConditionMapper conditionMapper, ActionMapper actionMapper, PurchasableService purchasableService, UserService userService) {
         this.promoRepository = promoRepository;
         this.conditionMapper = conditionMapper;
         this.actionMapper = actionMapper;
         this.purchasableService = purchasableService;
+        this.userService = userService;
     }
 
-
-    // TODO hacer el PUT de lado de service
     @Transactional
-    public OrderCreateDTO applyPromos(PromoApplyDTO dto) {
-        OrderPreview order = buildPreviewFrom(dto.order());
+    public OrderComparisonDTO applyPromos(PromoApplyDTO dto) {
+        OrderPreview order = buildPreviewFrom(dto);
+
         for (Long promoId : dto.promoIds()) {
             Promo promo = getPromoById(promoId);
 
@@ -60,36 +61,44 @@ public class PromoService {
             }
         }
 
-        return order.toOrderDTO();
+        return new OrderComparisonDTO(order);
     }
 
-    private OrderPreview buildPreviewFrom(OrderCreateDTO order) {
-        // TODO verificar que no da problemas que el DTO q recibe es NonNull
+    private OrderPreview buildPreviewFrom(PromoApplyDTO dto) {
+        OrderCreateDTO order = dto.order();
 
-        List<Long> purchasableIds = order.purchasables().stream()
-                .map(purchasableItem -> purchasableItem.id())
-                .distinct()
-                .collect(Collectors.toList());
+        OrderPreviewBuilder previewBuilder = new OrderPreviewBuilder();
 
-        Map<Long, PurchasableDTO> purchasablesById = purchasableService.getPurchasables()
+        Map<Long, PurchasableDTO> allPurchasablesById = purchasableService.getPurchasables()
                 .stream()
-                .filter(purchasableDTO -> purchasableIds.contains(purchasableDTO.id()))
-                .collect(Collectors.toMap(purchasableDTO -> purchasableDTO.id(), Function.identity()));
-
-        OrderPreview preview = new OrderPreview(order);
+                .collect(Collectors.toMap(PurchasableDTO::id, Function.identity()));
 
         for (PurchasableItem purchasableItem : order.purchasables()) {
-            PurchasableDTO dto = purchasablesById.get(purchasableItem.id());
-            Float price = dto.price();
-            for (int i = 0; i < purchasableItem.amount(); i++) {
-                preview.addItem(new OrderPreviewItem(dto, price));
-            }
+            PurchasableDTO purchasableDTO = allPurchasablesById.get(purchasableItem.id());
+            Float price = purchasableDTO.price();
 
+            previewBuilder.addItem(new OrderPreviewItem(purchasableItem, price));
         }
 
-        // TODO falta cargarle mail, rol, paymentMethod
+        UserDTO userDTO = getUserByUsername(order.username());
 
-        return preview;
+        return previewBuilder
+                .setOrder(order)
+                .setMail(userDTO.email())
+                // recorto el rol para que sea USER y no ROLE_USER
+                .setRole(userDTO.role().substring(5))
+                .setPurchasables(allPurchasablesById)
+                .build();
+    }
+
+    private UserDTO getUserByUsername(String username) {
+        Optional<UserDTO> maybeUser = userService.getUserByUsername(username);
+
+        if (maybeUser.isEmpty()) {
+            throw new OpenApiResourceNotFoundException("Invalid Username for order");
+        }
+
+        return maybeUser.get();
     }
 
     private Promo getPromoById(Long promoId) {
