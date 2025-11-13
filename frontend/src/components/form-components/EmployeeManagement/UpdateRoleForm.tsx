@@ -1,10 +1,10 @@
 import type React from "react"
 import {useMemo, useState} from "react"
 
-import {UserAutocomplete} from "./UserAutocomplete"
+import {UserAutocomplete} from "../AutoCompleteInputs/UserAutocomplete.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useUpdateRole} from "@/services/UserServices"
-import {ROLE_EMPLOYEE, ROLE_USER} from "@/config/roles"
+import {ROLE_EMPLOYEE, ROLE_USER} from "@/config/constants/roles.ts"
 
 
 export default function UpdateRoleForm() {

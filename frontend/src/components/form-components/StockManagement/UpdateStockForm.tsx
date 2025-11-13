@@ -2,7 +2,7 @@ import type React from "react"
 import {useState} from "react"
 
 import {IngredientStockUpdate, IngredientStockUpdateSchema} from "@/models/Ingredient"
-import {IngredientAutocomplete} from "./IngredientAutocomplete"
+import {IngredientAutocomplete} from "../AutoCompleteInputs/IngredientAutocomplete.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useUpdateIngredient} from "@/services/IngredientsServices"
 

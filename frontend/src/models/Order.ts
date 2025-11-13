@@ -1,7 +1,7 @@
 import {z} from "zod";
 import {SimpleUserSchema} from "@/models/User";
 import {SimplePurchasableSchema} from "@/models/Purchasable";
-import {STATE_CANCELED, STATE_COMPLETED, STATE_DELIVERED, STATE_PENDING, STATE_PREPARING,} from "@/config/order-state";
+import {STATE_CANCELED, STATE_COMPLETED, STATE_DELIVERED, STATE_PENDING, STATE_PREPARING,} from "@/config/constants/order-state.ts";
 
 
 export const OrderCreateSchema = z.object({

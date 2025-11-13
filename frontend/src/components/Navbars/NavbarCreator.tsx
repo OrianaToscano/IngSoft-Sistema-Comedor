@@ -16,7 +16,7 @@ export const NavbarCreator: React.FC<NavbarCreatorProps> = ({links}) => {
     const logOut = () => setTokenState({state: "LOGGED_OUT"});
 
     const employeeRoutes = ["/gestionar-stock", "/gestionar-pedidos"];
-    const adminRoutes = ["/gestionar-menu", "/gestionar-inventario", "/gestionar-empleados"];
+    const adminRoutes = ["/gestionar-menu", "/gestionar-inventario", "/gestionar-empleados", "/gestionar-promos"];
 
     const employeeLinks = links.filter((link) => employeeRoutes.includes(link.to));
     const adminLinks = links.filter((link) => adminRoutes.includes(link.to));

@@ -1,5 +1,5 @@
 import { Order } from "@/models/Order";
-import { STATE_PENDING, STATE_PREPARING, STATE_COMPLETED } from "@/config/order-state";
+import { STATE_PENDING, STATE_PREPARING, STATE_COMPLETED } from "@/config/constants/order-state.ts";
 import { ShoppingCart } from "lucide-react";
 
 interface OrderActionsProps {

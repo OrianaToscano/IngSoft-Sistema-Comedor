@@ -1,10 +1,10 @@
 import type React from "react"
 import {useEffect, useMemo, useRef, useState} from "react"
 
-import {useGetUsers} from "@/services/UserServices"
-import {ROLE_USER} from "@/config/roles"
+import {useGetUsers} from "@/services/UserServices.ts"
+import {ROLE_USER} from "@/config/constants/roles.ts"
 
-import type {User} from "@/models/User"
+import type {User} from "@/models/User.ts"
 
 
 const getRoleDisplayName = (role: string) => {

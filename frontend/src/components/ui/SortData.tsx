@@ -1,31 +1,34 @@
 export type SortDirection = 'asc' | 'desc';
 
+function compareValues(a: unknown, b: unknown): number {
+    if (a === b) return 0;
+    if (a == null) return 1;
+    if (b == null) return -1;
+
+    if (typeof a === 'string' && typeof b === 'string') {
+        return a.toLowerCase().localeCompare(b.toLowerCase());
+    }
+
+    if (typeof a === 'number' && typeof b === 'number') {
+        return a - b;
+    }
+
+    return String(a).localeCompare(String(b));
+}
+
 export function sortData<T>(
     data: T[] | undefined,
     key: keyof T | string,
     direction: SortDirection,
-    getValue?: (item: T, key: keyof T | string) => any
+    getValue?: (item: T, key: keyof T | string) => unknown
 ): T[] {
     if (!data) return [];
 
     return [...data].sort((a, b) => {
-        let aVal = getValue ? getValue(a, key) : a[key as keyof T];
-        let bVal = getValue ? getValue(b, key) : b[key as keyof T];
+        const aVal = getValue ? getValue(a, key) : a[key as keyof T];
+        const bVal = getValue ? getValue(b, key) : b[key as keyof T];
 
-        if (aVal == null) return 1;
-        if (bVal == null) return -1;
-
-        if (typeof aVal === 'string' && typeof bVal === 'string') {
-            aVal = aVal.toLowerCase();
-            bVal = bVal.toLowerCase();
-        }
-
-        let comparison = 0;
-        if (aVal > bVal) {
-            comparison = 1;
-        } else if (aVal < bVal) {
-            comparison = -1;
-        }
+        const comparison = compareValues(aVal, bVal);
 
         return direction === 'desc' ? (comparison * -1) : comparison;
     });

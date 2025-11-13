@@ -2,8 +2,8 @@ import type React from "react"
 import {useState} from "react"
 
 import {ComboInput, ComboInputSchema} from "@/models/Purchasable"
-import type {ProductWithQuantity} from "./ProductsAutocomplete"
-import {ProductsAutocomplete} from "./ProductsAutocomplete"
+import type {ProductWithQuantity} from "../AutoCompleteInputs/ProductsAutocomplete.tsx"
+import {ProductsAutocomplete} from "../AutoCompleteInputs/ProductsAutocomplete.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useCreateCombo} from "@/services/PurchasableServices"
 

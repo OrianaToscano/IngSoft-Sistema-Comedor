@@ -2,7 +2,7 @@ import { Order } from "@/models/Order";
 import { Table } from "@/components/ui/Table.tsx";
 import { SortableOrderKey, SortDirection } from "@/components/OrderInfo/OrderColumnDefinitions";
 import { getManagementColumns, getPendingOrdersColumns, getHistoricalColumns, } from "@/components/OrderInfo/OrderColumnDefinitions";
-import { STATE_PENDING, STATE_PREPARING, STATE_COMPLETED } from "@/config/order-state";
+import { STATE_PENDING, STATE_PREPARING, STATE_COMPLETED } from "@/config/constants/order-state.ts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
 interface BaseOrdersTableProps {

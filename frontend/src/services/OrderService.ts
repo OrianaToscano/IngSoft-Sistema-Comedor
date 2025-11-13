@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Order, OrderCreate, OrderCreateSchema, OrderSchema } from "@/models/Order";
 import { useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { STATE_PENDING, STATE_DELIVERED, STATE_CANCELED } from "@/config/order-state";
+import { STATE_PENDING, STATE_DELIVERED, STATE_CANCELED } from "@/config/constants/order-state.ts";
 import { useAccessTokenGetter } from "@/contexts/TokenContext.tsx";
 import { ApiService } from "@/services/ApiServices";
 

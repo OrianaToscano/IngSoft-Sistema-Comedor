@@ -1,5 +1,5 @@
 import { jwtDecode } from 'jwt-decode';
-import { ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_USER } from "@/config/roles";
+import { ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_USER } from "@/config/constants/roles.ts";
 import { AuthResponse, AuthResponseSchema } from "@/models/User.ts";
 
 export interface DecodedToken {

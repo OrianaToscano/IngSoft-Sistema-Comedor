@@ -1,35 +1,39 @@
 import type React from "react"
 import {useEffect, useRef, useState} from "react"
-import {useIngredientStock} from "@/services/IngredientsServices"
-import type {Ingredient} from "@/models/Ingredient"
+
+import {usePurchasableMenu} from "@/services/PurchasableServices.ts"
 import {Minus, Plus, X} from "lucide-react"
 
-export interface IngredientWithQuantity extends Ingredient {
+import type {Purchasable as Product} from "@/models/Purchasable.ts"
+
+export interface ProductWithQuantity extends Product {
     quantity: number
 }
 
-interface IngredientsAutocompleteProps {
-    selectedIngredients: IngredientWithQuantity[]
-    onSelectedIngredientsChange: (ingredients: IngredientWithQuantity[]) => void
+interface ProductsAutocompleteProps {
+    selectedProducts: ProductWithQuantity[]
+    onSelectedProductsChange: (products: ProductWithQuantity[]) => void
     label: string
     placeholder?: string
 }
 
-export function IngredientsAutocomplete({
-                                            selectedIngredients,
-                                            onSelectedIngredientsChange,
-                                            label,
-                                            placeholder = "Buscar ingredientes...",
-                                        }: IngredientsAutocompleteProps) {
+export function ProductsAutocomplete({
+                                         selectedProducts,
+                                         onSelectedProductsChange,
+                                         label,
+                                         placeholder = "Buscar productos...",
+                                     }: ProductsAutocompleteProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const [highlightedIndex, setHighlightedIndex] = useState(0)
     const inputRef = useRef<HTMLInputElement>(null)
     const dropdownRef = useRef<HTMLDivElement>(null)
 
-    const {data: ingredients, isLoading} = useIngredientStock()
+    const {data: allPurchasables, isLoading} = usePurchasableMenu()
 
-    const filteredIngredients = ingredients?.filter((ingredient) => !selectedIngredients.some((selected) => selected.id === ingredient.id) && (ingredient.name.toLowerCase().includes(searchQuery.toLowerCase()) || ingredient.id.toString().includes(searchQuery))) || []
+    const products = allPurchasables?.filter(p => p.category !== 'COMBO') || []
+
+    const filteredProducts = products?.filter((product) => !selectedProducts.some((selected) => selected.id === product.id) && (product.name.toLowerCase().includes(searchQuery.toLowerCase()) || product.id.toString().includes(searchQuery))) || []
 
     useEffect(() => {
         setHighlightedIndex(0)
@@ -54,7 +58,7 @@ export function IngredientsAutocomplete({
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault()
-                setHighlightedIndex((prev) => (prev < filteredIngredients.length - 1 ? prev + 1 : prev))
+                setHighlightedIndex((prev) => (prev < filteredProducts.length - 1 ? prev + 1 : prev))
                 break
             case "ArrowUp":
                 e.preventDefault()
@@ -62,59 +66,59 @@ export function IngredientsAutocomplete({
                 break
             case "Enter":
                 e.preventDefault()
-                if (filteredIngredients[highlightedIndex]) {
-                    handleSelect(filteredIngredients[highlightedIndex])
+                if (filteredProducts[highlightedIndex]) {
+                    handleSelect(filteredProducts[highlightedIndex])
                 }
                 break
             case "Escape":
                 setIsOpen(false)
                 break
             case "Backspace":
-                if (searchQuery === "" && selectedIngredients.length > 0) {
-                    handleRemove(selectedIngredients[selectedIngredients.length - 1])
+                if (searchQuery === "" && selectedProducts.length > 0) {
+                    handleRemove(selectedProducts[selectedProducts.length - 1])
                 }
                 break
         }
     }
 
-    const handleRemove = (ingredientToRemove: IngredientWithQuantity) => {
-        onSelectedIngredientsChange(selectedIngredients.filter((ingredient) => ingredient.id !== ingredientToRemove.id))
+    const handleRemove = (productToRemove: ProductWithQuantity) => {
+        onSelectedProductsChange(selectedProducts.filter((product) => product.id !== productToRemove.id))
     }
 
-    const handleSelect = (ingredient: Ingredient) => {
-        const newIngredientWithQuantity: IngredientWithQuantity = {
-            ...ingredient, quantity: 1,
+    const handleSelect = (product: Product) => {
+        const newProductWithQuantity: ProductWithQuantity = {
+            ...product, quantity: 1,
         }
-        onSelectedIngredientsChange([...selectedIngredients, newIngredientWithQuantity])
+        onSelectedProductsChange([...selectedProducts, newProductWithQuantity])
         setSearchQuery("")
         setIsOpen(true)
         inputRef.current?.focus()
     }
 
-    const handleQuantityChange = (ingredientId: number, newQuantity: number) => {
+    const handleQuantityChange = (productId: number, newQuantity: number) => {
         const safeQuantity = Math.max(0, newQuantity)
 
-        const updatedIngredients = selectedIngredients.map((ing) => {
-            if (ing.id === ingredientId) {
-                return {...ing, quantity: safeQuantity}
+        const updatedProducts = selectedProducts.map((p) => {
+            if (p.id === productId) {
+                return {...p, quantity: safeQuantity}
             }
-            return ing
+            return p
         })
 
-        onSelectedIngredientsChange(updatedIngredients)
+        onSelectedProductsChange(updatedProducts)
     }
 
-    const handleIncrement = (ingredientId: number) => {
-        const ingredient = selectedIngredients.find(ing => ing.id === ingredientId)
-        if (ingredient) {
-            handleQuantityChange(ingredientId, ingredient.quantity + 1)
+    const handleIncrement = (productId: number) => {
+        const product = selectedProducts.find(p => p.id === productId)
+        if (product) {
+            handleQuantityChange(productId, product.quantity + 1)
         }
     }
 
-    const handleDecrement = (ingredientId: number) => {
-        const ingredient = selectedIngredients.find(ing => ing.id === ingredientId)
-        if (ingredient) {
-            handleQuantityChange(ingredientId, ingredient.quantity - 1)
+    const handleDecrement = (productId: number) => {
+        const product = selectedProducts.find(p => p.id === productId)
+        if (product) {
+            handleQuantityChange(productId, product.quantity - 1)
         }
     }
 
@@ -124,15 +128,15 @@ export function IngredientsAutocomplete({
         </label>
         <div
             className="flex flex-wrap items-center gap-2 border border-gray-300 rounded-md p-2 w-full focus-within:ring-2 focus-within:ring-blue-500 transition-all">
-            {selectedIngredients.map((ingredient) => (<div key={ingredient.id}
-                                                           className="flex items-center bg-gray-200 text-gray-800 text-sm font-medium px-2 py-1 rounded-full">
-                <span>{ingredient.name}</span>
+            {selectedProducts.map((product) => (<div key={product.id}
+                                                     className="flex items-center bg-gray-200 text-gray-800 text-sm font-medium px-2 py-1 rounded-full">
+                <span>{product.name}</span>
                 <div className="flex items-center space-x-1">
                     <button
                         type="button"
                         className="ml-2 text-gray-6 00 hover:text-gray-800"
-                        onClick={() => handleDecrement(ingredient.id)}
-                        disabled={ingredient.quantity <= 0}
+                        onClick={() => handleDecrement(product.id)}
+                        disabled={product.quantity <= 0}
                     >
                         <Minus size={14}/>
                     </button>
@@ -141,14 +145,14 @@ export function IngredientsAutocomplete({
                         type="number"
                         min="0"
                         className="w-8 appearance-none text-center bg-transparent border-0 p-0 text-gray-800 font-medium focus:ring-0"
-                        value={ingredient.quantity.toString()}
-                        onChange={(e) => handleQuantityChange(ingredient.id, Number.parseInt(e.target.value) || 0)}
+                        value={product.quantity.toString()}
+                        onChange={(e) => handleQuantityChange(product.id, Number.parseInt(e.target.value) || 0)}
                     />
 
                     <button
                         type="button"
                         className="ml-2 text-gray-600 hover:text-gray-800"
-                        onClick={() => handleIncrement(ingredient.id)}
+                        onClick={() => handleIncrement(product.id)}
                     >
                         <Plus size={14}/>
                     </button>
@@ -157,7 +161,7 @@ export function IngredientsAutocomplete({
                 <button
                     type="button"
                     className="ml-2 text-gray-600 hover:text-gray-800"
-                    onClick={() => handleRemove(ingredient)}
+                    onClick={() => handleRemove(product)}
                 >
                     <X size={14}/>
                 </button>
@@ -166,7 +170,7 @@ export function IngredientsAutocomplete({
                 ref={inputRef}
                 id={label}
                 type="text"
-                className="flex-grow bg-transparent outline-none placeholder-gray-400"
+                className="flex-grow bg-transparent outline-none text-gray-900 placeholder-gray-400"
                 value={searchQuery}
                 onChange={(e) => {
                     setSearchQuery(e.target.value)
@@ -182,17 +186,16 @@ export function IngredientsAutocomplete({
         {isOpen && (<div
             className="absolute z-10 w-full mt-1 bg-gray-800 border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
             {isLoading ? (<div className="p-3 text-sm text-gray-300">Cargando
-                ingredientes...</div>) : filteredIngredients.length === 0 ? (
-                <div className="p-3 text-sm text-gray-300">No se encontraron ingredientes.</div>) : (<>
-                {filteredIngredients.map((ingredient, index) => (<div
-                    key={ingredient.id}
+                productos...</div>) : filteredProducts.length === 0 ? (
+                <div className="p-3 text-sm text-gray-300">No se encontraron productos.</div>) : (<>
+                {filteredProducts.map((product, index) => (<div
+                    key={product.id}
                     className={`p-3 cursor-pointer transition-colors ${index === highlightedIndex ? "bg-blue-700 text-white" : "hover:bg-gray-700 hover:text-white"}`}
-                    onClick={() => handleSelect(ingredient)}
+                    onClick={() => handleSelect(product)}
                     onMouseEnter={() => setHighlightedIndex(index)}
-
                 >
-                    <div className="font-medium text-sm text-gray-300">{ingredient.name}</div>
-                    <div className="text-xs text-gray-300 mt-0.5">ID: {ingredient.id}</div>
+                    <div className="font-medium text-sm text-gray-300">{product.name}</div>
+                    <div className="text-xs text-gray-300 mt-0.5">ID: {product.id}</div>
                 </div>))}
             </>)}
         </div>)}

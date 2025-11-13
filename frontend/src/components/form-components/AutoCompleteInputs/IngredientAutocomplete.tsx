@@ -1,35 +1,35 @@
 import type React from "react"
 import {useEffect, useRef, useState} from "react"
 
-import {usePurchasableMenu} from "@/services/PurchasableServices"
-import type {Purchasable} from "@/models/Purchasable"
+import {useIngredientStock} from "@/services/IngredientsServices.ts"
+import type {Ingredient} from "@/models/Ingredient.ts"
 
-interface PurchasableAutocompleteProps {
+interface IngredientAutocompleteProps {
     value: number | null
-    onValueChange: (value: number | null) => void
+    onValueChange: (id: number | null, stock: number | null) => void
     label: string
     placeholder?: string
     showDetails?: boolean
 }
 
-export function PurchasableAutocomplete({
-                                            value,
-                                            onValueChange,
-                                            label,
-                                            placeholder = "Buscar producto...",
-                                            showDetails = true,
-                                        }: PurchasableAutocompleteProps) {
+export function IngredientAutocomplete({
+                                           value,
+                                           onValueChange,
+                                           label,
+                                           placeholder = "Buscar ingrediente...",
+                                           showDetails = true,
+                                       }: IngredientAutocompleteProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const [highlightedIndex, setHighlightedIndex] = useState(0)
     const inputRef = useRef<HTMLInputElement>(null)
     const dropdownRef = useRef<HTMLDivElement>(null)
 
-    const {data: purchasables, isLoading} = usePurchasableMenu()
+    const {data: ingredients, isLoading} = useIngredientStock()
 
-    const selectedPurchasable = purchasables?.find((p) => p.id === value)
+    const selectedIngredient = ingredients?.find((p) => p.id === value)
 
-    const filteredPurchasables = purchasables?.filter((purchasable) => purchasable.name.toLowerCase().includes(searchQuery.toLowerCase()) || purchasable.id.toString().includes(searchQuery),) || []
+    const filteredIngredients = ingredients?.filter((ingredient) => ingredient.name.toLowerCase().includes(searchQuery.toLowerCase()) || ingredient.id.toString().includes(searchQuery),) || []
 
     useEffect(() => {
         if (value === null) {
@@ -64,7 +64,7 @@ export function PurchasableAutocomplete({
         switch (e.key) {
             case "ArrowDown":
                 e.preventDefault()
-                setHighlightedIndex((prev) => (prev < filteredPurchasables.length - 1 ? prev + 1 : prev))
+                setHighlightedIndex((prev) => (prev < filteredIngredients.length - 1 ? prev + 1 : prev))
                 break
             case "ArrowUp":
                 e.preventDefault()
@@ -72,8 +72,8 @@ export function PurchasableAutocomplete({
                 break
             case "Enter":
                 e.preventDefault()
-                if (filteredPurchasables[highlightedIndex]) {
-                    handleSelect(filteredPurchasables[highlightedIndex])
+                if (filteredIngredients[highlightedIndex]) {
+                    handleSelect(filteredIngredients[highlightedIndex])
                 }
                 break
             case "Escape":
@@ -84,7 +84,7 @@ export function PurchasableAutocomplete({
             case "Backspace":
                 if (value !== null) {
                     e.preventDefault()
-                    onValueChange(null)
+                    onValueChange(null, null)
                     setSearchQuery("")
                     inputRef.current?.focus()
                 }
@@ -97,10 +97,10 @@ export function PurchasableAutocomplete({
         setSearchQuery(newQuery)
         setIsOpen(true)
         if (value !== null) {
-            onValueChange(null)
+            onValueChange(null, null)
         }
         if (!newQuery) {
-            onValueChange(null)
+            onValueChange(null, null)
         }
     }
 
@@ -108,8 +108,8 @@ export function PurchasableAutocomplete({
         setIsOpen(true)
     }
 
-    const handleSelect = (purchasable: Purchasable) => {
-        onValueChange(purchasable.id)
+    const handleSelect = (ingredient: Ingredient) => {
+        onValueChange(ingredient.id, ingredient.stock)
         setIsOpen(false)
         inputRef.current?.blur()
     }
@@ -123,8 +123,7 @@ export function PurchasableAutocomplete({
             id={label}
             type="text"
             className="border border-gray-300 rounded-md p-2 w-full text-foreground placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-
-            value={selectedPurchasable && !isOpen ? selectedPurchasable.name : searchQuery}
+            value={selectedIngredient && !isOpen ? selectedIngredient.name : searchQuery}
             onChange={handleInputChange}
             onFocus={handleInputFocus}
             onKeyDown={handleKeyDown}
@@ -134,37 +133,40 @@ export function PurchasableAutocomplete({
 
         {isOpen && (<div
             className="absolute z-10 w-full mt-1 bg-gray-800 border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
-            {isLoading ? (<div className="p-3 text-sm text-gray-300">Cargando combos y
-                productos...</div>) : filteredPurchasables.length === 0 ? (
+            {isLoading ? (<div className="p-3 text-sm text-gray-300">Cargando
+                ingredientes...</div>) : filteredIngredients.length === 0 ? (
                 <div className="p-3 text-sm text-gray-300">No se encontraron
-                    combos ni productos</div>) : (filteredPurchasables.map((purchasable, index) => (<div
-                key={purchasable.id}
+                    ingredientes</div>) : (filteredIngredients.map((ingredient, index) => (<div
+                key={ingredient.id}
                 className={`p-3 cursor-pointer transition-colors ${index === highlightedIndex ? "bg-blue-700 text-white" : "hover:bg-gray-700 hover:text-white"}`}
-                onClick={() => handleSelect(purchasable)}
+                onClick={() => handleSelect(ingredient)}
                 onMouseEnter={() => setHighlightedIndex(index)}
             >
-                <div className="font-medium text-sm text-gray-300">{purchasable.name}</div>
+                <div className="font-medium text-sm text-gray-300">{ingredient.name}</div>
                 <div className="text-xs text-gray-300 mt-0.5">
-                    ID: {purchasable.id} • ${purchasable.price.toFixed(2)} • {purchasable.category}
+                    ID: {ingredient.id} •
+                    Stock: {ingredient.stock} •
+                    Unidad: {ingredient.unit} •
+                    Stock mínimo: {ingredient.minimumStock}
                 </div>
             </div>)))}
         </div>)}
 
-        {showDetails && selectedPurchasable && !isOpen && (
+        {showDetails && selectedIngredient && !isOpen && (
             <div className="mt-2 p-3 bg-card rounded-md border border-border">
-                <div className="text-sm space-y-1">
+                <div className="text-sm s   pace-y-1">
                     <div className="flex justify-between">
-                        <span className="font-medium text-muted-foreground">Precio:</span>
-                        <span className="font-semibold text-foreground">${selectedPurchasable.price.toFixed(2)}</span>
+                        <span className="font-medium text-muted-foreground">Stock:</span>
+                        <span className="font-semibold text-foreground">{selectedIngredient.stock}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="font-medium text-muted-foreground">Categoría:</span>
-                        <span className="text-foreground">{selectedPurchasable.category}</span>
+                        <span className="font-medium text-muted-foreground">Unidad:</span>
+                        <span className="text-foreground">{selectedIngredient.unit}</span>
                     </div>
-                    {selectedPurchasable.description && (<div className="pt-1 border-t border-border mt-2">
-                        <span className="font-medium text-muted-foreground">Descripción:</span>
-                        <p className="text-muted-foreground mt-0.5">{selectedPurchasable.description}</p>
-                    </div>)}
+                    <div className="flex justify-between">
+                        <span className="font-medium text-muted-foreground">Stock mínimo:</span>
+                        <span className="text-foreground">{selectedIngredient.minimumStock}</span>
+                    </div>
                 </div>
             </div>)}
     </div>)

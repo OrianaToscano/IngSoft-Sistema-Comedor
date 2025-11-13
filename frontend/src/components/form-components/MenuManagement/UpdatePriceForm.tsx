@@ -2,7 +2,7 @@ import type React from "react"
 import {useState} from "react"
 
 import {PriceUpdate, PriceUpdateSchema} from "@/models/Purchasable"
-import {PurchasableAutocomplete} from "./PurchasableAutocomplete"
+import {PurchasableAutocomplete} from "../AutoCompleteInputs/PurchasableAutocomplete.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useUpdatePurchasable} from "@/services/PurchasableServices"
 

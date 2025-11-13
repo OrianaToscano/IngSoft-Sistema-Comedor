@@ -13,9 +13,9 @@ export function usePurchasableMenu() {
     });
 }
 
-export function useCategories() {
+export function useCategories(): string[] {
     const purchasablesData = usePurchasableMenu();
-    const categories = purchasablesData.data?.map((item) => item.category);
+    const categories = purchasablesData.data?.map((item) => item.category) || [];
     return [...new Set(categories)];
 }
 

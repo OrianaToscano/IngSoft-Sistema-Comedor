@@ -1,7 +1,7 @@
 import ChangeProfilePhotoForm from "@/components/form-components/ChangeUserPhoto/ChangeUserPhotoForm.tsx"
 import {CommonLayout} from "@/components/CommonLayout/CommonLayout.tsx";
 
-export default function ChangeUserPhotoScreen() {
+export const ChangeUserPhotoScreen = () => {
     return (
         <CommonLayout>
             <div className="flex items-center justify-center min-h-[calc(100vh-16rem)] py-8 px-4">

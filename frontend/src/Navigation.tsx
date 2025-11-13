@@ -13,8 +13,9 @@ import { useToken } from "@/contexts/TokenContext.tsx";
 import { EmployeeManagementScreen } from "@/screens/User/EmployeeManagementScreen.tsx";
 import { StudentOrdersScreen } from "@/screens/Orders/StudentOrdersScreen.tsx";
 import { OrdersManagementScreen } from "@/screens/Orders/OrdersManagementScreen.tsx";
-import {AddFundsScreen} from "@/screens/User/AddFundsScreen.tsx";
-import ChangeUserPhotoScreen from "@/screens/User/ChangeUserPhotoScreen.tsx";
+import { AddFundsScreen} from "@/screens/User/AddFundsScreen.tsx";
+import { ChangeUserPhotoScreen } from "@/screens/User/ChangeUserPhotoScreen.tsx";
+import { PromosManagementScreen } from "@/screens/Promos/PromosManagementScreen.tsx";
 
 export const Navigation = () => {
     const [tokenState] = useToken();
@@ -51,6 +52,9 @@ export const Navigation = () => {
                         </Route>
                         <Route path="/gestionar-empleados">
                             <EmployeeManagementScreen/>
+                        </Route>
+                        <Route path="/gestionar-promos">
+                            <PromosManagementScreen/>
                         </Route>
                         <Route path="/">
                             <MenuScreen/>
