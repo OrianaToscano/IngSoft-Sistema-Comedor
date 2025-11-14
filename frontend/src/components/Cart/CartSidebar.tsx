@@ -1,104 +1,17 @@
 import { X, Trash2 } from "lucide-react"
 import { createPortal } from "react-dom"
-import { useCart, CartItem } from "@/contexts/CartContext"
-import { useFormToasts } from "@/hooks/use-form-toasts"
+import { useCart } from "@/contexts/CartContext"
 import { AmountCounter } from "@/components/ui/AmountCounter"
 import { Button } from "@/components/ui/Button"
-import { OrderCreate, OrderCreateSchema } from "@/models/Order"
-import { getUsernameFromToken } from "@/contexts/TokenContext.tsx"
-import { useCreateOrder } from "@/services/OrderService"
-
-interface Order{
-    purchasables: CartItem[]
-    total: number
-    username: string | null
-}
-
-const validateBusinessRules = (order: Order): string | null => {
-    if (order.total < 0) {
-        return "El precio total de la compra debe ser mayor a 0"
-    }
-    if (order.purchasables.length === 0) {
-        return "Se debe agregar al menos un producto al carrito"
-    }
-    for (const cartItem of order.purchasables) {
-        const quantity = Number(cartItem.quantity);
-        if (isNaN(quantity) || quantity <= 0) {
-            return `La cantidad para el producto "${cartItem.purchasable.name}" debe ser positiva`
-        }
-    }
-    return null
-}
-
-const buildSchema = (order: Order): { payload: OrderCreate | null, errorMessage: string | null } => {
-     const rawPayload = {
-        total: order.total,
-        username: order.username,
-        purchasables: order.purchasables.map(purchasable => ({
-            id: purchasable.purchasable.id,
-            name: purchasable.purchasable.name,
-            amount: purchasable.quantity}))
-    }
-
-    const result = OrderCreateSchema.safeParse(rawPayload)
-    if (result.success) {
-        return {payload: result.data, errorMessage: null}
-    }
-    const first = result.error.issues?.[0]
-    return {payload: null, errorMessage: first?.message ?? "Error de formato de datos"}
-}
+import { useState } from "react"
+import { PaymentMethod } from "@/config/constants/payment-methods"
+import PaymentModal from "@/components/Cart/PaymentModal"
+import PaymentSelector from "@/components/Cart/PaymentSelector"
 
 export const CartSidebar = () => {
-    const { items, removeItem, getTotalPrice, isCartOpen, closeCart, clearCart, removeUnavailableItems } = useCart()
-    const { showBusinessError, showSchemaError, showApiError, showSuccessToast, showErrorToast } = useFormToasts()
-    const create = useCreateOrder()
-
-    const handleSubmitOrder = () => {
-        const username = getUsernameFromToken()
-        const order: Order = { purchasables:items, total:getTotalPrice(), username:username}
-
-        const businessError = validateBusinessRules(order)
-        if (businessError) {
-            showBusinessError(businessError)
-            return
-        }
-
-        const {payload, errorMessage: schemaError} = buildSchema(order)
-        if (schemaError) {
-            showSchemaError(schemaError)
-            return
-        }
-
-        create.mutate(payload!, {
-            onSuccess: () => {
-                closeCart()
-                clearCart()
-                showSuccessToast("Orden enviada con éxito", `La compra fue efectuada`)
-            }, onError: (error) => {
-                closeCart()
-                const apiError = error as {
-                    data?: {
-                        message: string
-                        success: boolean
-                        filteredPurchasables: {id: number, name: string, amount: number}[]
-                    }
-                    status?: number
-                    message: string
-                }
-
-                if( apiError.status !== 409 ){
-                    showApiError(error, "Error al completar orden")
-                    return
-                }
-
-                const unavailablePurchasables = apiError.data?.filteredPurchasables||[]
-                const unavailablePurchasablesNames = unavailablePurchasables.map(i => i.name)
-
-                removeUnavailableItems(unavailablePurchasables)
-                showErrorToast("Falta de stock en ciertos productos", `Los siguientes productos se eliminaron del carrito por falta de stock: ${unavailablePurchasablesNames}. Se actualizó el carrito según el stock disponible`)
-            }
-        })
-    }
+    const { items, removeItem, getTotalPrice, isCartOpen, closeCart } = useCart()
+    const [selectedPayment, setSelectedPayment] = useState<PaymentMethod | null>(null)
+    const [isPromoOpen, setIsPromoOpen] = useState(false)
 
     if (typeof document === "undefined") return null
 
@@ -112,7 +25,6 @@ export const CartSidebar = () => {
                 }`}
             >
                 <div className="flex flex-col h-full">
-
                     <div className="flex items-center justify-between p-4 border-b border-border">
                         <h2 className="text-xl font-bold">Mi Pedido</h2>
                         <button
@@ -149,15 +61,12 @@ export const CartSidebar = () => {
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
                                         </div>
-
-                                        <AmountCounter item={item.purchasable}/>
-
+                                        <AmountCounter item={item.purchasable} />
                                     </div>
                                 ))}
                             </div>
                         )}
                     </div>
-
 
                     {items.length > 0 && (
                         <div className="border-t border-border p-4 space-y-4">
@@ -165,11 +74,27 @@ export const CartSidebar = () => {
                                 <span>Total:</span>
                                 <span className="text-primary">${getTotalPrice().toLocaleString("es-AR")}</span>
                             </div>
-                            <Button className={"w-full"} onClick={handleSubmitOrder}>Enviar Pedido</Button>
+
+                            <div className="space-y-3">
+                                <PaymentSelector value={selectedPayment} onChange={setSelectedPayment} required />
+                                <Button
+                                    className="w-full"
+                                    onClick={() => setIsPromoOpen(true)}
+                                    disabled={!selectedPayment}
+                                >
+                                    Aplicar promociones
+                                </Button>
+                            </div>
                         </div>
                     )}
                 </div>
             </div>
+
+            <PaymentModal
+                isOpen={isPromoOpen}
+                onClose={() => setIsPromoOpen(false)}
+                paymentMethod={selectedPayment ?? PaymentMethod.CASH}
+            />
         </>,
         document.body,
     )

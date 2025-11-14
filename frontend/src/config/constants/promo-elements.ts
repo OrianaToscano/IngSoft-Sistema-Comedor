@@ -20,16 +20,6 @@ export const DiscountTypeLabels: Record<DiscountType, string> = {
     [DiscountType.FIXED]: "Fijo",
 }
 
-export enum PaymentMethod {
-    FIUBA_CREDITS = "FIUBA_CREDITS",
-    CASH = "CASH",
-}
-
-export const PaymentMethodLabels: Record<PaymentMethod, string> = {
-    [PaymentMethod.FIUBA_CREDITS]: "Fiuba Créditos",
-    [PaymentMethod.CASH]: "Efectivo",
-}
-
 export enum WeekDay {
     MON = "MONDAY",
     TUE = "TUESDAY",

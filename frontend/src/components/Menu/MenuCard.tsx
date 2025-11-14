@@ -1,9 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card"
-import { Badge } from "@/components/ui/Badge"
-import { AmountCounter } from "@/components/ui/AmountCounter"
-import { Button } from "@/components/ui/Button"
-import type { Purchasable } from "@/models/Purchasable"
-import { useCart } from "@/contexts/CartContext"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card.tsx"
+import { Badge } from "@/components/ui/Badge.tsx"
+import { AmountCounter } from "@/components/ui/AmountCounter.tsx"
+import { Button } from "@/components/ui/Button.tsx"
+import type { Purchasable } from "@/models/Purchasable.ts"
+import { useCart } from "@/contexts/CartContext.tsx"
 import {useToken} from "@/contexts/TokenContext.tsx"
 
 

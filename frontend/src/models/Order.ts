@@ -13,7 +13,6 @@ export const OrderCreateSchema = z.object({
         }),
     ),
     total: z.number(),
-    username: z.string()
 });
 
 export type OrderCreate = z.infer<typeof OrderCreateSchema>;

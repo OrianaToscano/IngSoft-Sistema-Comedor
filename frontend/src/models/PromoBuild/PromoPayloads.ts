@@ -1,5 +1,6 @@
-import {PromoType, Operator, DiscountType, PaymentMethod, WeekDay, OperatorLabels, PaymentMethodLabels, WeekDayLabels,} from "@/config/constants/promo-elements.ts"
+import {PromoType, Operator, DiscountType, WeekDay, OperatorLabels, WeekDayLabels,} from "@/config/constants/promo-elements.ts"
 import {UserRole, UserRoleLabels} from "@/config/constants/roles.ts";
+import {PaymentMethod, PaymentMethodLabels} from "@/config/constants/payment-methods.ts";
 
 export abstract class BasePromoPayload {
     abstract type: PromoType

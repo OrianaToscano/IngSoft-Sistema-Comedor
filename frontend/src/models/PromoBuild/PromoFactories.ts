@@ -1,10 +1,11 @@
-import {Operator, DiscountType, PaymentMethod, WeekDay } from "@/config/constants/promo-elements.ts"
+import {Operator, DiscountType, WeekDay } from "@/config/constants/promo-elements.ts"
 import {BasePromoPayload, BuyPurchasablePayload, BuyCategoryPayload, SpendsTotalPricePayload,
         UserRolePayload, DayPayload, PaymentMethodPayload, UserMailPayload, AddPurchasablePayload,
         TotalDiscountPayload, PurchasableDiscountPayload, CategoryDiscountPayload,} from "@/models/PromoBuild/PromoPayloads"
 
 import { PromoConditionType, PromoActionType, PromoButtonType } from "@/config/constants/promo-elements.ts";
 import {UserRole} from "@/config/constants/roles.ts";
+import {PaymentMethod} from "@/config/constants/payment-methods.ts";
 
 export type TempValues = Record<string, string | number | null | undefined>;
 export type FactoryFn = (v: TempValues) => BasePromoPayload;

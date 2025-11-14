@@ -1,6 +1,7 @@
-import { OperatorLabels, DiscountTypeLabels, PaymentMethodLabels, WeekDayLabels } from "@/config/constants/promo-elements.ts"
+import { OperatorLabels, DiscountTypeLabels, WeekDayLabels } from "@/config/constants/promo-elements.ts"
 import { UserRoleLabels } from "@/config/constants/roles.ts";
 import { PromoConditionType, PromoActionType, PromoButtonType } from "@/config/constants/promo-elements.ts";
+import {PaymentMethodLabels} from "@/config/constants/payment-methods.ts";
 
 export type FieldType = "input" | "select" | "autocomplete";
 

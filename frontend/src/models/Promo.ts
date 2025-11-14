@@ -1,6 +1,9 @@
-import { z } from "zod";
-import { Operator, DiscountType, PaymentMethod, WeekDay } from "@/config/constants/promo-elements.ts";
-import { UserRole } from "@/config/constants/roles.ts";
+import {z} from "zod";
+import {DiscountType, Operator, WeekDay} from "@/config/constants/promo-elements.ts";
+import {UserRole} from "@/config/constants/roles.ts";
+import {PaymentMethod} from "@/config/constants/payment-methods.ts";
+import {OrderCreateSchema} from "@/models/Order.ts";
+import {PurchasableSchema} from "@/models/Purchasable.ts";
 
 
 export const BuyCategoryConditionSchema = z.object({
@@ -100,6 +103,7 @@ export const PromoSchema = z.object({
     actions: z.array(ActionSchema),
     active: z.boolean().optional(),
 });
+export type Promo = z.infer<typeof PromoSchema>;
 
 export const PromoInputSchema = z.object({
     name: z.string().min(1, "El nombre es obligatorio"),
@@ -107,23 +111,36 @@ export const PromoInputSchema = z.object({
     conditions: z.array(ConditionSchema).min(1, "Debe tener al menos una condición"),
     actions: z.array(ActionSchema).min(1, "Debe tener al menos una acción"),
 });
-
-export type BuyCategoryCondition = z.infer<typeof BuyCategoryConditionSchema>;
-export type BuyPurchasableCondition = z.infer<typeof BuyPurchasableConditionSchema>;
-export type SpendsTotalPriceCondition = z.infer<typeof SpendsTotalPriceConditionSchema>;
-export type UserRoleCondition = z.infer<typeof UserRoleConditionSchema>;
-export type DayCondition = z.infer<typeof DayConditionSchema>;
-export type PaymentMethodCondition = z.infer<typeof PaymentMethodConditionSchema>;
-export type UserMailCondition = z.infer<typeof UserMailConditionSchema>;
-
-export type Condition = z.infer<typeof ConditionSchema>;
-
-export type AddPurchasableAction = z.infer<typeof AddPurchasableActionSchema>;
-export type TotalDiscountAction = z.infer<typeof TotalDiscountActionSchema>;
-export type PurchasableDiscountAction = z.infer<typeof PurchasableDiscountActionSchema>;
-export type CategoryDiscountAction = z.infer<typeof CategoryDiscountActionSchema>;
-
-export type Action = z.infer<typeof ActionSchema>;
-
-export type Promo = z.infer<typeof PromoSchema>;
 export type PromoInput = z.infer<typeof PromoInputSchema>;
+
+export const PromoShowSchema = z.object({
+    id: z.number().int().positive(),
+    name: z.string().min(1),
+    description: z.string().min(1),
+    active: z.boolean()
+});
+export type PromoShow = z.infer<typeof PromoShowSchema>;
+
+export const OrderItemComparisonSchema = z.object ({
+    purchasableDTO: PurchasableSchema,
+    currentAmount: z.number(),
+    originalAmount: z.number(),
+    currentTotalPrice: z.number(),
+    originalTotalPrice: z.number()
+});
+
+export const OrderComparisonSchema = z.object ({
+    newOrder: OrderCreateSchema,
+    newTotal: z.number(),
+    oldTotal: z.number(),
+    items: z.array(OrderItemComparisonSchema)
+});
+export type OrderComparison = z.infer<typeof OrderComparisonSchema>
+
+
+export const PromoApplySchema = z.object ({
+    order: OrderCreateSchema,
+    paymentMethod: z.string(),
+    promoIds: z.number().array()
+})
+export type PromoApply = z.infer<typeof PromoApplySchema>
