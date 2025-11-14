@@ -12,6 +12,7 @@ import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.AndCondition;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewBuilder;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItem;
@@ -21,9 +22,11 @@ import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
 import ar.uba.fi.ingsoft1.buffet.user.UserService;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
 import jakarta.transaction.Transactional;
+import lombok.NonNull;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,8 +53,32 @@ public class PromoService {
     }
 
     @Transactional
+    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data) {
+        List<PromoShowDTO> applicablePromos = new ArrayList<PromoShowDTO>();
+
+        OrderPreview order = buildPreviewFrom(data);
+        List<Promo> promos = getAllActivePromos();
+
+        for (Promo promo : promos) {
+            if (promo.evaluate(order)) {
+                PromoShowDTO dto = new PromoShowDTO(promo);
+                applicablePromos.add(dto);
+            }
+        }
+
+        return applicablePromos;
+    }
+
+    private List<Promo> getAllActivePromos() {
+        return promoRepository.findAll()
+                .stream()
+                .filter(Promo::isActive)
+                .toList();
+    }
+
+    @Transactional
     public OrderComparisonDTO applyPromos(PromoApplyDTO dto) {
-        OrderPreview order = buildPreviewFrom(dto);
+        OrderPreview order = buildPreviewFrom(dto.order());
 
         for (Long promoId : dto.promoIds()) {
             Promo promo = getPromoById(promoId);
@@ -64,8 +91,7 @@ public class PromoService {
         return new OrderComparisonDTO(order);
     }
 
-    private OrderPreview buildPreviewFrom(PromoApplyDTO dto) {
-        OrderCreateDTO order = dto.order();
+    private OrderPreview buildPreviewFrom(OrderCreateDTO dto) {
 
         OrderPreviewBuilder previewBuilder = new OrderPreviewBuilder();
 
@@ -73,17 +99,17 @@ public class PromoService {
                 .stream()
                 .collect(Collectors.toMap(PurchasableDTO::id, Function.identity()));
 
-        for (PurchasableItem purchasableItem : order.purchasables()) {
+        for (PurchasableItem purchasableItem : dto.purchasables()) {
             PurchasableDTO purchasableDTO = allPurchasablesById.get(purchasableItem.id());
             Float price = purchasableDTO.price();
 
             previewBuilder.addItem(new OrderPreviewItem(purchasableItem, price));
         }
 
-        UserDTO userDTO = getUserByUsername(order.username());
+        UserDTO userDTO = getUserByUsername(dto.username());
 
         return previewBuilder
-                .setOrder(order)
+                .setOrder(dto)
                 .setMail(userDTO.email())
                 .setRole(userDTO.role())
                 .setPurchasables(allPurchasablesById)

@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
 import io.swagger.v3.core.util.Json;
 import jakarta.validation.Valid;
 import lombok.NonNull;
@@ -15,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/promos")
@@ -50,6 +53,16 @@ public class PromoRestController {
         OrderComparisonDTO order = promoService.applyPromos(data);
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(order);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/applicables")
+    public ResponseEntity<JsonResponse> getApplicablePromos(
+            @NonNull @RequestBody OrderCreateDTO data
+    ) {
+        List<PromoShowDTO> promosApplicables = promoService.getApplicablePromos(data);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promosApplicables);
         return ResponseEntity.ok(response);
     }
 }
