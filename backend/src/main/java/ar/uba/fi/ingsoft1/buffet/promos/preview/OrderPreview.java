@@ -23,7 +23,6 @@ public class OrderPreview {
     public OrderPreview(OrderCreateDTO order, Map<Long, PurchasableDTO> purchasablesById, List<OrderPreviewItem> items) {
         this.total = order.total();
         this.originalTotal = order.total();
-        this.username = order.username();
         this.purchasablesById = purchasablesById;
         this.items = items;
     }
@@ -34,7 +33,7 @@ public class OrderPreview {
                 .map(OrderPreviewItem::toPurchasableItem)
                 .toList();
 
-        return new OrderCreateDTO(purchasableItems, total, username);
+        return new OrderCreateDTO(purchasableItems, total);
     }
 
     public List<OrderPreviewItem> getItems() {
@@ -116,5 +115,13 @@ public class OrderPreview {
 
     public Float getOriginalTotal() {
         return originalTotal;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getUsername() {
+        return username;
     }
 }

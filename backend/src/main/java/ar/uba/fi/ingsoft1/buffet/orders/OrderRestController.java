@@ -32,7 +32,8 @@ public class OrderRestController {
             @NonNull @RequestBody OrderCreateDTO data
     ) {
         try {
-            return createOrder(data);
+            String username = getUsernameFromContext();
+            return createOrder(data, username);
         } catch (NotEnoughCreditException e) {
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Balance is not enoguh to pay order");
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
@@ -90,8 +91,8 @@ public class OrderRestController {
         return ResponseEntity.ok(response);
     }
 
-    private ResponseEntity<JsonResponse> createOrder(OrderCreateDTO data) {
-        OrderCreationResult result = orderService.createOrder(data);
+    private ResponseEntity<JsonResponse> createOrder(OrderCreateDTO data, String username) {
+        OrderCreationResult result = orderService.createOrder(data, username);
 
         if (result.failed()) {
             return badCreationResponse(result.message(), result.filteredPurchasables());

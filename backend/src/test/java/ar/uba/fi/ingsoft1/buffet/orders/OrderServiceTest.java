@@ -87,8 +87,7 @@ public class OrderServiceTest {
 
         testOrderCreateDTO = new OrderCreateDTO(
                 testPurchasableItems,
-                TEST_TOTAL,
-                TEST_USERNAME
+                TEST_TOTAL
         );
         testPurchasable = new Product(TEST_PURCHASABLE_NAME, "Test Description", "Test Category", 50.0f,
                 Map.of(TEST_INGREDIENT_ID, 5));
@@ -169,7 +168,7 @@ public class OrderServiceTest {
         // enough stock
         when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT);
 
-        orderService.createOrder(testOrderCreateDTO);
+        orderService.createOrder(testOrderCreateDTO, TEST_USERNAME);
 
         verify(orderRepository).save(any(Order.class));
         verify(ingredientRepository).findAllById(any(Set.class));
@@ -182,7 +181,7 @@ public class OrderServiceTest {
         // not enough stock
         when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT - 1);
 
-        orderService.createOrder(testOrderCreateDTO);
+        orderService.createOrder(testOrderCreateDTO, TEST_USERNAME);
 
         verify(orderRepository, never()).save(any(Order.class));
         verify(orderPurchasablesRepository, never()).save(any(OrderPurchasable.class));
@@ -387,7 +386,7 @@ public class OrderServiceTest {
     void testCreateOrderNotEnoughCredit() {
         testUser.setCredit(TEST_TOTAL * 0);
 
-        assertThrows(NotEnoughCreditException.class, () -> orderService.createOrder(testOrderCreateDTO));
+        assertThrows(NotEnoughCreditException.class, () -> orderService.createOrder(testOrderCreateDTO, TEST_USERNAME));
 
         verify(orderRepository, never()).save(any(Order.class));
         verify(orderPurchasablesRepository, never()).save(any(OrderPurchasable.class));

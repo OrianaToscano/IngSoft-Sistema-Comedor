@@ -49,9 +49,9 @@ public class OrderService {
     }
 
     @Transactional
-    public OrderCreationResult createOrder(OrderCreateDTO data) {
+    public OrderCreationResult createOrder(OrderCreateDTO data, String username) {
         try {
-            saveOrder(data);
+            saveOrder(data, username);
         } catch (NotEnoughStockException e) {
             List<PurchasableItem> filtered = stockService.getPurchasablesWithNotEnoughIngredients(data.purchasables());
             return OrderCreationResult.createFailure(e.getMessage(), filtered);
@@ -107,10 +107,10 @@ public class OrderService {
         userRepository.save(user);
     }
 
-    private void saveOrder(OrderCreateDTO data) {
+    private void saveOrder(OrderCreateDTO data, String username) {
         stockService.validateThereIsEnoughStock(data.purchasables());
 
-        User user = userRepository.findByUsername(data.username())
+        User user = userRepository.findByUsername(username)
                 .orElseThrow();
 
         if (user.getCredit() < data.total()) {

@@ -33,7 +33,6 @@ public class OrderPreviewBuilder {
 
     public OrderPreviewBuilder setOrder(OrderCreateDTO order) {
         this.order = order;
-        this.username = order.username();
         return this;
     }
 
@@ -62,6 +61,11 @@ public class OrderPreviewBuilder {
 
     public OrderPreviewBuilder setPurchasables(Map<Long, PurchasableDTO> purchasablesById) {
         this.purchasablesById = purchasablesById;
+        return this;
+    }
+
+    public OrderPreviewBuilder setUsername(String username) {
+        this.username = username;
         return this;
     }
 }

@@ -2,61 +2,43 @@ package ar.uba.fi.ingsoft1.buffet.promos;
 
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
-import ar.uba.fi.ingsoft1.buffet.promos.actions.ActionDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.actions.ActionMapper;
-import ar.uba.fi.ingsoft1.buffet.promos.actions.types.AndAction;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
-import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionMapper;
-import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.AndCondition;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ActionFactory;
+import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ConditionFactory;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
-import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewBuilder;
-import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItem;
-import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableService;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
-import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
-import ar.uba.fi.ingsoft1.buffet.user.UserService;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.OrderPreviewFactory;
 import jakarta.transaction.Transactional;
-import lombok.NonNull;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class PromoService {
 
     private final PromoRepository promoRepository;
-    private final ConditionMapper conditionMapper;
-    private final ActionMapper actionMapper;
-    // TODO verificar si conviene que sea el repository en lugar del service por tema de dependencia
-    // O quizas conviene modularizar esta lógica en components
-    private final PurchasableService purchasableService;
-    private final UserService userService;
+    private final ConditionFactory conditionFactory;
+    private final ActionFactory actionFactory;
+    private final OrderPreviewFactory orderPreviewFactory;
 
-    public PromoService(PromoRepository promoRepository, ConditionMapper conditionMapper, ActionMapper actionMapper, PurchasableService purchasableService, UserService userService) {
+    public PromoService(PromoRepository promoRepository, OrderPreviewFactory orderPreviewFactory, ConditionFactory conditionFactory, ActionFactory actionFactory) {
         this.promoRepository = promoRepository;
-        this.conditionMapper = conditionMapper;
-        this.actionMapper = actionMapper;
-        this.purchasableService = purchasableService;
-        this.userService = userService;
+        this.orderPreviewFactory = orderPreviewFactory;
+        this.conditionFactory = conditionFactory;
+        this.actionFactory = actionFactory;
     }
 
     @Transactional
-    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data) {
+    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data, String username) {
         List<PromoShowDTO> applicablePromos = new ArrayList<PromoShowDTO>();
 
-        OrderPreview order = buildPreviewFrom(data);
+        OrderPreview order = orderPreviewFactory.createFrom(data, username);
         List<Promo> promos = getAllActivePromos();
 
         for (Promo promo : promos) {
@@ -65,7 +47,6 @@ public class PromoService {
                 applicablePromos.add(dto);
             }
         }
-
         return applicablePromos;
     }
 
@@ -77,8 +58,8 @@ public class PromoService {
     }
 
     @Transactional
-    public OrderComparisonDTO applyPromos(PromoApplyDTO dto) {
-        OrderPreview order = buildPreviewFrom(dto.order());
+    public OrderComparisonDTO applyPromos(PromoApplyDTO dto, String username) {
+        OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username);
 
         for (Long promoId : dto.promoIds()) {
             Promo promo = getPromoById(promoId);
@@ -87,43 +68,7 @@ public class PromoService {
                 promo.apply(order);
             }
         }
-
         return new OrderComparisonDTO(order);
-    }
-
-    private OrderPreview buildPreviewFrom(OrderCreateDTO dto) {
-
-        OrderPreviewBuilder previewBuilder = new OrderPreviewBuilder();
-
-        Map<Long, PurchasableDTO> allPurchasablesById = purchasableService.getPurchasables()
-                .stream()
-                .collect(Collectors.toMap(PurchasableDTO::id, Function.identity()));
-
-        for (PurchasableItem purchasableItem : dto.purchasables()) {
-            PurchasableDTO purchasableDTO = allPurchasablesById.get(purchasableItem.id());
-            Float price = purchasableDTO.price();
-
-            previewBuilder.addItem(new OrderPreviewItem(purchasableItem, price));
-        }
-
-        UserDTO userDTO = getUserByUsername(dto.username());
-
-        return previewBuilder
-                .setOrder(dto)
-                .setMail(userDTO.email())
-                .setRole(userDTO.role())
-                .setPurchasables(allPurchasablesById)
-                .build();
-    }
-
-    private UserDTO getUserByUsername(String username) {
-        Optional<UserDTO> maybeUser = userService.getUserByUsername(username);
-
-        if (maybeUser.isEmpty()) {
-            throw new OpenApiResourceNotFoundException("Invalid Username for order");
-        }
-
-        return maybeUser.get();
     }
 
     private Promo getPromoById(Long promoId) {
@@ -132,7 +77,6 @@ public class PromoService {
         if (cannotFindPromo(maybePromo)) {
             return null;
         }
-
         return maybePromo.get();
     }
 
@@ -142,63 +86,21 @@ public class PromoService {
 
     @Transactional
     public void createPromo(PromoCreateDTO data) {
-
         Promo promo = new Promo(data.name(), data.description());
 
-        Condition rootCondition = buildBinaryAndConditionTree(data.conditions());
+        Condition rootCondition = conditionFactory.buildConditions(data.conditions());
         promo.setCondition(rootCondition);
-
-        Action rootAction = buildBinaryAndActionTree(data.actions());
+        Action rootAction = actionFactory.buildActions(data.actions());
         promo.setAction(rootAction);
 
         promoRepository.save(promo);
     }
 
-    private Condition buildBinaryAndConditionTree(List<ConditionDTO> conditions) {
-        if (conditions == null || conditions.isEmpty()) return null;
-        if (conditions.size() == 1) {
-            return conditionMapper.toEntity(conditions.get(0));
-        }
-
-        Condition accumulator = conditionMapper.toEntity(conditions.get(0));
-
-        // generates AND(AND(cond[0], cond[1]), cond[2]) and so on
-        for (int i = 1; i < conditions.size(); i++) {
-            Condition next = conditionMapper.toEntity(conditions.get(i));
-            AndCondition and = new AndCondition();
-            and.setLeft(accumulator);
-            and.setRight(next);
-            accumulator = and;
-        }
-        return accumulator;
-    }
-
-    private Action buildBinaryAndActionTree(List<ActionDTO> actions) {
-        if (actions == null || actions.isEmpty()) return null;
-        if (actions.size() == 1) {
-            return actionMapper.toEntity(actions.get(0));
-        }
-
-        Action accumulator = actionMapper.toEntity(actions.get(0));
-
-        // generates AND(AND(action[0], action[1]), action[2]) and so on
-        for (int i = 1; i < actions.size(); i++) {
-            Action next = actionMapper.toEntity(actions.get(i));
-            AndAction and = new AndAction();
-            and.setLeft(accumulator);
-            and.setRight(next);
-            accumulator = and;
-        }
-        return accumulator;
-    }
-
     @Transactional
     public void deletePromo(Long promoId) {
-
         if (!promoExists(promoId)) {
             throw new OpenApiResourceNotFoundException("Promo not found");
         }
-
         logicallyDeletePromo(promoId);
     }
 

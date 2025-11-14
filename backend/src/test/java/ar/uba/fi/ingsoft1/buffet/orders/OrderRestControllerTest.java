@@ -1,5 +1,4 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
-
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
@@ -75,8 +74,9 @@ public class OrderRestControllerTest {
     @Test
     @WithMockUser(roles = {"USER"})
     void testMakeNewOrderSuccess() throws Exception {
+        jwtSetUpUser(TEST_USERNAME);
         OrderCreationResult successResult = OrderCreationResult.createSuccess();
-        when(orderService.createOrder(any(OrderCreateDTO.class))).thenReturn(successResult);
+        when(orderService.createOrder(any(OrderCreateDTO.class), eq(TEST_USERNAME))).thenReturn(successResult);
 
         String body = generatePostOrderBody();
 
@@ -92,7 +92,7 @@ public class OrderRestControllerTest {
         OrderUserDTO orderUserDTO = new OrderUserDTO(TEST_USERNAME, TEST_NAME, TEST_SURNAME);
 
         OrderDTO orderDTO1 = new OrderDTO(TEST_ORDER_ID, OrderStatus.PENDING, orderUserDTO, null, TEST_TOTAL, null, null, List.of());
-        OrderDTO orderDTO2 = new OrderDTO(TEST_ORDER_ID + 1, OrderStatus.PREPARING, orderUserDTO, null, TEST_TOTAL*2, null, null, List.of());
+        OrderDTO orderDTO2 = new OrderDTO(TEST_ORDER_ID + 1, OrderStatus.PREPARING, orderUserDTO, null, TEST_TOTAL * 2, null, null, List.of());
 
         when(orderService.getOrders(TEST_EMPLOYEE, OrderStatus.PENDING)).thenReturn(List.of(orderDTO1));
         when(orderService.getOrderById(TEST_ORDER_ID)).thenReturn(orderDTO1);
@@ -100,10 +100,11 @@ public class OrderRestControllerTest {
     }
 
     @Test
-    @WithMockUser(roles = {"USER"})
+    @WithMockUser(username = TEST_USERNAME, roles = {"USER"})
     void testMakeNewOrderNotEnoughStock() throws Exception {
+        jwtSetUpUser(TEST_USERNAME);
         OrderCreationResult failureResult = OrderCreationResult.createFailure("Not enough stock", testPurchasableItems);
-        when(orderService.createOrder(any(OrderCreateDTO.class))).thenReturn(failureResult);
+        when(orderService.createOrder(any(OrderCreateDTO.class), eq(TEST_USERNAME))).thenReturn(failureResult);
 
         String body = generatePostOrderBody();
 
