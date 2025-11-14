@@ -1,0 +1,55 @@
+package ar.uba.fi.ingsoft1.buffet.promos;
+
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.orders.Order;
+import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
+import io.swagger.v3.core.util.Json;
+import jakarta.validation.Valid;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/promos")
+@RequiredArgsConstructor
+public class PromoRestController {
+
+    private final PromoService promoService;
+
+    @PostMapping
+    public ResponseEntity<JsonResponse> createPromo(
+            @Valid @RequestBody PromoCreateDTO data
+            ) {
+        promoService.createPromo(data);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo created successfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/{promoId}")
+    public ResponseEntity<JsonResponse> deletePromo(
+            @PathVariable long promoId
+    ) {
+        promoService.deletePromo(promoId);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo deleted successfully");
+        return ResponseEntity.ok().body(response);
+    }
+
+    @PutMapping
+    public ResponseEntity<JsonResponse> applyPromo(
+            @NonNull @RequestBody PromoApplyDTO data
+    ) {
+        OrderComparisonDTO order = promoService.applyPromos(data);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(order);
+        return ResponseEntity.ok(response);
+    }
+}
