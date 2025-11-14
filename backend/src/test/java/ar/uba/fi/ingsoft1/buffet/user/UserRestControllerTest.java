@@ -1,9 +1,11 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
+import ar.uba.fi.ingsoft1.buffet.common.mail.EmailService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.config.security.WithMockJwtUser;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
+import ar.uba.fi.ingsoft1.buffet.user.verification.VerificationCodeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -51,6 +53,11 @@ public class UserRestControllerTest {
     @MockitoBean
     private UserService userService;
 
+    @MockitoBean
+    private VerificationCodeService verificationCodeService;
+
+    @MockitoBean
+    private EmailService emailService;
 
     void mockServices() {
         when(userService.createUser(makeUserCreateDTO()))

@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.config;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import jakarta.mail.MessagingException;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -51,5 +52,11 @@ public class GlobalControllerExceptionHandler {
     public ResponseEntity<JsonResponse> handleIllegalStateException(IllegalStateException ex) {
         JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(MessagingException.class)
+    public ResponseEntity<JsonResponse> handleMessagingException() {
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("An error ocurred while sending the email. Please try again later.");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }
