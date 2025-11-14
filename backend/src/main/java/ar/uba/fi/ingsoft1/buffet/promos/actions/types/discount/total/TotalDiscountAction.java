@@ -14,7 +14,8 @@ public class TotalDiscountAction extends Action {
 
     public TotalDiscountAction(TotalDiscountActionDTO dto) {
         discountType = DiscountTypes.valueOf(dto.getDiscountType());
-        discountValue = Math.abs(dto.getDiscountValue()) % 101;
+        if (discountType.equals(DiscountTypes.FIXED)) { discountValue = Math.abs(dto.getDiscountValue()); }
+        else { discountValue = Math.abs(dto.getDiscountValue()) % 101; }
     }
 
     @Override
@@ -30,8 +31,8 @@ public class TotalDiscountAction extends Action {
     }
 
     private void applyPercentage(OrderPreview orderPreview) {
-        float currenttotal = orderPreview.getTotal();
-        float newTotal = (currenttotal/100) * discountValue;
+        float currentTotal = orderPreview.getTotal();
+        float newTotal = currentTotal - (currentTotal/100) * discountValue;
 
         orderPreview.setTotal(newTotal);
     }

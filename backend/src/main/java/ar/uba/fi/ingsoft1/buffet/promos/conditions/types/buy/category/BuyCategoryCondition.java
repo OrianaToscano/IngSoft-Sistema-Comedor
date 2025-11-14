@@ -42,7 +42,7 @@ public class BuyCategoryCondition extends Condition {
     public BuyCategoryCondition(BuyCategoryConditionDTO dto) {
         category = dto.getCategory();
         operator = QuantityOperator.valueOf(dto.getOperator());
-        amount = Math.abs(dto.getAmount());
-        spends = Math.abs(dto.getSpends());
+        if (dto.getAmount() != null) { amount = Math.abs(dto.getAmount()); }
+        if (dto.getSpends() != null) { spends = Math.abs(dto.getSpends()); }
     }
 }
