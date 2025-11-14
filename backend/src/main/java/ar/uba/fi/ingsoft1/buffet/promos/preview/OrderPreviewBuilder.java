@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,9 @@ public class OrderPreviewBuilder {
         return orderPreview;
     }
 
-    public OrderPreviewBuilder() {}
+    public OrderPreviewBuilder() {
+        this.items = new ArrayList<OrderPreviewItem>();
+    }
 
     public OrderPreviewBuilder setOrder(OrderCreateDTO order) {
         this.order = order;

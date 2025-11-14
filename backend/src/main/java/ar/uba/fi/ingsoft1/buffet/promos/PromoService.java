@@ -85,8 +85,7 @@ public class PromoService {
         return previewBuilder
                 .setOrder(order)
                 .setMail(userDTO.email())
-                // recorto el rol para que sea USER y no ROLE_USER
-                .setRole(userDTO.role().substring(5))
+                .setRole(userDTO.role())
                 .setPurchasables(allPurchasablesById)
                 .build();
     }

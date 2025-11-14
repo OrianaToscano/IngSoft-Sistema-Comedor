@@ -4,8 +4,10 @@ import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.DiscountTypes;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 import jakarta.persistence.Entity;
+import lombok.NoArgsConstructor;
 
 @Entity
+@NoArgsConstructor
 public class TotalDiscountAction extends Action {
     private DiscountTypes discountType;
     private Integer discountValue;

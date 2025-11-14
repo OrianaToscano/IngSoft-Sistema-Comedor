@@ -3,7 +3,11 @@ package ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.category;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.QuantityOperator;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+import jakarta.persistence.Entity;
+import lombok.NoArgsConstructor;
 
+@Entity
+@NoArgsConstructor
 public class BuyCategoryCondition extends Condition {
     private String category;
     private QuantityOperator operator;
