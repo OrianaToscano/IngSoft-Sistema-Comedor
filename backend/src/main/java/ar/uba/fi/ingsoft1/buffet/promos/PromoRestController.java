@@ -71,6 +71,17 @@ public class PromoRestController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping
+    public ResponseEntity<JsonResponse> getPromos() {
+
+        String username = getUsernameFromContext();
+
+        List<PromoShowDTO> promos = promoService.getPromos(username);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);
+        return ResponseEntity.ok(response);
+    }
+
     private String getUsernameFromContext() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         JwtUserDetails details = (JwtUserDetails) authentication.getPrincipal();

@@ -3,10 +3,24 @@ package ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.purchasable;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionDTO;
 
 public class BuyPurchasableConditionDTO extends ConditionDTO {
-    private Integer purchasableId;
+    private Long purchasableId;
     private String operator;
     private Integer amount;
-    private Integer spends;
+    private Float spends;
 
-    // getters y setters
+    public Long getPurchasableId() {
+        return purchasableId;
+    }
+
+    public String getOperator() {
+        return operator;
+    }
+
+    public Integer getAmount() {
+        return amount;
+    }
+
+    public Float getSpends() {
+        return spends;
+    }
 }

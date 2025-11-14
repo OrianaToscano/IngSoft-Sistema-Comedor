@@ -54,8 +54,8 @@ public class Promo implements Evaluable, Applicable {
         return active;
     }
 
-    public void logicallyDelete() {
-        this.active = false;
+    public void switchActive() {
+        this.active = !active;
     }
 
     public void setCondition(Condition condition) {

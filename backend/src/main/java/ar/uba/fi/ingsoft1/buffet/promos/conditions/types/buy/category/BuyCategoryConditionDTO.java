@@ -6,7 +6,7 @@ public class BuyCategoryConditionDTO extends ConditionDTO {
     private String category;
     private String operator;
     private Integer amount;
-    private Integer spends;
+    private Float spends;
 
     public String getCategory() {
         return this.category;
@@ -20,7 +20,7 @@ public class BuyCategoryConditionDTO extends ConditionDTO {
         return amount;
     }
 
-    public Integer getSpends() {
+    public Float getSpends() {
         return spends;
     }
 }

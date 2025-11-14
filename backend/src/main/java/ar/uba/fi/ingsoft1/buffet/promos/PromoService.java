@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.promos;
 
+import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
@@ -26,12 +27,14 @@ public class PromoService {
     private final ConditionFactory conditionFactory;
     private final ActionFactory actionFactory;
     private final OrderPreviewFactory orderPreviewFactory;
+    private final AuthValidator authValidator;
 
-    public PromoService(PromoRepository promoRepository, OrderPreviewFactory orderPreviewFactory, ConditionFactory conditionFactory, ActionFactory actionFactory) {
+    public PromoService(PromoRepository promoRepository, OrderPreviewFactory orderPreviewFactory, ConditionFactory conditionFactory, ActionFactory actionFactory, AuthValidator authValidator) {
         this.promoRepository = promoRepository;
         this.orderPreviewFactory = orderPreviewFactory;
         this.conditionFactory = conditionFactory;
         this.actionFactory = actionFactory;
+        this.authValidator = authValidator;
     }
 
     @Transactional
@@ -101,21 +104,35 @@ public class PromoService {
         if (!promoExists(promoId)) {
             throw new OpenApiResourceNotFoundException("Promo not found");
         }
-        logicallyDeletePromo(promoId);
+        activateOrDeactivatePromo(promoId);
     }
 
     private boolean promoExists(Long promoId) {
         Optional<Promo> maybePromo = promoRepository.findById(promoId);
 
-        return maybePromo.isPresent() && maybePromo.get().isActive();
+        return maybePromo.isPresent();
     }
 
-    private void logicallyDeletePromo(Long promoId) {
+    private void activateOrDeactivatePromo(Long promoId) {
         promoRepository.findById(promoId)
                 .map(promo -> {
-                    promo.logicallyDelete();
+                    promo.switchActive();
                     return promo;
                 })
                 .map(promoRepository::save);
     }
+
+    public List<PromoShowDTO> getPromos(String username) {
+        String role = authValidator.getRole(username);
+
+        if (role.equals(SecurityConfig.ADMIN_ROLE)) {
+            return promoRepository.findAll().stream()
+                    .map(PromoShowDTO::new)
+                    .toList();
+        }
+        return getAllActivePromos().stream()
+                .map(PromoShowDTO::new)
+                .toList();
+    }
+
 }

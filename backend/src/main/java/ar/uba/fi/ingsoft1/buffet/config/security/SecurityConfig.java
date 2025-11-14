@@ -61,8 +61,12 @@ public class SecurityConfig {
                         .requestMatchers("/ingredients/**").hasRole(ADMIN_ROLE)
                         .requestMatchers("/users/**").hasRole(ADMIN_ROLE)
 
-                        .requestMatchers("/promos").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
-                        .requestMatchers("/promos/**").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.GET, "/promos").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PUT, "/promos").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.POST, "/promos/applicables").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.POST, "/promos").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.DELETE, "/promos/**").hasRole(ADMIN_ROLE)
+
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
