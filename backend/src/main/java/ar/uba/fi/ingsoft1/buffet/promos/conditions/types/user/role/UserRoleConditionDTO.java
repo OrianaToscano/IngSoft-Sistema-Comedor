@@ -5,5 +5,7 @@ import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionDTO;
 public class UserRoleConditionDTO extends ConditionDTO {
     private String role;
 
-    // getters y setters
+    public String getRole() {
+        return role;
+    }
 }

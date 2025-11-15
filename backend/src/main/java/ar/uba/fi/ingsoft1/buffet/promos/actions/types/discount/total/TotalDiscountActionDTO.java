@@ -6,12 +6,6 @@ public class TotalDiscountActionDTO extends ActionDTO {
     private String discountType;
     private Integer discountValue;
 
-//    // TODO delete constructor, not needed
-//    public TotalDiscountActionDTO(String discountType, int discountValue) {
-//        this.discountType = discountType;
-//        this.discountValue = discountValue;
-//    }
-
     public String getDiscountType() {
         return discountType;
     }

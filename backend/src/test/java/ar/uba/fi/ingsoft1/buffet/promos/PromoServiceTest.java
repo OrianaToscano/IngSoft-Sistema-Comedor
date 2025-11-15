@@ -365,7 +365,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, null)).thenReturn(mockOrderPreview);
 
         Promo activePromoA = mockPromo(PROMO_ID, true);
         Promo activePromoB = mockPromo(PROMO_ID + 1, true);
@@ -375,7 +375,7 @@ public class PromoServiceTest {
 
         when(promoRepository.findAll()).thenReturn(List.of(activePromoA, activePromoB));
 
-        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME);
+        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME, null);
 
         assertEquals(1, result.size());
         assertEquals(activePromoA.getId(), result.getFirst().id());
@@ -389,7 +389,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, null)).thenReturn(mockOrderPreview);
 
         Promo activePromo = mockPromo(ACTIVE_PROMO_ID, true);
         Promo inactivePromo = mockPromo(INACTIVE_PROMO_ID, false);
@@ -398,7 +398,7 @@ public class PromoServiceTest {
 
         when(promoRepository.findAll()).thenReturn(List.of(activePromo, inactivePromo));
 
-        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME);
+        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME, null);
 
         verify(inactivePromo, never()).evaluate(any());
 
@@ -414,7 +414,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, null)).thenReturn(mockOrderPreview);
 
         Promo activePromoA = mockPromo(PROMO_ID, true);
         Promo activePromoB = mockPromo(PROMO_ID + 1, true);
@@ -424,7 +424,7 @@ public class PromoServiceTest {
 
         when(promoRepository.findAll()).thenReturn(List.of(activePromoA, activePromoB));
 
-        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME);
+        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME, null);
 
         assertEquals(0, result.size());
     }
@@ -434,14 +434,14 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, null)).thenReturn(mockOrderPreview);
 
         Promo inactivePromoA = mockPromo(PROMO_ID, false);
         Promo inactivePromoB = mockPromo(PROMO_ID + 1, false);
 
         when(promoRepository.findAll()).thenReturn(List.of(inactivePromoA, inactivePromoB));
 
-        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME);
+        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME, null);
 
         verify(inactivePromoA, never()).evaluate(any());
         verify(inactivePromoB, never()).evaluate(any());
@@ -454,11 +454,11 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, null)).thenReturn(mockOrderPreview);
 
         when(promoRepository.findAll()).thenReturn(List.of());
 
-        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME);
+        List<PromoShowDTO> result = promoService.getApplicablePromos(orderCreateDTO, USER_USERNAME, null);
 
         assertEquals(0, result.size());
     }
@@ -467,9 +467,9 @@ public class PromoServiceTest {
     public void testGetApplicablePromosWhenFactoryFailsThrowsException() {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
-        when(orderPreviewFactory.createFrom(orderCreateDTO, NONEXISTENT_USERNAME)).thenThrow(OpenApiResourceNotFoundException.class);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, NONEXISTENT_USERNAME, null)).thenThrow(OpenApiResourceNotFoundException.class);
 
-        assertThrows(OpenApiResourceNotFoundException.class, () -> promoService.getApplicablePromos(orderCreateDTO, NONEXISTENT_USERNAME));
+        assertThrows(OpenApiResourceNotFoundException.class, () -> promoService.getApplicablePromos(orderCreateDTO, NONEXISTENT_USERNAME, null));
 
         verify(promoRepository, never()).findAll();
     }
@@ -479,7 +479,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, PAYMENT_METHOD)).thenReturn(mockOrderPreview);
 
         Promo promo = mockPromo(PROMO_ID, true);
         when(promoRepository.findById(promo.getId())).thenReturn(Optional.of(promo));
@@ -498,7 +498,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, PAYMENT_METHOD)).thenReturn(mockOrderPreview);
 
         Promo promo = mockPromo(PROMO_ID, true);
         when(promoRepository.findById(promo.getId())).thenReturn(Optional.of(promo));
@@ -517,7 +517,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, PAYMENT_METHOD)).thenReturn(mockOrderPreview);
 
         Promo promo = mockPromo(PROMO_ID, false);
         when(promoRepository.findById(promo.getId())).thenReturn(Optional.of(promo));
@@ -535,7 +535,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, PAYMENT_METHOD)).thenReturn(mockOrderPreview);
 
         when(promoRepository.findById(NONEXISTENT_PROMO_ID)).thenReturn(Optional.empty());
 
@@ -557,7 +557,7 @@ public class PromoServiceTest {
         when(mockOrderPreview.getPurchasableById(PURCHASABLE_ID)).thenReturn(purchasableDTO);
         when(mockOrderPreview.toOrderDTO()).thenReturn(orderCreateDTO);
 
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, PAYMENT_METHOD)).thenReturn(mockOrderPreview);
 
         PromoApplyDTO promoApplyDTO = createPromoApplyDTO(orderCreateDTO, List.of());
 
@@ -573,7 +573,7 @@ public class PromoServiceTest {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
         OrderPreview mockOrderPreview = mock(OrderPreview.class);
-        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME)).thenReturn(mockOrderPreview);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, USER_USERNAME, PAYMENT_METHOD)).thenReturn(mockOrderPreview);
 
         Promo promoA = mockPromo(PROMO_ID, true);
         when(promoRepository.findById(promoA.getId())).thenReturn(Optional.of(promoA));
@@ -602,7 +602,7 @@ public class PromoServiceTest {
     public void testApplyPromosFactoryThrowsExceptionDoesNotContinue() {
         OrderCreateDTO orderCreateDTO = createOrderCreateDTO();
 
-        when(orderPreviewFactory.createFrom(orderCreateDTO, NONEXISTENT_USERNAME)).thenThrow(OpenApiResourceNotFoundException.class);
+        when(orderPreviewFactory.createFrom(orderCreateDTO, NONEXISTENT_USERNAME, PAYMENT_METHOD)).thenThrow(OpenApiResourceNotFoundException.class);
 
         PromoApplyDTO promoApplyDTO = createPromoApplyDTO(orderCreateDTO, List.of());
 

@@ -8,5 +8,19 @@ public class CategoryDiscountActionDTO extends ActionDTO {
     private String discountType;
     private Integer discountValue;
 
-    // getters y setters
+    public String getCategory() {
+        return category;
+    }
+
+    public Integer getAmount() {
+        return amount;
+    }
+
+    public String getDiscountType() {
+        return discountType;
+    }
+
+    public Integer getDiscountValue() {
+        return discountValue;
+    }
 }

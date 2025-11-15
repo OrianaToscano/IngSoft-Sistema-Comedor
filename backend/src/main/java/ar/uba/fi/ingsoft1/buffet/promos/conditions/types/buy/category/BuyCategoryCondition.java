@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.category;
 
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
-import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.QuantityEvaluator;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.QuantityEvaluator;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.QuantityOperator;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItem;
@@ -35,6 +35,7 @@ public class BuyCategoryCondition extends Condition {
         return evaluator.evaluateAmount(counter) && evaluator.evaluateSpent(spent);
     }
 
+    // TODO ver si hay q borrar esto
     public void setCategory(String category) {
         this.category = category;
     }

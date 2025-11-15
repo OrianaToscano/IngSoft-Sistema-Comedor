@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.purchasable;
 
 
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
-import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.QuantityEvaluator;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.QuantityEvaluator;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.QuantityOperator;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItem;

@@ -6,6 +6,7 @@ import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderItemComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 
 import java.util.*;
@@ -63,6 +64,16 @@ public class OrderPreview {
 
         if (newItem != null) {
             Integer previousAmount = newItem.getAmount();
+            int newAmount = previousAmount + amount;
+            int quantityOfAvailablePurchasables = getPurchasableById(newItem.getId()).available();
+
+            if (newAmount > quantityOfAvailablePurchasables) {
+                return; // Not enough stock
+            }
+
+            this.items.remove(newItem);
+            this.total -= newItem.getTotalPrice();
+
             newItem.setAmount(previousAmount + amount);
 
             Float previousPrice = newItem.getTotalPrice();
@@ -71,14 +82,16 @@ public class OrderPreview {
         } else {
             PurchasableDTO purchasableDTO = purchasablesById.get(purchasableId);
 
+            if (amount > purchasableDTO.available()) {
+                return; // Not enough stock
+            }
+
             PurchasableItem purchasableItem = new PurchasableItem(purchasableId, purchasableDTO.name(), amount);
             newItem = new OrderPreviewItem(purchasableItem, price);
 
-
-            this.total += newItem.getTotalPrice();
-            this.items.add(newItem);
         }
-
+        this.total += newItem.getTotalPrice();
+        this.items.add(newItem);
     }
 
     public void setTotal(float newTotal) {

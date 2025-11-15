@@ -38,10 +38,10 @@ public class PromoService {
     }
 
     @Transactional
-    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data, String username) {
+    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data, String username, String paymentMethod) {
         List<PromoShowDTO> applicablePromos = new ArrayList<PromoShowDTO>();
 
-        OrderPreview order = orderPreviewFactory.createFrom(data, username);
+        OrderPreview order = orderPreviewFactory.createFrom(data, username, paymentMethod);
         List<Promo> promos = getAllActivePromos();
 
         for (Promo promo : promos) {
@@ -62,7 +62,7 @@ public class PromoService {
 
     @Transactional
     public OrderComparisonDTO applyPromos(PromoApplyDTO dto, String username) {
-        OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username);
+        OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username, dto.paymentMethod());
 
         for (Long promoId : dto.promoIds()) {
             Promo promo = getPromoById(promoId);
@@ -91,10 +91,14 @@ public class PromoService {
     public void createPromo(PromoCreateDTO data) {
         Promo promo = new Promo(data.name(), data.description());
 
-        Condition rootCondition = conditionFactory.buildConditions(data.conditions());
-        promo.setCondition(rootCondition);
-        Action rootAction = actionFactory.buildActions(data.actions());
-        promo.setAction(rootAction);
+        Condition mainCondition = conditionFactory.buildConditions(data.conditions());
+        promo.setCondition(mainCondition);
+        Action mainAction = actionFactory.buildActions(data.actions());
+        promo.setAction(mainAction);
+
+        if (mainAction == null || mainCondition == null) {
+            throw new IllegalArgumentException("A promo must have at leat one condition and one action");
+        }
 
         promoRepository.save(promo);
     }

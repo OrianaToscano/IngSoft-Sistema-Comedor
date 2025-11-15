@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy;
+package ar.uba.fi.ingsoft1.buffet.promos.conditions.types;
 
 import ar.uba.fi.ingsoft1.buffet.promos.enums.QuantityOperator;
 
