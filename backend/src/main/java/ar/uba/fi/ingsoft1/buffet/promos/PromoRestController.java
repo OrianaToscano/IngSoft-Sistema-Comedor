@@ -63,7 +63,7 @@ public class PromoRestController {
     @PostMapping("/applicables")
     public ResponseEntity<JsonResponse> getApplicablePromos(
             @NonNull @RequestBody OrderCreateDTO data,
-            @NonNull String paymentMethod
+            @NonNull @RequestBody String paymentMethod
     ) {
         String username = getUsernameFromContext();
         List<PromoShowDTO> promosApplicables = promoService.getApplicablePromos(data, username, paymentMethod);

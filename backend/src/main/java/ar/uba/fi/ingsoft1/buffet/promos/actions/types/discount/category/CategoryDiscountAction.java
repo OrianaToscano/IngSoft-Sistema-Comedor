@@ -69,22 +69,18 @@ public class CategoryDiscountAction extends Action {
     private void applyFixed(OrderPreview orderPreview) {
         List<OrderPreviewItem> itemsWithCategoryRequired = findItems(orderPreview);
 
-        int lastingAmount = amount;
         DiscountApplier applier = new DiscountApplier(orderPreview);
 
+        float leftToDiscount = discountValue;
         for (OrderPreviewItem item : itemsWithCategoryRequired) {
-            int currentAmount = item.getAmount();
+            float currentItemPrice = item.getTotalPrice();
 
-            if (currentAmount > lastingAmount) {
-                currentAmount = lastingAmount;
-            }
-
-            float totalToDiscount = discountValue * currentAmount;
+            float totalToDiscount = Math.min(leftToDiscount, currentItemPrice);
 
             applier.applyDiscount(item, totalToDiscount);
 
-            lastingAmount -= currentAmount;
-            if (lastingAmount <= 0) break;
+            leftToDiscount -= totalToDiscount;
+            if (leftToDiscount <= 0) break;
         }
 
     }
