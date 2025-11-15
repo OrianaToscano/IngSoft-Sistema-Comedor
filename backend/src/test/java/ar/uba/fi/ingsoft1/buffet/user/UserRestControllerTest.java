@@ -2,15 +2,20 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.common.mail.EmailService;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
+import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
-import ar.uba.fi.ingsoft1.buffet.config.security.WithMockJwtUser;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.user.verification.VerificationCodeService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -181,8 +186,9 @@ public class UserRestControllerTest {
     }
 
     @Test
-    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
     void testGetProfileData() throws Exception {
+        jwtSetUpUser();
+
         when(userService.getUserByUsername(TEST_USERNAME)).thenReturn(Optional.of(makeUserDTO()));
 
         mockMvc.perform(get("/users/profile")
@@ -196,8 +202,9 @@ public class UserRestControllerTest {
     }
 
     @Test
-    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
     void testUpdateUserCredit() throws Exception {
+        jwtSetUpUser();
+
         String requestBody = """
             {
                 "addedCredit": %f
@@ -216,8 +223,9 @@ public class UserRestControllerTest {
     }
 
     @Test
-    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
     void testCannotUpdateUserCreditIfUserNotFound() throws Exception {
+        jwtSetUpUser();
+
         String requestBody = """
             {
                 "addedCredit": %f
@@ -236,8 +244,9 @@ public class UserRestControllerTest {
     }
 
     @Test
-    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
     void testCannotUpdateUserCreditIfCreditSmallerThanZero() throws Exception {
+        jwtSetUpUser();
+
         String requestBody = """
             {
                 "addedCredit": %f
@@ -256,8 +265,9 @@ public class UserRestControllerTest {
     }
 
     @Test
-    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
     void testUpdateUserPhoto() throws Exception {
+        jwtSetUpUser();
+
         String requestBody = """
             {
                 "newUrl": "%s"
@@ -276,8 +286,9 @@ public class UserRestControllerTest {
     }
 
     @Test
-    @WithMockJwtUser(username = TEST_USERNAME, role = TEST_ROLE)
     void testCannotUpdateUserPhotoIfUserNotFound() throws Exception {
+        jwtSetUpUser();
+
         String requestBody = """
             {
                 "newUrl": "%s"
@@ -325,4 +336,19 @@ public class UserRestControllerTest {
     private UserDTO makeUserDTO() {
         return new UserDTO(TEST_USERNAME, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, TEST_PHOTO_URL, TEST_CREDIT);
     }
+
+    private void jwtSetUpUser() {
+        JwtUserDetails principal = Mockito.mock(JwtUserDetails.class);
+
+        Mockito.when(principal.username()).thenReturn(TEST_USERNAME);
+
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                principal,
+                null,
+                List.of(new SimpleGrantedAuthority(TEST_ROLE))
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
 }
