@@ -14,6 +14,11 @@ export const UserCreateSchema = z.object({
 
 export type UserCreate = z.infer<typeof UserCreateSchema>;
 
+export const VerifiedUserCreateSchema = UserCreateSchema.extend({
+    code: z.string().length(6, "El código debe tener exactamente 6 caracteres"),
+});
+
+export type VerifiedUserCreate = z.infer<typeof VerifiedUserCreateSchema>;
 
 export const LoginSchema = z.object({
     username: z.string().min(1, "El nombre de usuario es obligatorio"),
@@ -55,11 +60,11 @@ export const UserProfileSchema = z.object({
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 
 
-export const ForgotPasswordSchema = z.object({
+export const EmailSchema = z.object({
     email: z.email("Ingresá un email válido"),
 });
 
-export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;
+export type Email = z.infer<typeof EmailSchema>;
 
 
 export const ChangePasswordSchema = z.object({

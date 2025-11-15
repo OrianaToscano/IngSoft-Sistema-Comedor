@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AuthResponse, AuthResponseSchema, LoginRequest, UserCreate, UserCreateSchema } from "@/models/User";
+import { AuthResponse, AuthResponseSchema, LoginRequest, UserCreate, UserCreateSchema, EmailSchema, VerifiedUserCreate, VerifiedUserCreateSchema, Email } from "@/models/User";
 import { useToken } from "@/contexts/TokenContext.tsx";
 import { ApiService } from "@/services/ApiServices";
 
@@ -56,5 +56,28 @@ export function useSignup() {
         onSuccess: async () => {
             await qc.resetQueries();
         },
+    });
+}
+
+export function useSendVerificationEmail() {
+    return useMutation({
+        mutationFn: async (req: Email) => {
+            const parsed = EmailSchema.parse(req);
+            await ApiService.request<AuthResponse>("/users/verification-requests", {method: "POST", body: JSON.stringify(parsed),});
+        },
+    });
+}
+
+export function useSignUpWithCode() {
+    const [, setToken] = useToken();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (req: VerifiedUserCreate) => {
+            const parsed = VerifiedUserCreateSchema.parse(req);
+            const tokens = await auth("POST", "/users/v2", parsed);
+            setToken({ state: "LOGGED_IN", tokens });
+        },
+        onSuccess: async () => qc.resetQueries(),
     });
 }
