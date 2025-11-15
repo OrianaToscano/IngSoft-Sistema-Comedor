@@ -3,13 +3,11 @@ package ar.uba.fi.ingsoft1.buffet.promos;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.buffet.orders.Order;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
-import io.swagger.v3.core.util.Json;
 import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -73,8 +70,15 @@ public class PromoRestController {
     }
 
     @GetMapping
-    public ResponseEntity<JsonResponse> getPromos() {
+    public ResponseEntity<JsonResponse> getPublicPromos() {
+        List<PromoShowDTO> promos = promoService.getPromos(null);
 
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/admin")
+    public ResponseEntity<JsonResponse> getPromos() {
         String username = getUsernameFromContext();
 
         List<PromoShowDTO> promos = promoService.getPromos(username);
@@ -82,6 +86,7 @@ public class PromoRestController {
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);
         return ResponseEntity.ok(response);
     }
+
 
     private String getUsernameFromContext() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

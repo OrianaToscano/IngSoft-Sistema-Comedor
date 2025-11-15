@@ -129,7 +129,7 @@ public class PromoService {
     public List<PromoShowDTO> getPromos(String username) {
         String role = authValidator.getRole(username);
 
-        if (role.equals(SecurityConfig.ADMIN_ROLE)) {
+        if (SecurityConfig.ADMIN_ROLE.equals(role)) {
             return promoRepository.findAll().stream()
                     .map(PromoShowDTO::new)
                     .toList();
