@@ -4,10 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
 import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -51,9 +48,9 @@ public class PromoRestController {
             @NonNull @RequestBody PromoApplyDTO data
     ) {
         String username = getUsernameFromContext();
-        OrderComparisonDTO order = promoService.applyPromos(data, username);
+        PromosAppliedResultDTO results = promoService.applyPromos(data, username);
 
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(order);
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(results);
         return ResponseEntity.ok(response);
     }
 
@@ -86,7 +83,6 @@ public class PromoRestController {
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);
         return ResponseEntity.ok(response);
     }
-
 
     private String getUsernameFromContext() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

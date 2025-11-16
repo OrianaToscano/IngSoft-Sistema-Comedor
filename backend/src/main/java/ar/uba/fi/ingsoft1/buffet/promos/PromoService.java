@@ -4,10 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ActionFactory;
 import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ConditionFactory;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
@@ -61,17 +58,25 @@ public class PromoService {
     }
 
     @Transactional
-    public OrderComparisonDTO applyPromos(PromoApplyDTO dto, String username) {
+    public PromosAppliedResultDTO applyPromos(PromoApplyDTO dto, String username) {
         OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username, dto.paymentMethod());
+
+        List<PromoShowDTO> promosNotApplied = List.of();
 
         for (Long promoId : dto.promoIds()) {
             Promo promo = getPromoById(promoId);
 
-            if (promo != null && promo.evaluate(order)) {
+            if (promo == null) continue;
+
+            if (promo.evaluate(order)) {
                 promo.apply(order);
+            } else {
+                promosNotApplied.add(new PromoShowDTO(promo));
             }
         }
-        return new OrderComparisonDTO(order);
+
+        OrderComparisonDTO comparisonDTO = new OrderComparisonDTO(order);
+        return new PromosAppliedResultDTO(comparisonDTO, promosNotApplied);
     }
 
     private Promo getPromoById(Long promoId) {
