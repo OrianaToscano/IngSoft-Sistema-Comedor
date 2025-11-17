@@ -61,7 +61,7 @@ public class PromoService {
     public PromosAppliedResultDTO applyPromos(PromoApplyDTO dto, String username) {
         OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username, dto.paymentMethod());
 
-        List<PromoShowDTO> promosNotApplied = List.of();
+        List<Promo> promosNotApplied = new ArrayList<>();
 
         for (Long promoId : dto.promoIds()) {
             Promo promo = getPromoById(promoId);
@@ -71,12 +71,16 @@ public class PromoService {
             if (promo.evaluate(order)) {
                 promo.apply(order);
             } else {
-                promosNotApplied.add(new PromoShowDTO(promo));
+                promosNotApplied.add(promo);
             }
         }
 
+        List<PromoShowDTO> promosNotAppliedDTOs = promosNotApplied
+                .stream()
+                .map(PromoShowDTO::new)
+                .toList();
         OrderComparisonDTO comparisonDTO = new OrderComparisonDTO(order);
-        return new PromosAppliedResultDTO(comparisonDTO, promosNotApplied);
+        return new PromosAppliedResultDTO(comparisonDTO, promosNotAppliedDTOs );
     }
 
     private Promo getPromoById(Long promoId) {

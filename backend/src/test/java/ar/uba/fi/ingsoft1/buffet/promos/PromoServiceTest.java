@@ -10,10 +10,7 @@ import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.category.BuyCategoryConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.day.DayConditionDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoApplyDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.promos.dtos.PromoShowDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ActionFactory;
 import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ConditionFactory;
 import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.OrderPreviewFactory;
@@ -561,7 +558,8 @@ public class PromoServiceTest {
 
         PromoApplyDTO promoApplyDTO = createPromoApplyDTO(orderCreateDTO, List.of());
 
-        OrderComparisonDTO result = promoService.applyPromos(promoApplyDTO, USER_USERNAME);
+        PromosAppliedResultDTO bigResult = promoService.applyPromos(promoApplyDTO, USER_USERNAME);
+        OrderComparisonDTO result = bigResult.order();
 
         verify(promoRepository, never()).findById(any());
         assertEquals(TOTAL, result.oldTotal());
