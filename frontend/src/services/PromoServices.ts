@@ -3,21 +3,17 @@ import {useAccessTokenGetter} from "@/contexts/TokenContext";
 import {ApiService} from "@/services/ApiServices";
 import {OrderCreate} from "@/models/Order";
 import {PaymentMethod} from "@/config/constants/payment-methods";
-import {OrderComparison, OrderComparisonSchema, Promo, PromoSchema, PromoApply, PromoInput, PromoInputSchema, PromoShow, PromoShowSchema} from "@/models/Promo";
+import {Promo, PromoApply, PromoInput, PromoInputSchema, PromoAppliedResult, PromoShow, PromoShowSchema, PromoAppliedResultSchema} from "@/models/Promo";
 
 
 export function usePromos() {
-    const getAccessToken = useAccessTokenGetter();
-
     return useQuery({
         queryKey: ["promos"],
-        queryFn: async (): Promise<Promo[]> => {
-            const data = await ApiService.authenticatedRequest<{ results: unknown[] }>(
-                getAccessToken,
+        queryFn: async (): Promise<PromoShow[]> => {
+            const data = await ApiService.get<{ results: unknown[] }>(
                 "/promos",
-                { method: "GET" }
             );
-            return PromoSchema.array().parse(data.results);
+            return PromoShowSchema.array().parse(data.results);
         },
     });
 }
@@ -62,7 +58,7 @@ export function useValidPromotions() {
     const getAccessToken = useAccessTokenGetter();
 
     return useMutation({
-        mutationFn: async (order: OrderCreate): Promise<PromoShow[]> => {
+        mutationFn: async ({order}: { order: OrderCreate}): Promise<PromoShow[]> => {
             const data = await ApiService.authenticatedRequest<{ results: PromoShow[] }>(
                 getAccessToken,
                 "/promos/applicables",
@@ -81,10 +77,10 @@ export function useApplyPromotions() {
 
     return useMutation({
         mutationFn: async ({order, promoIds, paymentMethod,}: { order: OrderCreate; promoIds: number[]; paymentMethod: PaymentMethod; }):
-            Promise<OrderComparison> => {
+            Promise<PromoAppliedResult> => {
             const promoApplyDTO: PromoApply = { order, paymentMethod, promoIds, };
 
-            const data = await ApiService.authenticatedRequest<{ results: OrderComparison }>(
+            const data = await ApiService.authenticatedRequest<{ results: PromoAppliedResult }>(
                 getAccessToken,
                 "/promos",
                 {
@@ -92,7 +88,7 @@ export function useApplyPromotions() {
                     body: JSON.stringify(promoApplyDTO),
                 }
             );
-            return OrderComparisonSchema.parse(data.results);
+            return PromoAppliedResultSchema.parse(data.results);
         },
     });
 }

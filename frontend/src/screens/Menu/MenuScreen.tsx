@@ -3,9 +3,12 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { MenuCard } from "@/components/Menu/MenuCard";
 import { LoadingInfo } from "@/components/LoadingInfo/LoadingInfo";
 import { useCategories, usePurchasableMenu } from "@/services/PurchasableServices";
+import {PromotionCarousel} from "@/components/Menu/PromotionCarousel.tsx";
+import {usePromos} from "@/services/PromoServices.ts";
 
 export const MenuScreen = () => {
     const purchasablesData = usePurchasableMenu();
+    const promosData = usePromos();
     const categories = useCategories();
 
     return (
@@ -19,10 +22,12 @@ export const MenuScreen = () => {
                 </InfoBody>
             </InfoSection>
 
-            {purchasablesData.isLoading ? (
-                <LoadingInfo text={"Obteniendo los productos"} />
+            {purchasablesData.isLoading && promosData.isLoading ? (
+                <LoadingInfo text={"Obteniendo los productos y promociones"} />
             ) : (
                 <div>
+                    <PromotionCarousel promos={promosData.data || []}></PromotionCarousel>
+
                     {categories.map((category) => (
                         <section
                             key={category}

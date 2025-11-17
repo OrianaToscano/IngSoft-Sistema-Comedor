@@ -55,6 +55,7 @@ public class OrderPreviewBuilder {
     }
 
     public OrderPreviewBuilder addItem(OrderPreviewItem newItem) {
+        newItem.setOriginalAmount(newItem.toPurchasableItem().amount());
         this.items.add(newItem);
         return this;
     }

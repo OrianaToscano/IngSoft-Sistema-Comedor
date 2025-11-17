@@ -13,6 +13,7 @@ export const OrderCreateSchema = z.object({
         }),
     ),
     total: z.number(),
+    paymentMethod: z.string()
 });
 
 export type OrderCreate = z.infer<typeof OrderCreateSchema>;

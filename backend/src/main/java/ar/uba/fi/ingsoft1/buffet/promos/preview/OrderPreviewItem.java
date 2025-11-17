@@ -4,7 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
 
 public class OrderPreviewItem {
     private PurchasableItem purchasableItem;
-
+    private Integer originalAmount;
     private Integer amount;
     private Float TotalPrice;
 
@@ -12,6 +12,7 @@ public class OrderPreviewItem {
         this.purchasableItem = purchasableItem;
         this.TotalPrice = purchasablePrice;
         this.amount = purchasableItem.amount();
+        this.originalAmount = 0;
     }
 
     public PurchasableItem toPurchasableItem() {
@@ -43,6 +44,16 @@ public class OrderPreviewItem {
     }
 
     public Integer getOriginalAmount() {
-        return this.purchasableItem.amount();
+        return this.originalAmount;
+    }
+
+    public void setOriginalAmount(Integer originalAmount) {
+        this.originalAmount = originalAmount;
     }
 }
+
+// order preview item attr original amount (si final chau).
+// en constructor, seteo como 0
+// agrego seter de original amount
+// en builder de order preview, en add item ademas de agregar el item a la lista de items, tiene que setear original amount al item que estoy seteando
+// tiro new a una variable, setea amount y agrega

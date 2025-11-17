@@ -137,10 +137,15 @@ export const OrderComparisonSchema = z.object ({
 });
 export type OrderComparison = z.infer<typeof OrderComparisonSchema>
 
-
 export const PromoApplySchema = z.object ({
     order: OrderCreateSchema,
     paymentMethod: z.string(),
     promoIds: z.number().array()
 })
 export type PromoApply = z.infer<typeof PromoApplySchema>
+
+export const PromoAppliedResultSchema = z.object({
+    order: OrderComparisonSchema,
+    promosNotApplied: PromoShowSchema.array()
+})
+export type PromoAppliedResult = z.infer<typeof PromoAppliedResultSchema>

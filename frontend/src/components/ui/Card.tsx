@@ -3,11 +3,16 @@ import { ChevronDown } from "lucide-react"
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode
+    variant?: 'default' | 'promo'
 }
 
-export const Card = React.forwardRef<HTMLDivElement, CardProps>(({className = "", children, ...props}, ref) => {
+export const Card = React.forwardRef<HTMLDivElement, CardProps>(({variant = 'default', className = "", children, ...props}, ref) => {
+    const baseClasses = variant === 'promo'
+        ? 'bg-emerald-900 border-emerald-700'
+        : 'bg-slate-800/50 border-slate-700 rounded-lg'
+
     return (
-        <div ref={ref} className={`bg-slate-800/50 border border-slate-700 rounded-lg ${className}`} {...props}>
+        <div ref={ref} className={`${baseClasses} ${className}`} {...props}>
             {children}
         </div>
     )
@@ -94,7 +99,6 @@ export const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
 )
 
 CardFooter.displayName = "CardFooter"
-
 
 interface CollapsibleCardProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode

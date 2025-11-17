@@ -1,42 +1,10 @@
 import { PaymentMethod, PaymentMethodLabels } from "@/config/constants/payment-methods"
-import {OrderComparison, PromoShow} from "@/models/Promo.ts";
-import { CartItem } from "@/contexts/CartContext"
 import { LoadingInfo} from "@/components/LoadingInfo/LoadingInfo.tsx";
 import { X, ArrowLeft, Percent, ShoppingCart, CheckCircle, XCircle } from "lucide-react"
-
-
-type ResultState =
-    | { status: "idle" }
-    | { status: "success" }
-    | { status: "conflict"; unavailable: { id: number; name: string; amount: number }[] }
-    | { status: "error"; message: string }
-
-interface CheckoutFlowContext {
-    stage: 0 | 1 | 2 | 3
-    setStage: (stage: 0 | 1 | 2 | 3) => void
-    selectedPromos: PromoShow[]
-    availablePromos: PromoShow[]
-    result: ResultState
-    validationError: string | null
-    orderComparison: OrderComparison | null
-    isLoadingPromos: boolean
-    isLoadingApply: boolean
-    isLoadingCreate: boolean
-    total: number
-    items: CartItem[]
-    togglePromo: (promo: PromoShow) => void
-    getPromoOrder: (promo: PromoShow) => number | null
-    attemptAdvanceToLoader: () => void
-    handleConfirmOrder: () => void
-    getProductChanges: (item: OrderComparison['items'][0]) => {
-        isNew: boolean;
-        quantityChanged: boolean;
-        priceChanged: boolean
-    }
-}
+import {CheckoutFlowReturn} from "@/hooks/use-payment-flow.ts";
 
 interface UsePaymentStagesProps {
-    checkout: CheckoutFlowContext
+    checkout: CheckoutFlowReturn
     paymentMethod: PaymentMethod
     onClose: () => void
 }
@@ -87,7 +55,7 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
 
     const renderStage0 = () => (
         <div className="w-full px-6" style={{ width: `25%` }}>
-            <div className="h-full flex flex-col items-center text-center">
+            <div className="h-full flex flex-col items-center text-center overflow-y-scroll">
                 <h3 className="text-3xl font-bold mb-3">Selección de promociones</h3>
                 <p className="text-lg text-foreground mb-6 max-w-2xl">
                     Estas son las promociones disponibles para su carrito. Seleccione las que prefiera en el orden de prioridad que desee aplicar.
@@ -98,29 +66,43 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
                     {checkout.isLoadingPromos ? (
                         <LoadingInfo text="Cargando promociones disponibles..." />
                     ) : (
-                        checkout.availablePromos.map((promo) => {
-                            const order = checkout.getPromoOrder(promo)
-                            const selected = order !== null
-                            return (
-                                <div
-                                    key={promo.id}
-                                    onClick={() => checkout.togglePromo(promo)}
-                                    className={`cursor-pointer p-4 rounded-md border transition-all duration-150 ${
-                                        selected ? "border-emerald-500 bg-emerald-500/10 shadow-md" : "border-border bg-background hover:bg-muted/30"
-                                    }`}
-                                >
-                                    <div className="flex items-start justify-between">
-                                        <div>
-                                            <h4 className={`text-left font-semibold ${selected ? "text-emerald-500" : "text-foreground"}`}>{promo.name}</h4>
-                                            <p className="text-xs text-muted-foreground">{promo.description}</p>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            {order && <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">{order}</div>}
-                                        </div>
+                        checkout.availablePromos.length == 0 ? (
+                            <div className='p-4 rounded-md border border-border bg-background'>
+                                <div className="flex justify-center text-center">
+                                    <div>
+                                        <h4 className='font-semibold text-foreground'>No se encontraron promos</h4>
+                                        <p className="text-xs text-muted-foreground">Ninguna de las promociones vigentes aplican a tu compra</p>
                                     </div>
                                 </div>
-                            )
-                        })
+                            </div>
+                        ) : (
+                            checkout.availablePromos.map((promo) => {
+                                const order = checkout.getPromoOrder(promo)
+                                const selected = order !== null
+                                return (
+                                    <div
+                                        key={promo.id}
+                                        onClick={() => checkout.togglePromo(promo)}
+                                        className={`cursor-pointer p-4 rounded-md border transition-all duration-150 ${
+                                            selected ? "border-emerald-500 bg-emerald-500/10 shadow-md" : "border-border bg-background hover:bg-muted/30"
+                                        }`}
+                                    >
+                                        <div className="flex items-start justify-between">
+                                            <div>
+                                                <h4 className={`text-left font-semibold ${selected ? "text-emerald-500" : "text-foreground"}`}>{promo.name}</h4>
+                                                <p className="text-xs text-muted-foreground">{promo.description}</p>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                {order && <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">{order}</div>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            })
+                        )
+
+
+
                     )}
                 </div>
             </div>
@@ -137,7 +119,7 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
 
     const renderStage2 = () => (
         <div className="w-full px-6" style={{ width: `25%` }}>
-            <div className="h-full flex flex-col items-center text-center">
+            <div className="h-full flex flex-col items-center text-center overflow-y-scroll">
                 <h3 className="text-3xl font-bold mb-3">Revisar carrito</h3>
                 <p className="text-sm text-muted-foreground mb-4">
                     Medio de pago: <strong>{PaymentMethodLabels[paymentMethod]}</strong>
@@ -146,66 +128,95 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
                     Revise su pedido y confirme la aplicación de las promociones seleccionadas.
                 </p>
 
-                {checkout.orderComparison ? (
-                    <div className="bg-background p-4 rounded-md border border-border space-y-4 w-full max-w-3xl">
-                        {checkout.orderComparison.items.map((item) => {
-                            const { isNew, quantityChanged, priceChanged } = checkout.getProductChanges(item)
-                            return (
-                                <div key={item.purchasableDTO.id} className={`p-3 rounded-md ${isNew ? 'bg-green-50 border border-green-200' : ''}`}>
-                                    <div className="flex justify-between items-center">
-                                        <div className="text-left flex-1">
-                                            <div className="font-medium">
-                                                {item.purchasableDTO.name}
-                                                {isNew && <span className="ml-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Nuevo</span>}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {quantityChanged ? (
-                                                    <span>
+
+                {checkout.appliedPromoResult ? (
+                    <div className="space-y-6 w-full max-w-3xl">
+                        <div className="bg-background p-4 rounded-md border border-border">
+                            {checkout.appliedPromoResult.order.items.map((item) => {
+                                const { isNew, quantityChanged, priceChanged } = checkout.getProductChanges(item)
+                                return (
+                                    <div key={item.purchasableDTO.id} className={`p-3 rounded-md`}>
+                                        <div className="flex justify-between items-center">
+                                            <div className="text-left flex-1">
+                                                <div className="font-medium">
+                                                    {item.purchasableDTO.name}
+                                                    {isNew && <span className="ml-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Nuevo</span>}
+                                                </div>
+                                                <div className="text-sm text-muted-foreground">
+                                                    {quantityChanged ? (
+                                                        <span>
                                                         <span className="line-through">{item.originalAmount} u.</span>
                                                         <span> → {item.currentAmount} u.</span>
                                                     </span>
+                                                    ) : (
+                                                        <span>{item.currentAmount} unidad(es)</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="font-semibold text-right">
+                                                {priceChanged ? (
+                                                    <div className="flex flex-col items-end">
+                                                    <span className="line-through text-muted-foreground text-sm">
+                                                        ${item.originalTotalPrice.toLocaleString("es-AR")}
+                                                    </span>
+                                                        <span className="text-green-600">
+                                                        ${item.currentTotalPrice.toLocaleString("es-AR")}
+                                                    </span>
+                                                    </div>
                                                 ) : (
-                                                    <span>{item.currentAmount} unidad(es)</span>
+                                                    <span>${item.currentTotalPrice.toLocaleString("es-AR")}</span>
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="font-semibold text-right">
-                                            {priceChanged ? (
-                                                <div className="flex flex-col items-end">
-                                                  <span className="line-through text-muted-foreground text-sm">
-                                                    ${item.originalTotalPrice.toLocaleString("es-AR")}
-                                                  </span>
-                                                                            <span className="text-green-600">
-                                                    ${item.currentTotalPrice.toLocaleString("es-AR")}
-                                                  </span>
-                                                </div>
-                                            ) : (
-                                                <span>${item.currentTotalPrice.toLocaleString("es-AR")}</span>
-                                            )}
-                                        </div>
                                     </div>
-                                </div>
-                            )
-                        })}
+                                )
+                            })}
 
-                        <div className="border-t pt-4 space-y-2">
-                            <div className="flex justify-between">
-                                <span className="text-muted-foreground">Total original:</span>
+                            <div className="border-t pt-4 space-y-2">
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">Total original:</span>
                                     <span className="line-through text-muted-foreground">
-                                      ${checkout.orderComparison.oldTotal.toLocaleString("es-AR")}
-                                    </span>
-                            </div>
-                            <div className="flex justify-between font-bold text-lg">
-                                <span>Total con promociones:</span>
-                                <span className="text-green-600">
-                                  ${checkout.orderComparison.newTotal.toLocaleString("es-AR")}
+                                    ${checkout.appliedPromoResult.order.oldTotal.toLocaleString("es-AR")}
                                 </span>
-                            </div>
-                            <div className="text-sm text-muted-foreground text-right">
-                                Ahorraste: ${(checkout.orderComparison.oldTotal - checkout.orderComparison.newTotal).toLocaleString("es-AR")}
+                                </div>
+                                <div className="flex justify-between font-bold text-lg">
+                                    <span>Total con promociones:</span>
+                                    <span className="text-green-600">
+                                    ${checkout.appliedPromoResult.order.newTotal.toLocaleString("es-AR")}
+                                </span>
+                                </div>
+                                <div hidden={checkout.getSavedMoney() <= 0} className="text-sm text-muted-foreground text-right">
+                                    Ahorraste: ${checkout.getSavedMoney().toLocaleString("es-AR")}
+                                </div>
                             </div>
                         </div>
+
+                        {checkout.appliedPromoResult?.promosNotApplied && checkout.appliedPromoResult?.promosNotApplied.length > 0 && (
+                            <div className="w-full max-w-3xl bg-background p-4 rounded-md border border-border">
+                                <h4 className="text-lg font-semibold text-destructive mb-3 flex items-center gap-2">
+                                    <XCircle className="w-5 h-5 text-destructive" />
+                                    Promociones no aplicadas
+                                </h4>
+                                <div className="space-y-2">
+                                    {checkout.appliedPromoResult.promosNotApplied.map((promo) => (
+                                        <div
+                                            key={promo.id}
+                                            className="p-3 rounded-md border border-destructive/20 bg-background/80"
+                                        >
+                                            <div className="flex items-start justify-between">
+                                                <div>
+                                                    <h5 className="text-left font-medium text-foreground">{promo.name}</h5>
+                                                    <p className="text-xs text-destructive mt-1">{promo.description}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
+
+
                 ) : (
                     <div className="bg-background p-4 rounded-md border border-border space-y-4 w-full max-w-3xl">
                         {checkout.items.map((it) => (
@@ -234,7 +245,12 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
                     <>
                         <h3 className="text-3xl font-bold">Pedido confirmado con éxito</h3>
                         <p className="max-w-xl">Tu orden fue procesada correctamente.</p>
-                        <button onClick={onClose} className="px-4 py-2 rounded-md bg-emerald-600 text-white font-medium">Finalizar compra</button>
+                        <button onClick={() => {
+                                checkout.confirmFinalSuccess();
+                                onClose();}}
+                            className="px-4 py-2 rounded-md bg-emerald-600 text-white font-medium">
+                            Finalizar compra
+                        </button>
                     </>
                 )}
                 {checkout.result.status === "conflict" && (

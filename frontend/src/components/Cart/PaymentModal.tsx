@@ -1,36 +1,42 @@
-import React, { useEffect } from "react"
+import React, {useEffect, useRef} from "react"
 import { createPortal } from "react-dom"
 import { motion } from "framer-motion"
 import { PaymentMethod } from "@/config/constants/payment-methods"
 import { usePaymentFlow } from "@/hooks/use-payment-flow.ts"
 import { usePaymentStages } from "@/components/Cart/PaymentStages.tsx"
 
-type Props = {
+type PaymentModalProps = {
     isOpen: boolean
     onClose: () => void
     paymentMethod: PaymentMethod
 }
 
-export const PaymentModal: React.FC<Props> = ({ isOpen, onClose, paymentMethod }) => {
+export const PaymentModal: React.FC<PaymentModalProps> = ({isOpen, onClose, paymentMethod}) => {
     const checkout = usePaymentFlow(paymentMethod)
+    const isLoadingRef = useRef(false)
+    const hasAttemptedLoadRef = useRef(false)
 
     const stages = usePaymentStages({ checkout, paymentMethod, onClose })
     const slides = 4
     const translateX = `-${checkout.stage * (100 / slides)}%`
 
     useEffect(() => {
-        if (isOpen) {
-            checkout.loadValidPromotions()
-        } else {
-            checkout.resetState()
+        if (isOpen && !isLoadingRef.current && !hasAttemptedLoadRef.current) {
+            isLoadingRef.current = true
+            hasAttemptedLoadRef.current = true
+
+            checkout.loadValidPromotions().finally(() => {
+                isLoadingRef.current = false
+            })
         }
-    }, [checkout, isOpen])
+    },)
 
     useEffect(() => {
-        if (checkout.result.status === "success") {
-            checkout.confirmFinalSuccess()
+        if (!isOpen) {
+            hasAttemptedLoadRef.current = false
+            checkout.resetState()
         }
-    }, [checkout, checkout.result.status])
+    },)
 
     if (!isOpen) return null
     if (typeof document === "undefined") return null
