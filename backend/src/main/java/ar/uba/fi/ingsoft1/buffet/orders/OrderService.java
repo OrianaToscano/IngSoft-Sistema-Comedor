@@ -10,6 +10,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasableId;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasablesRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
+import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
@@ -113,12 +114,11 @@ public class OrderService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow();
 
-        if (user.getCredit() < data.total()) {
-            throw new NotEnoughCreditException();
-        }
+        PaymentMethod paymentMethod = PaymentMethod.valueOf(data.paymentMethod());
 
-        user.setCredit(user.getCredit() - data.total());
-        user = userRepository.save(user);
+        if (paymentMethod.equals(PaymentMethod.FIUBA_CREDITS)) {
+            user = discountCredits(data, user);
+        }
 
         Order order = orderRepository.save(new Order(user, data.total()));
 
@@ -126,6 +126,15 @@ public class OrderService {
             OrderPurchasable orderItem = createOrderPurchasable(order, item);
             orderPurchasablesRepository.save(orderItem);
         }
+    }
+
+    private User discountCredits(OrderCreateDTO data, User user) {
+        if (user.getCredit() < data.total()) {
+            throw new NotEnoughCreditException();
+        }
+
+        user.setCredit(user.getCredit() - data.total());
+        return userRepository.save(user);
     }
 
     @Transactional

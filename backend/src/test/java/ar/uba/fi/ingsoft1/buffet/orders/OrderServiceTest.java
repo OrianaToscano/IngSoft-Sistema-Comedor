@@ -11,6 +11,7 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderUserDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasablesRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
+import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.Product;
@@ -43,6 +44,7 @@ public class OrderServiceTest {
     private static final Long TEST_INGREDIENT_ID = 1L;
     private static final int TEST_REQUIRED_AMOUNT = 5;
     private static final String TEST_PURCHASABLE_NAME = "Test Product";
+    private static final String TEST_PAYMENT_METHOD = "FIUBA_CREDITS";
 
     private PasswordResetService passwordResetService;
 
@@ -87,7 +89,8 @@ public class OrderServiceTest {
 
         testOrderCreateDTO = new OrderCreateDTO(
                 testPurchasableItems,
-                TEST_TOTAL
+                TEST_TOTAL,
+                TEST_PAYMENT_METHOD
         );
         testPurchasable = new Product(TEST_PURCHASABLE_NAME, "Test Description", "Test Category", 50.0f,
                 Map.of(TEST_INGREDIENT_ID, 5));

@@ -261,8 +261,9 @@ public class OrderRestControllerTest {
                         }
                     ],
                     "total": 100.0,
-                    "username": "testuser"
+                    "paymentMethod":"FIUBA_CREDITS" 
                 }
+                
                 """;
     }
 

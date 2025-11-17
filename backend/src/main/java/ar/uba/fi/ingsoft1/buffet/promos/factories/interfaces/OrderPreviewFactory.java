@@ -4,5 +4,5 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
 
 public interface OrderPreviewFactory {
-    OrderPreview createFrom(OrderCreateDTO dto, String username, String paymentMethod);
+    OrderPreview createFrom(OrderCreateDTO dto, String username);
 }

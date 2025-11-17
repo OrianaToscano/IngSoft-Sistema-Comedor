@@ -35,10 +35,10 @@ public class PromoService {
     }
 
     @Transactional
-    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data, String username, String paymentMethod) {
+    public List<PromoShowDTO> getApplicablePromos(OrderCreateDTO data, String username) {
         List<PromoShowDTO> applicablePromos = new ArrayList<PromoShowDTO>();
 
-        OrderPreview order = orderPreviewFactory.createFrom(data, username, paymentMethod);
+        OrderPreview order = orderPreviewFactory.createFrom(data, username);
         List<Promo> promos = getAllActivePromos();
 
         for (Promo promo : promos) {
@@ -59,7 +59,7 @@ public class PromoService {
 
     @Transactional
     public PromosAppliedResultDTO applyPromos(PromoApplyDTO dto, String username) {
-        OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username, dto.paymentMethod());
+        OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username);
 
         List<Promo> promosNotApplied = new ArrayList<>();
 

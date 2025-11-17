@@ -34,7 +34,7 @@ public class OrderPreview {
                 .map(OrderPreviewItem::toPurchasableItem)
                 .toList();
 
-        return new OrderCreateDTO(purchasableItems, total);
+        return new OrderCreateDTO(purchasableItems, total, paymentMethod.toString());
     }
 
     public List<OrderPreviewItem> getItems() {

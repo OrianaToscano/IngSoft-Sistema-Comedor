@@ -30,7 +30,7 @@ public class OrderPreviewFactoryImplementation implements OrderPreviewFactory {
     }
 
     @Override
-    public OrderPreview createFrom(OrderCreateDTO dto, String username, String paymentMethod) {
+    public OrderPreview createFrom(OrderCreateDTO dto, String username) {
         OrderPreviewBuilder previewBuilder = new OrderPreviewBuilder();
 
         Map<Long, PurchasableDTO> allPurchasablesById = purchasableService.getPurchasables()
@@ -48,7 +48,7 @@ public class OrderPreviewFactoryImplementation implements OrderPreviewFactory {
 
         return previewBuilder
                 .setOrder(dto)
-                .setPaymentMethod(paymentMethod)
+                .setPaymentMethod(dto.paymentMethod())
                 .setUsername(username)
                 .setMail(userDTO.email())
                 .setRole(userDTO.role())

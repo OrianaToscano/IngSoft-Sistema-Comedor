@@ -7,7 +7,6 @@ import java.util.List;
 
 public record PromoApplyDTO(
         @NonNull OrderCreateDTO order,
-        @NonNull String paymentMethod,
         List<Long> promoIds
 ) {
 }
