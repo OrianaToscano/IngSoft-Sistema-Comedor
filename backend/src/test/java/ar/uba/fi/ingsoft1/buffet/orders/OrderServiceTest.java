@@ -356,6 +356,7 @@ public class OrderServiceTest {
         Long anotherId = 12L;
         when(orderRepository.findById(anotherId)).thenReturn(Optional.of(testOrderToCancel));
         when(testOrderToCancel.getUsername()).thenReturn(TEST_USERNAME);
+        when(testOrderToCancel.getPaymentMethod()).thenReturn(TEST_PAYMENT_METHOD);
 
         orderService.cancelOrder(anotherId);
 

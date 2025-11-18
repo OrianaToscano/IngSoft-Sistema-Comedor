@@ -101,11 +101,15 @@ public class OrderService {
         User user = userRepository.findByUsername(order.getUsername())
                 .orElseThrow();
 
-        order.cancel();
-        orderRepository.save(order);
+        PaymentMethod paymentMethod = PaymentMethod.valueOf(order.getPaymentMethod());
 
-        user.setCredit(user.getCredit() + order.getFinalPrice());
-        userRepository.save(user);
+
+        order.cancel();
+        if (paymentMethod.equals(PaymentMethod.FIUBA_CREDITS)) {
+            restoreCredits(order, user);
+        }
+
+        orderRepository.save(order);
     }
 
     private void saveOrder(OrderCreateDTO data, String username) {
@@ -120,7 +124,9 @@ public class OrderService {
             user = discountCredits(data, user);
         }
 
-        Order order = orderRepository.save(new Order(user, data.total()));
+        Order order = new Order(user, data.total());
+        order.setPaymentMethod(data.paymentMethod());
+        order = orderRepository.save(order);
 
         for (PurchasableItem item : data.purchasables()) {
             OrderPurchasable orderItem = createOrderPurchasable(order, item);
@@ -135,6 +141,11 @@ public class OrderService {
 
         user.setCredit(user.getCredit() - data.total());
         return userRepository.save(user);
+    }
+
+    private void restoreCredits(Order order, User user) {
+        user.setCredit(user.getCredit() + order.getFinalPrice());
+        userRepository.save(user);
     }
 
     @Transactional
