@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
+import ar.uba.fi.ingsoft1.buffet.orders.notifications.OrderStateChangeEvent;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderCreationResult;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasableId;
@@ -19,6 +20,7 @@ import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ public class OrderService {
     private final OrderPurchasablesRepository orderPurchasablesRepository;
     private final PurchasableRepository purchasableRepository;
     private final StockOrderService stockService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     public OrderService(
@@ -40,13 +43,15 @@ public class OrderService {
             UserRepository userRepository,
             OrderPurchasablesRepository orderPurchasablesRepository,
             PurchasableRepository purchasableRepository,
-            StockOrderService stockService
+            StockOrderService stockService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.orderPurchasablesRepository = orderPurchasablesRepository;
         this.purchasableRepository = purchasableRepository;
         this.stockService = stockService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -110,6 +115,8 @@ public class OrderService {
         }
 
         orderRepository.save(order);
+
+        eventPublisher.publishEvent(new OrderStateChangeEvent(order));
     }
 
     private void saveOrder(OrderCreateDTO data, String username) {
@@ -132,6 +139,8 @@ public class OrderService {
             OrderPurchasable orderItem = createOrderPurchasable(order, item);
             orderPurchasablesRepository.save(orderItem);
         }
+
+        eventPublisher.publishEvent(new OrderStateChangeEvent(order));
     }
 
     private User discountCredits(OrderCreateDTO data, User user) {
@@ -168,6 +177,8 @@ public class OrderService {
 
         order.advanceToNextStep();
         orderRepository.save(order);
+
+        eventPublisher.publishEvent(new OrderStateChangeEvent(order));
     }
 
     private OrderPurchasable createOrderPurchasable(Order order, PurchasableItem item) {
@@ -184,5 +195,4 @@ public class OrderService {
     private String getStatusNameIfExits(OrderStatus status) {
         return status != null ? status.toString().toUpperCase() : null;
     }
-
 }

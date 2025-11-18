@@ -11,7 +11,6 @@ import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderUserDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasablesRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
-import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.purchasables.products.Product;
@@ -20,10 +19,10 @@ import ar.uba.fi.ingsoft1.buffet.stock.StockOrderService;
 import ar.uba.fi.ingsoft1.buffet.stock.StockService;
 import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
-import ar.uba.fi.ingsoft1.buffet.user.password.reset.PasswordResetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springdoc.api.OpenApiResourceNotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Map;
@@ -46,8 +45,6 @@ public class OrderServiceTest {
     private static final String TEST_PURCHASABLE_NAME = "Test Product";
     private static final String TEST_PAYMENT_METHOD = "FIUBA_CREDITS";
 
-    private PasswordResetService passwordResetService;
-
     private OrderService orderService;
 
     private OrderRepository orderRepository;
@@ -61,6 +58,8 @@ public class OrderServiceTest {
     private IngredientRepository ingredientRepository;
 
     private StockOrderService stockService;
+
+    private ApplicationEventPublisher eventPublisher;
 
     private User testUser;
     private OrderUserDTO testUserDTO;
@@ -154,6 +153,7 @@ public class OrderServiceTest {
         purchasableRepository = mock();
         ingredientRepository = mock();
         stockService = new StockService(ingredientRepository, purchasableRepository);
+        eventPublisher = mock();
     }
 
     private void initService() {
@@ -162,7 +162,8 @@ public class OrderServiceTest {
                 userRepository,
                 orderPurchasablesRepository,
                 purchasableRepository,
-                stockService
+                stockService,
+                eventPublisher
         );
     }
 

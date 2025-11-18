@@ -15,4 +15,8 @@ public class PendingState implements OrderState {
     public void cancel(Order order) {
         order.setState(new CanceledState());
     }
+
+    public <T> T accept(OrderStateVisitor<T> visitor) {
+        return visitor.visit(this);
+    }
 }

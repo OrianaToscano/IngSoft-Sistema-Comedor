@@ -14,4 +14,8 @@ public class CanceledState implements OrderState {
     public void cancel(Order order) {
         throw new IllegalStateException(OrderState.CANCEL_ERROR);
     }
+
+    public <T> T accept(OrderStateVisitor<T> visitor) {
+        return visitor.visit(this);
+    }
 }
