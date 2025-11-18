@@ -163,19 +163,10 @@ export const usePromosManagement = () => {
         });
     };
 
-    const buildPreviewJson = () => {
-        return {
-            name: promoTitle || "(sin título)",
-            description: promoDescription || "(sin descripción)",
-            conditions: rules.map((r) => r.payload),
-            actions: rewards.map((r) => r.payload),
-        };
-    };
-
     return {
         rules, rewards, isModalOpen, selectedButton, tempValues, errors, promoTitle, promoDescription, categories, create,
         setPromoTitle, setPromoDescription, setRules, setRewards, handleChange, openModal, closeModal, handleSave,
-        handleValidate, handleSendPromo, buildPreviewJson, purchasableNameById, purchasablePriceById
+        handleValidate, handleSendPromo, purchasableNameById, purchasablePriceById
     };
 }
 

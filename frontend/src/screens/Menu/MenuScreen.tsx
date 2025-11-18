@@ -4,11 +4,11 @@ import { MenuCard } from "@/components/Menu/MenuCard";
 import { LoadingInfo } from "@/components/LoadingInfo/LoadingInfo";
 import { useCategories, usePurchasableMenu } from "@/services/PurchasableServices";
 import {PromotionCarousel} from "@/components/Menu/PromotionCarousel.tsx";
-import {usePromos} from "@/services/PromoServices.ts";
+import {useGetPromos} from "@/services/PromoServices.ts";
 
 export const MenuScreen = () => {
     const purchasablesData = usePurchasableMenu();
-    const promosData = usePromos();
+    const promosData = useGetPromos();
     const categories = useCategories();
 
     return (

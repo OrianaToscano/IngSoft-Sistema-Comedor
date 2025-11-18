@@ -12,7 +12,7 @@ export const InfoSection = React.forwardRef<HTMLDivElement, SectionProps>(
                 <div
                     ref={ref}
                     className={`bg-gradient-to-r from-primary/20 to-accent/20 rounded-xl p-8 border border-primary/30 ${className}`} {...props}>
-                    <p className="text-foreground/80 leading-relaxed">
+                    <p className="text-foreground/100 leading-relaxed">
                         {children}
                     </p>
                 </div>
@@ -25,7 +25,7 @@ InfoSection.displayName = "InfoSection"
 export const InfoBody = React.forwardRef<HTMLDivElement, SectionProps>(
     ({className = "", children, ...props}, ref) => {
         return (
-            <p ref={ref} className={`text-foreground/80 leading-relaxed ${className}`} {...props}>
+            <p ref={ref} className={`text-foreground/100 leading-relaxed ${className}`} {...props}>
                 {children}
             </p>
         )

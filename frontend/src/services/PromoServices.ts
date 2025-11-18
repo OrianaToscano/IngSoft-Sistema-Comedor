@@ -6,12 +6,28 @@ import {PaymentMethod} from "@/config/constants/payment-methods";
 import {Promo, PromoApply, PromoInput, PromoInputSchema, PromoAppliedResult, PromoShow, PromoShowSchema, PromoAppliedResultSchema} from "@/models/Promo";
 
 
-export function usePromos() {
+export function useGetPromos() {
     return useQuery({
         queryKey: ["promos"],
         queryFn: async (): Promise<PromoShow[]> => {
             const data = await ApiService.get<{ results: unknown[] }>(
                 "/promos",
+            );
+            return PromoShowSchema.array().parse(data.results);
+        },
+    });
+}
+
+export function useGetPromosAdmin() {
+    const getAccessToken = useAccessTokenGetter();
+
+    return useQuery({
+        queryKey: ["promos_admin"],
+        queryFn: async (): Promise<PromoShow[]> => {
+            const data = await ApiService.authenticatedRequest<{ results: PromoShow[] }>(
+                getAccessToken,
+                "/promos/admin",
+                {method: "GET"}
             );
             return PromoShowSchema.array().parse(data.results);
         },
@@ -37,19 +53,16 @@ export function useCreatePromo() {
     });
 }
 
-export function useDeletePromo() {
+export function useChangePromoStatus() {
     const getAccessToken = useAccessTokenGetter();
     const qc = useQueryClient();
 
     return useMutation({
         mutationFn: async (promoId: number) =>
-            ApiService.authenticatedRequest(
-                getAccessToken,
-                `/promos/${promoId}`,
-                { method: "DELETE" }
-            ),
+            ApiService.authenticatedRequest(getAccessToken, `/promos/${promoId}`, { method: "PATCH" }),
         onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ["promos"] });
+            qc.invalidateQueries({queryKey: ["promos_admin"]}).then(() =>
+            qc.invalidateQueries({queryKey: ["promos"]}));
         },
     });
 }
