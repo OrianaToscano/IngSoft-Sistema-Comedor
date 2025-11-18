@@ -113,7 +113,7 @@ public class PromoService {
     }
 
     @Transactional
-    public void deletePromo(Long promoId) {
+    public void switchActivePromo(Long promoId) {
         if (!promoExists(promoId)) {
             throw new OpenApiResourceNotFoundException("Promo not found");
         }

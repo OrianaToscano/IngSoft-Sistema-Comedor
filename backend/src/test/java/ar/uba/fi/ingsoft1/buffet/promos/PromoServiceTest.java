@@ -610,16 +610,16 @@ public class PromoServiceTest {
     }
 
     @Test
-    public void testDeletePromoNotFoundThrowsException() {
+    public void testSwitchActivePromoNotFoundThrowsException() {
         when(promoRepository.findById(NONEXISTENT_PROMO_ID)).thenReturn(Optional.empty());
 
-        assertThrows(OpenApiResourceNotFoundException.class, () -> promoService.deletePromo(NONEXISTENT_PROMO_ID));
+        assertThrows(OpenApiResourceNotFoundException.class, () -> promoService.switchActivePromo(NONEXISTENT_PROMO_ID));
 
         verify(promoRepository, never()).save(any());
     }
 
     @Test
-    public void testDeletePromoSwitchesActiveState() {
+    public void testSwitchActivePromoSwitchesActiveState() {
         Long promoId = PROMO_ID;
         Promo promo = new Promo(PROMO_NAME, PROMO_DESCRIPTION);
         assertTrue(promo.isActive());
@@ -628,14 +628,14 @@ public class PromoServiceTest {
 
         ArgumentCaptor<Promo> promoCaptor = ArgumentCaptor.forClass(Promo.class);
 
-        promoService.deletePromo(promoId);
+        promoService.switchActivePromo(promoId);
 
         verify(promoRepository, times(1)).save(promoCaptor.capture());
 
         Promo savedPromo = promoCaptor.getValue();
         assertFalse(savedPromo.isActive());
 
-        promoService.deletePromo(promoId);
+        promoService.switchActivePromo(promoId);
 
         verify(promoRepository, times(2)).save(promoCaptor.capture());
 

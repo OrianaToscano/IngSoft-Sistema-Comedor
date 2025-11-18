@@ -26,20 +26,20 @@ public class PromoRestController {
     @PostMapping
     public ResponseEntity<JsonResponse> createPromo(
             @Valid @RequestBody PromoCreateDTO data
-            ) {
+    ) {
         promoService.createPromo(data);
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo created successfully");
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @DeleteMapping("/{promoId}")
-    public ResponseEntity<JsonResponse> deletePromo(
+    @PatchMapping("/{promoId}")
+    public ResponseEntity<JsonResponse> switchActivePromo(
             @PathVariable long promoId
     ) {
-        promoService.deletePromo(promoId);
+        promoService.switchActivePromo(promoId);
 
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo deleted successfully");
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo updated successfully");
         return ResponseEntity.ok().body(response);
     }
 

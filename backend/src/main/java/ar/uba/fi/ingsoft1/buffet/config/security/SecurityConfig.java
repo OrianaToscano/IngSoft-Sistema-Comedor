@@ -26,7 +26,7 @@ public class SecurityConfig {
     public static final String EMPLOYEE_ROLE = "EMPLOYEE";
     public static final String ADMIN_ROLE = "ADMIN";
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/sessions", "/purchasables", "/password-resets", "/promos"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/sessions", "/purchasables", "/password-resets"};
 
     private final JwtAuthFilter authFilter;
 
@@ -62,14 +62,12 @@ public class SecurityConfig {
                         .requestMatchers("/users/**").hasRole(ADMIN_ROLE)
 
                         // TODO: verificar permisos
+                        .requestMatchers(HttpMethod.GET, "/promos").permitAll()
                         .requestMatchers(HttpMethod.GET, "/promos/admin").hasRole(ADMIN_ROLE)
                         .requestMatchers(HttpMethod.PUT, "/promos").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
                         .requestMatchers(HttpMethod.POST, "/promos/applicables").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
                         .requestMatchers(HttpMethod.POST, "/promos").hasRole(ADMIN_ROLE)
-                        .requestMatchers(HttpMethod.DELETE, "/promos/**").hasRole(ADMIN_ROLE)
-
-//                        .requestMatchers("/promos").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
-//                        .requestMatchers("/promos/**").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PATCH, "/promos/**").hasRole(ADMIN_ROLE)
 
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
