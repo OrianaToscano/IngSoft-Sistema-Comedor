@@ -1,9 +1,8 @@
 package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserCreateDTO;
-import ar.uba.fi.ingsoft1.buffet.user.dtos.UserDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
+import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.buffet.user.refresh_token.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -32,6 +32,8 @@ class UserServiceTest {
     private static final Integer TEST_AGE = 21;
     private static final String TEST_GENDER = "male";
     private static final String TEST_ADDRESS = "Av. Street 231";
+    private static final Float TEST_CREDIT = 1000F;
+    private static final String TEST_PHOTO_URL = "https://picsum.photos/200";
 
     @BeforeEach
     void setup() {
@@ -212,5 +214,137 @@ class UserServiceTest {
         Optional<UserDTO> result = userService.getUserByUsername(nonExistentUsername);
 
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void testUpdateCredit() {
+        User user = new User(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+        Float userCredit = user.getCredit();
+        Float addedCredit = TEST_CREDIT;
+
+        UserCreditUpdateDTO userCreditUpdateDTO = new UserCreditUpdateDTO(addedCredit);
+        Optional<UserDTO> updated = userService.updateCredit(user.getUsername(), userCreditUpdateDTO);
+        assertTrue(updated.isPresent());
+
+        UserDTO updatedUserDTO = updated.get();
+
+        assertEquals(addedCredit + userCredit, updatedUserDTO.credit());
+        assertNotEquals(addedCredit + userCredit, user.getCredit());
+        assertNotEquals(userCredit, updatedUserDTO.credit());
+
+        user.setCredit(addedCredit + userCredit);
+        assertUserIsEqualToAnUserDTO(user, updatedUserDTO);
+    }
+
+    @Test
+    void testUpdateCreditFailsIfCreditSmallerThanZero() {
+        User user = new User(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+        Float userCredit = user.getCredit();
+        Float addedCredit = -TEST_CREDIT;
+
+        UserCreditUpdateDTO userCreditUpdateDTO = new UserCreditUpdateDTO(addedCredit);
+        assertThrows(IllegalArgumentException.class, () -> userService.updateCredit(user.getUsername(), userCreditUpdateDTO));
+
+        assertEquals(userCredit, user.getCredit());
+    }
+
+    @Test
+    void testUpdatePhoto() {
+        User user = new User(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
+        UserRepository userRepository = mock(UserRepository.class);
+        when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+        String userPhotoUrl = user.getPhotoUrl();
+        String newPhotoUrl = TEST_PHOTO_URL;
+
+        UserPhotoUpdateDTO userPhotoUpdateDTO = new UserPhotoUpdateDTO(newPhotoUrl);
+        Optional<UserDTO> updated = userService.updatePhoto(user.getUsername(), userPhotoUpdateDTO);
+        assertTrue(updated.isPresent());
+
+        UserDTO updatedUserDTO = updated.get();
+
+        assertEquals(newPhotoUrl, updatedUserDTO.photoUrl());
+        assertNotEquals(newPhotoUrl, user.getPhotoUrl());
+        assertNotEquals(userPhotoUrl, updatedUserDTO.photoUrl());
+
+        user.setPhotoUrl(newPhotoUrl);
+        assertUserIsEqualToAnUserDTO(user, updatedUserDTO);
+    }
+
+    @Test
+    void testRefresh() {
+        RefreshTokenService mockRefreshTokenService = mock(RefreshTokenService.class);
+        UserRepository mockUserRepository = mock(UserRepository.class);
+
+        var service = new UserService(
+                new JwtService("0".repeat(64), 1L),
+                new BCryptPasswordEncoder(),
+                mockUserRepository,
+                mockRefreshTokenService
+        );
+
+        String testTokenValue = "valid_refresh_token";
+        String newTestTokenValue = "new_generated_token";
+
+        RefreshDTO refreshDTO = new RefreshDTO(testTokenValue);
+
+        User mockUser = new User(TEST_USERNAME, TEST_PASSWORD, TEST_ROLE, TEST_NAME, TEST_SURNAME, TEST_EMAIL, TEST_AGE, TEST_GENDER, TEST_ADDRESS, null);
+
+        RefreshToken mockOldToken = mock(RefreshToken.class);
+        when(mockOldToken.user()).thenReturn(mockUser);
+
+        RefreshToken mockNewToken = mock(RefreshToken.class);
+        when(mockNewToken.value()).thenReturn(newTestTokenValue);
+
+        when(mockRefreshTokenService.findByValue(testTokenValue))
+                .thenReturn(Optional.of(mockOldToken));
+
+        when(mockRefreshTokenService.createFor(any(User.class)))
+                .thenReturn(mockNewToken);
+
+        Optional<TokenDTO> result = service.refresh(refreshDTO);
+
+        assertTrue(result.isPresent());
+        assertNotNull(result.get().accessToken());
+        assertEquals(newTestTokenValue, result.get().refreshToken());
+    }
+
+    @Test
+    void testCannotRefreshIfTokenNotFound() {
+        RefreshTokenService mockRefreshTokenService = mock(RefreshTokenService.class);
+
+        var service = new UserService(
+                new JwtService("0".repeat(64), 1L),
+                new BCryptPasswordEncoder(),
+                mock(UserRepository.class),
+                mockRefreshTokenService);
+
+        String testTokenValue = "invalid_or_expired_token";
+        RefreshDTO refreshDTO = new RefreshDTO(testTokenValue);
+
+        when(mockRefreshTokenService.findByValue(testTokenValue)).thenReturn(Optional.empty());
+
+        Optional<TokenDTO> result = service.refresh(refreshDTO);
+
+        assertTrue(result.isEmpty());
+    }
+
+    private static void assertUserIsEqualToAnUserDTO(User user, UserDTO userDTO) {
+        assertEquals(user.getUsername(), userDTO.username());
+        assertEquals(user.getRole(), userDTO.role());
+        assertEquals(user.getName(), userDTO.name());
+        assertEquals(user.getSurname(), userDTO.surname());
+        assertEquals(user.getEmail(), userDTO.email());
+        assertEquals(user.getAge(), userDTO.age());
+        assertEquals(user.getGender(), userDTO.gender());
+        assertEquals(user.getAddress(), userDTO.address());
+        assertEquals(user.getPhotoUrl(), userDTO.photoUrl());
+        assertEquals(user.getCredit(), userDTO.credit());
     }
 }

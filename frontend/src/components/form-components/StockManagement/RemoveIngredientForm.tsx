@@ -1,7 +1,7 @@
 import type React from "react"
 import {useState} from "react"
 
-import {IngredientAutocomplete} from "./IngredientAutocomplete"
+import {IngredientAutocomplete} from "@/components/form-components/AutoCompleteInputs/IngredientAutocomplete.tsx"
 import {useDeleteIngredient} from "@/services/IngredientsServices"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 

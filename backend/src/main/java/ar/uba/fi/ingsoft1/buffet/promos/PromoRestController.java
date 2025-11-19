@@ -1,0 +1,92 @@
+package ar.uba.fi.ingsoft1.buffet.promos;
+
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
+import jakarta.validation.Valid;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/promos")
+@RequiredArgsConstructor
+public class PromoRestController {
+
+    private final PromoService promoService;
+
+    @PostMapping
+    public ResponseEntity<JsonResponse> createPromo(
+            @Valid @RequestBody PromoCreateDTO data
+    ) {
+        promoService.createPromo(data);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo created successfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PatchMapping("/{promoId}")
+    public ResponseEntity<JsonResponse> switchActivePromo(
+            @PathVariable long promoId
+    ) {
+        promoService.switchActivePromo(promoId);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Promo updated successfully");
+        return ResponseEntity.ok().body(response);
+    }
+
+    @PutMapping
+    public ResponseEntity<JsonResponse> applyPromo(
+            @NonNull @RequestBody PromoApplyDTO data
+    ) {
+        String username = getUsernameFromContext();
+        PromosAppliedResultDTO results = promoService.applyPromos(data, username);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(results);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/applicables")
+    public ResponseEntity<JsonResponse> getApplicablePromos(
+            @NonNull @RequestBody OrderCreateDTO data
+    ) {
+        String username = getUsernameFromContext();
+        List<PromoShowDTO> promosApplicables = promoService.getApplicablePromos(data, username);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promosApplicables);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<JsonResponse> getPublicPromos() {
+        List<PromoShowDTO> promos = promoService.getPromos(null);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/admin")
+    public ResponseEntity<JsonResponse> getPromos() {
+        String username = getUsernameFromContext();
+
+        List<PromoShowDTO> promos = promoService.getPromos(username);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);
+        return ResponseEntity.ok(response);
+    }
+
+    private String getUsernameFromContext() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        JwtUserDetails details = (JwtUserDetails) authentication.getPrincipal();
+
+        return details.username();
+    }
+}

@@ -1,18 +1,12 @@
-import {type ClassValue, clsx} from 'clsx'
-import {twMerge} from 'tailwind-merge'
-import {OrderState} from "@/models/Order";
-import {
-    STATE_PENDING,
-    STATE_PREPARING,
-    STATE_COMPLETED,
-    STATE_DELIVERED,
-    STATE_CANCELED
-} from "@/config/order-state";
-import {format} from "date-fns";
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import { OrderState } from "@/models/Order";
+import { STATE_CANCELED, STATE_COMPLETED, STATE_DELIVERED, STATE_PENDING, STATE_PREPARING } from "@/config/constants/order-state.ts";
+import { format } from "date-fns";
 
 
 export function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs))
+    return twMerge(clsx(inputs));
 }
 
 
@@ -37,10 +31,10 @@ export const getStateStyles = (state: OrderState): [string, string] => {
 
 
 export function formatTimestamp(timestamp: string | null | undefined) {
-    if (!timestamp) return "N/A"
+    if (!timestamp) return "N/A";
     try {
-        return format(new Date(timestamp), "dd MMM HH:mm")
+        return format(new Date(`${timestamp}Z`), "dd MMM HH:mm");
     } catch {
-        return "Fecha inválida"
+        return "Fecha inválida";
     }
 }

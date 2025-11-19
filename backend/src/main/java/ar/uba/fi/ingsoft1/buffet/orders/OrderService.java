@@ -5,11 +5,13 @@ import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
+import ar.uba.fi.ingsoft1.buffet.orders.notifications.OrderStateChangeEvent;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderCreationResult;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasableId;
 import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasablesRepository;
 import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
+import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
 import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
 import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
@@ -18,6 +20,7 @@ import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
 import org.springdoc.api.OpenApiResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +35,7 @@ public class OrderService {
     private final OrderPurchasablesRepository orderPurchasablesRepository;
     private final PurchasableRepository purchasableRepository;
     private final StockOrderService stockService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Autowired
     public OrderService(
@@ -39,20 +43,22 @@ public class OrderService {
             UserRepository userRepository,
             OrderPurchasablesRepository orderPurchasablesRepository,
             PurchasableRepository purchasableRepository,
-            StockOrderService stockService
+            StockOrderService stockService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.orderPurchasablesRepository = orderPurchasablesRepository;
         this.purchasableRepository = purchasableRepository;
         this.stockService = stockService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
-    public OrderCreationResult createOrder(OrderCreateDTO data) {
+    public OrderCreationResult createOrder(OrderCreateDTO data, String username) {
         try {
-            saveOrder(data);
-        } catch (NotEnoughStockException | NotEnoughCreditException e) {
+            saveOrder(data, username);
+        } catch (NotEnoughStockException e) {
             List<PurchasableItem> filtered = stockService.getPurchasablesWithNotEnoughIngredients(data.purchasables());
             return OrderCreationResult.createFailure(e.getMessage(), filtered);
         }
@@ -100,32 +106,55 @@ public class OrderService {
         User user = userRepository.findByUsername(order.getUsername())
                 .orElseThrow();
 
+        PaymentMethod paymentMethod = PaymentMethod.valueOf(order.getPaymentMethod());
+
+
         order.cancel();
-        orderRepository.save(order);
-
-        user.setCredit(user.getCredit() + order.getFinalPrice());
-        userRepository.save(user);
-    }
-
-    private void saveOrder(OrderCreateDTO data) {
-        stockService.validateThereIsEnoughStock(data.purchasables());
-
-        User user = userRepository.findByUsername(data.username())
-                .orElseThrow();
-
-        if (user.getCredit() < data.total()) {
-            throw new NotEnoughCreditException();
+        if (paymentMethod.equals(PaymentMethod.FIUBA_CREDITS)) {
+            restoreCredits(order, user);
         }
 
-        user.setCredit(user.getCredit() - data.total());
-        user = userRepository.save(user);
+        orderRepository.save(order);
 
-        Order order = orderRepository.save(new Order(user, data.total()));
+        eventPublisher.publishEvent(new OrderStateChangeEvent(order));
+    }
+
+    private void saveOrder(OrderCreateDTO data, String username) {
+        stockService.validateThereIsEnoughStock(data.purchasables());
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow();
+
+        PaymentMethod paymentMethod = PaymentMethod.valueOf(data.paymentMethod());
+
+        if (paymentMethod.equals(PaymentMethod.FIUBA_CREDITS)) {
+            user = discountCredits(data, user);
+        }
+
+        Order order = new Order(user, data.total());
+        order.setPaymentMethod(data.paymentMethod());
+        order = orderRepository.save(order);
 
         for (PurchasableItem item : data.purchasables()) {
             OrderPurchasable orderItem = createOrderPurchasable(order, item);
             orderPurchasablesRepository.save(orderItem);
         }
+
+        eventPublisher.publishEvent(new OrderStateChangeEvent(order));
+    }
+
+    private User discountCredits(OrderCreateDTO data, User user) {
+        if (user.getCredit() < data.total()) {
+            throw new NotEnoughCreditException();
+        }
+
+        user.setCredit(user.getCredit() - data.total());
+        return userRepository.save(user);
+    }
+
+    private void restoreCredits(Order order, User user) {
+        user.setCredit(user.getCredit() + order.getFinalPrice());
+        userRepository.save(user);
     }
 
     @Transactional
@@ -148,6 +177,8 @@ public class OrderService {
 
         order.advanceToNextStep();
         orderRepository.save(order);
+
+        eventPublisher.publishEvent(new OrderStateChangeEvent(order));
     }
 
     private OrderPurchasable createOrderPurchasable(Order order, PurchasableItem item) {
@@ -164,5 +195,4 @@ public class OrderService {
     private String getStatusNameIfExits(OrderStatus status) {
         return status != null ? status.toString().toUpperCase() : null;
     }
-
 }

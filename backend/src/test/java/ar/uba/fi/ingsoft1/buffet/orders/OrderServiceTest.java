@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.buffet.orders;
 
+import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughCreditException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.ingredients.Ingredient;
@@ -18,10 +19,10 @@ import ar.uba.fi.ingsoft1.buffet.stock.StockOrderService;
 import ar.uba.fi.ingsoft1.buffet.stock.StockService;
 import ar.uba.fi.ingsoft1.buffet.user.User;
 import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
-import ar.uba.fi.ingsoft1.buffet.user.password.reset.PasswordResetService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springdoc.api.OpenApiResourceNotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,6 @@ import static org.mockito.Mockito.*;
 
 public class OrderServiceTest {
 
-    // Constantes para datos de prueba
     private static final String TEST_USERNAME = "testuser";
     private static final String TEST_EMPLOYEE_USERNAME = "employee1";
     private static final Float TEST_TOTAL = 100.0f;
@@ -43,8 +43,7 @@ public class OrderServiceTest {
     private static final Long TEST_INGREDIENT_ID = 1L;
     private static final int TEST_REQUIRED_AMOUNT = 5;
     private static final String TEST_PURCHASABLE_NAME = "Test Product";
-
-    private PasswordResetService passwordResetService;
+    private static final String TEST_PAYMENT_METHOD = "FIUBA_CREDITS";
 
     private OrderService orderService;
 
@@ -60,6 +59,8 @@ public class OrderServiceTest {
 
     private StockOrderService stockService;
 
+    private ApplicationEventPublisher eventPublisher;
+
     private User testUser;
     private OrderUserDTO testUserDTO;
     private User testEmployee;
@@ -73,6 +74,7 @@ public class OrderServiceTest {
     @BeforeEach
     void setup() {
         testUser = new User(TEST_USERNAME, "password", SecurityConfig.USER_ROLE, "Test", "User", "test@example.com", 25, "Male", "Test Address", null);
+        testUser.setCredit(TEST_TOTAL*10);
         testEmployee = new User(TEST_EMPLOYEE_USERNAME, "password", "EMPLOYEE", "Employee", "User", "employee@example.com", 30, "Male", "Employee Address", null);
 
 
@@ -87,7 +89,7 @@ public class OrderServiceTest {
         testOrderCreateDTO = new OrderCreateDTO(
                 testPurchasableItems,
                 TEST_TOTAL,
-                TEST_USERNAME
+                TEST_PAYMENT_METHOD
         );
         testPurchasable = new Product(TEST_PURCHASABLE_NAME, "Test Description", "Test Category", 50.0f,
                 Map.of(TEST_INGREDIENT_ID, 5));
@@ -101,6 +103,7 @@ public class OrderServiceTest {
         initService();
 
         when(userRepository.findByUsername(TEST_USERNAME)).thenReturn(Optional.of(testUser));
+        when(userRepository.save(testUser)).thenReturn(testUser);
         when(userRepository.findByUsername(TEST_EMPLOYEE_USERNAME)).thenReturn(Optional.of(testEmployee));
         when(purchasableRepository.findById(TEST_PURCHASABLE_ID)).thenReturn(Optional.of(testPurchasable));
         when(ingredientRepository.findAllById(any())).thenReturn(List.of(testIngredient));
@@ -150,6 +153,7 @@ public class OrderServiceTest {
         purchasableRepository = mock();
         ingredientRepository = mock();
         stockService = new StockService(ingredientRepository, purchasableRepository);
+        eventPublisher = mock();
     }
 
     private void initService() {
@@ -158,29 +162,30 @@ public class OrderServiceTest {
                 userRepository,
                 orderPurchasablesRepository,
                 purchasableRepository,
-                stockService
+                stockService,
+                eventPublisher
         );
     }
 
-//    @Test
-//    void testCreateOrderOnePurchasableSuccess() {
-//        // enough stock
-//        when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT);
-//
-//        orderService.createOrder(testOrderCreateDTO);
-//
-//        verify(orderRepository).save(any(Order.class));
-//        verify(ingredientRepository).findAllById(any(Set.class));
-//        verify(userRepository).findByUsername(TEST_USERNAME);
-//        verify(orderPurchasablesRepository).save(any(OrderPurchasable.class));
-//    }
+    @Test
+    void testCreateOrderOnePurchasableSuccess() {
+        // enough stock
+        when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT);
+
+        orderService.createOrder(testOrderCreateDTO, TEST_USERNAME);
+
+        verify(orderRepository).save(any(Order.class));
+        verify(ingredientRepository).findAllById(any(Set.class));
+        verify(userRepository).findByUsername(TEST_USERNAME);
+        verify(orderPurchasablesRepository).save(any(OrderPurchasable.class));
+    }
 
     @Test
     void testCreateOrderNotEnoughStock() {
         // not enough stock
         when(testIngredient.getStock()).thenReturn(TEST_REQUIRED_AMOUNT - 1);
 
-        orderService.createOrder(testOrderCreateDTO);
+        orderService.createOrder(testOrderCreateDTO, TEST_USERNAME);
 
         verify(orderRepository, never()).save(any(Order.class));
         verify(orderPurchasablesRepository, never()).save(any(OrderPurchasable.class));
@@ -346,19 +351,20 @@ public class OrderServiceTest {
         assertEquals(0, completedOrders.size());
     }
 
-//    @Test
-//    void testCancelOrderSuccess() {
-//        Order testOrderToCancel = mock();
-//        Long anotherId = 12L;
-//        when(orderRepository.findById(anotherId)).thenReturn(Optional.of(testOrderToCancel));
-//        doNothing().when(testOrderToCancel).cancel();
-//
-//        orderService.cancelOrder(anotherId);
-//
-//        verify(orderRepository).findById(anotherId);
-//        verify(testOrderToCancel).cancel();
-//        verify(orderRepository).save(testOrderToCancel);
-//    }
+    @Test
+    void testCancelOrderSuccess() {
+        Order testOrderToCancel = mock();
+        Long anotherId = 12L;
+        when(orderRepository.findById(anotherId)).thenReturn(Optional.of(testOrderToCancel));
+        when(testOrderToCancel.getUsername()).thenReturn(TEST_USERNAME);
+        when(testOrderToCancel.getPaymentMethod()).thenReturn(TEST_PAYMENT_METHOD);
+
+        orderService.cancelOrder(anotherId);
+
+        verify(orderRepository).findById(anotherId);
+        verify(testOrderToCancel).cancel();
+        verify(orderRepository).save(testOrderToCancel);
+    }
 
     @Test
     void testCancelOrderNotFound() {
@@ -379,6 +385,16 @@ public class OrderServiceTest {
         }
 
         assertTrue(exceptionThrown);
+    }
+
+    @Test
+    void testCreateOrderNotEnoughCredit() {
+        testUser.setCredit(TEST_TOTAL * 0);
+
+        assertThrows(NotEnoughCreditException.class, () -> orderService.createOrder(testOrderCreateDTO, TEST_USERNAME));
+
+        verify(orderRepository, never()).save(any(Order.class));
+        verify(orderPurchasablesRepository, never()).save(any(OrderPurchasable.class));
     }
 }
 

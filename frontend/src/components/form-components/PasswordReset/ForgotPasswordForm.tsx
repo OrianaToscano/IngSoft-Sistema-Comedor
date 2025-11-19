@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast.ts";
-import { ForgotPasswordSchema } from "@/models/User.ts";
+import { EmailSchema } from "@/models/User.ts";
 import { ZodError } from "zod";
 import { Link } from "wouter";
 import { useRequestPasswordReset } from "@/services/PasswordResetServices.ts";
@@ -17,7 +17,7 @@ export default function ForgotPasswordForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const parsed = ForgotPasswordSchema.parse(form);
+            const parsed = EmailSchema.parse(form);
 
             request.mutate(parsed, {
                 onSuccess: () =>

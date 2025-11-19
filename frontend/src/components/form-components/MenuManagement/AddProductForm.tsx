@@ -1,8 +1,8 @@
 import type React from "react"
 import {useState} from "react"
 
-import type {IngredientWithQuantity} from "./IngredientsAutocomplete"
-import {IngredientsAutocomplete} from "./IngredientsAutocomplete"
+import type {IngredientWithQuantity} from "../AutoCompleteInputs/IngredientsAutocompletePill.tsx"
+import {IngredientsAutocompletePill} from "../AutoCompleteInputs/IngredientsAutocompletePill.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useCreateProduct} from "@/services/PurchasableServices"
 import {ProductInput, ProductInputSchema} from "@/models/Purchasable"
@@ -156,7 +156,7 @@ export default function AddProductForm() {
             />
         </div>
 
-        <IngredientsAutocomplete
+        <IngredientsAutocompletePill
             selectedIngredients={ingredients}
             onSelectedIngredientsChange={setIngredients}
             label="Ingredientes y cantidad necesaria"

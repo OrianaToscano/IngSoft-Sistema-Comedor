@@ -11,4 +11,6 @@ public interface OrderState {
     void nextStep(Order order) throws IllegalStateException;
 
     void cancel(Order order) throws IllegalStateException;
+
+    <T> T accept(OrderStateVisitor<T> visitor);
 }

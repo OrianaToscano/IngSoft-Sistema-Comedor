@@ -46,6 +46,11 @@ export class NavbarBuilder {
       return this;
   }
 
+  buildPromoManagement(){
+      this.links.push({ label: "Gestionar promos", to:"/gestionar-promos"})
+      return this;
+  }
+
   make() {
     return this.links;
   }

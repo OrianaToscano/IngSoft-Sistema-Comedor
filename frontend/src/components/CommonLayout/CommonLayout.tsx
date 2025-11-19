@@ -7,7 +7,7 @@ import { Navbar } from "@/components/Navbars/Navbar";
 export const CommonLayout = ({children}: React.PropsWithChildren) => {
 
     return (
-        <main className="min-h-screen bg-background">
+        <div className="min-h-screen flex flex-col">
             <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
                 <div className="container mx-auto px-4 py-6">
                     <div className="flex items-center justify-between">
@@ -21,8 +21,10 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
                     </div>
                 </div>
             </header>
-            <ErrorBoundary>{children}</ErrorBoundary>
-            <footer className="border-t border-border bg-card/50 mt-16">
+            <div className="flex-1">
+                <ErrorBoundary>{children}</ErrorBoundary>
+            </div>
+            <footer className="border-t border-border bg-card/50">
                 <div className="container mx-auto px-4 py-8">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
                         <div>
@@ -52,6 +54,6 @@ export const CommonLayout = ({children}: React.PropsWithChildren) => {
                     </div>
                 </div>
             </footer>
-        </main>
+        </div>
     );
 };

@@ -11,11 +11,11 @@ export const ExpandableProducts = ({purchasables}: ExpandableProductsProps) => {
     const shouldShowToggle = productCount > 1;
 
     return (
-        <td className="px-6 py-4 text-sm">
+        <td>
             {isExpanded ? (
                 <div>
                     {purchasables.map(item => (
-                        <span className="block">{item.name} <span className="text-muted-foreground">x {item.amount}</span></span>
+                        <span key={item.id} className="block">{item.name} <span className="text-muted-foreground">x {item.amount}</span></span>
                     ))}
                     {shouldShowToggle && (
                         <button

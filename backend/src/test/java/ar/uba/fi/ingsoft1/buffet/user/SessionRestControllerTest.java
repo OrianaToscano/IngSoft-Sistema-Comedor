@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.config.security.JwtService;
 import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.RefreshDTO;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.TokenDTO;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.UserLoginDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

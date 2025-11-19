@@ -1,7 +1,7 @@
 import type React from "react"
 import {useState} from "react"
 
-import {PurchasableAutocomplete} from "./PurchasableAutocomplete"
+import {PurchasableAutocomplete} from "../AutoCompleteInputs/PurchasableAutocomplete.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useDeletePurchasable} from "@/services/PurchasableServices"
 

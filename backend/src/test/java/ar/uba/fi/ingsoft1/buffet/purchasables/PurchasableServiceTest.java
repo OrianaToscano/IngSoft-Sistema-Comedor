@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -27,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PurchasableServiceTest {
     private static final String PURCHASABLE_NOT_FOUND_MSG = "Cannot delete Purchasable because it does not exist.";
     private static final String PURCHASABLE_IN_USE_MSG = "Cannot delete Purchasable because it is in use.";
+
+    @MockitoBean
+    private JavaMailSender javaMailSender;
 
     @MockitoBean
     private PasswordResetService passwordResetService;

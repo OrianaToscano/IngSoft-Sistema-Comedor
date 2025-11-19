@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.function.Function;
 
 public record UserCreateDTO(
+        String code,
         @NotBlank String username,
         @NotBlank String password,
         @NotBlank String name,
@@ -24,5 +25,9 @@ public record UserCreateDTO(
 ) implements UserCredentials {
     public User asUser(Function<String, String> encryptPassword) {
         return new User(username, encryptPassword.apply(password), SecurityConfig.USER_ROLE, name, surname, email, age, gender, address, photoUrl);
+    }
+
+    public UserCreateDTO(String username, String password, String name, String surname, String email, Integer age, String gender, String address, String photoUrl) {
+        this(null, username, password, name, surname, email, age, gender, address, photoUrl);
     }
 }

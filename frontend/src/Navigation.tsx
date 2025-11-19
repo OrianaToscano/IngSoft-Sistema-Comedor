@@ -1,20 +1,21 @@
 import {Redirect, Route, Switch} from "wouter";
 
 import { CartSidebar } from "@/components/Cart/CartSidebar";
-import {MenuScreen} from "@/screens/MenuScreen";
-import {MenuManagementScreen} from "@/screens/MenuManagementScreen";
-import {StockManagementScreen} from "@/screens/StockManagementScreen";
-import {IngredientStockScreen} from "@/screens/IngredientStockScreen";
+import {MenuScreen} from "@/screens/Menu/MenuScreen.tsx";
+import {MenuManagementScreen} from "@/screens/Menu/MenuManagementScreen.tsx";
+import {StockManagementScreen} from "@/screens/Ingredients/StockManagementScreen.tsx";
+import {IngredientStockScreen} from "@/screens/Ingredients/IngredientStockScreen.tsx";
 import { LoginScreen } from "@/screens/Auth/LoginScreen";
 import { SignupScreen } from "@/screens/Auth/SignupScreen";
-import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen.tsx";
-import { ChangePasswordScreen } from "@/screens/ChangePasswordScreen.tsx";
+import { ForgotPasswordScreen } from "@/screens/Auth/ForgotPassword/ForgotPasswordScreen.tsx";
+import { ChangePasswordScreen } from "@/screens/Auth/ForgotPassword/ChangePasswordScreen.tsx";
 import { useToken } from "@/contexts/TokenContext.tsx";
-import { EmployeeManagementScreen } from "@/screens/EmployeeManagementScreen";
-import { StudentOrdersScreen } from "@/screens/StudentOrdersScreen.tsx";
-import { OrdersManagementScreen } from "@/screens/OrdersManagementScreen";
-import {AddFundsScreen} from "@/screens/AddFundsScreen.tsx";
-import ChangeUserPhotoScreen from "@/screens/ChangeUserPhotoScreen.tsx";
+import { EmployeeManagementScreen } from "@/screens/User/EmployeeManagementScreen.tsx";
+import { StudentOrdersScreen } from "@/screens/Orders/StudentOrdersScreen.tsx";
+import { OrdersManagementScreen } from "@/screens/Orders/OrdersManagementScreen.tsx";
+import { AddFundsScreen} from "@/screens/User/AddFundsScreen.tsx";
+import { ChangeUserPhotoScreen } from "@/screens/User/ChangeUserPhotoScreen.tsx";
+import { PromosManagementScreen } from "@/screens/Promos/PromosManagementScreen.tsx";
 
 export const Navigation = () => {
     const [tokenState] = useToken();
@@ -51,6 +52,9 @@ export const Navigation = () => {
                         </Route>
                         <Route path="/gestionar-empleados">
                             <EmployeeManagementScreen/>
+                        </Route>
+                        <Route path="/gestionar-promos">
+                            <PromosManagementScreen/>
                         </Route>
                         <Route path="/">
                             <MenuScreen/>

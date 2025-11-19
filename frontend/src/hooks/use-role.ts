@@ -1,5 +1,5 @@
 import { useToken } from "@/contexts/TokenContext.tsx";
-import { getRoleFromToken } from "@/lib/token";
+import { TokenService } from "@/services/TokenService.ts";
 
 export const useRole = () => {
   const [tokenState,] = useToken();
@@ -8,5 +8,5 @@ export const useRole = () => {
     return null;
   }
 
-  return getRoleFromToken(tokenState.tokens.accessToken);
+  return TokenService.getRoleFromToken(tokenState.tokens.accessToken);
 };

@@ -2,14 +2,16 @@ package ar.uba.fi.ingsoft1.buffet.user;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.common.mail.EmailService;
+import ar.uba.fi.ingsoft1.buffet.common.mail.MailContent;
 import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
-import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableUpdateDTO;
 import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
+import ar.uba.fi.ingsoft1.buffet.user.verification.VerificationCodeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -27,10 +29,14 @@ import java.util.Optional;
 @Tag(name = "1 - Users")
 class UserRestController {
     private final UserService userService;
+    private final VerificationCodeService verificationCodeService;
+    private final EmailService emailService;
 
     @Autowired
-    UserRestController(UserService userService) {
+    UserRestController(UserService userService, VerificationCodeService verificationCodeService, EmailService emailService) {
         this.userService = userService;
+        this.verificationCodeService = verificationCodeService;
+        this.emailService = emailService;
     }
 
     @PostMapping(produces = "application/json")
@@ -48,6 +54,33 @@ class UserRestController {
     private ResponseEntity<JsonResponse> createSuccessResponse(TokenDTO tk) {
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithToken("User created successfully", tk.accessToken(), tk.refreshToken());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/verification-requests")
+    public ResponseEntity<JsonResponse> sendVerificationCode(
+            @Valid @RequestBody EmailDto data
+    ) throws MessagingException {
+        String code = verificationCodeService.generateAndSaveCodeFor(data.email());
+        MailContent content = verificationCodeService.getMailContent(data.email(), code);
+
+        emailService.send(content);
+
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponse("The code was sent");
+        return ResponseEntity.ok().body(response);
+    }
+
+    @PostMapping("/v2")
+    ResponseEntity<JsonResponse> signUpWithVerificationCode(
+            @Valid @NonNull @RequestBody UserCreateDTO data
+    ) {
+        if (verificationCodeService.validateCode(data.email(), data.code())) {
+            return userService.createUser(data)
+                .map(this::createSuccessResponse)
+                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).body(JsonResponseDirector.createUnsuccessfulResponse("User already exists")));
+        }
+
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid or expired code");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
     @GetMapping
@@ -110,7 +143,7 @@ class UserRestController {
     }
 
     @PatchMapping("/profile")
-    public ResponseEntity<JsonResponse> updateUserCredit(
+    public ResponseEntity<JsonResponse> updateUserPhoto(
             @Valid @RequestBody UserPhotoUpdateDTO updateDTO
     ) {
         String username = getUsernameFromContext();

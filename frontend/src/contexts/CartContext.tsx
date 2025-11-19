@@ -1,7 +1,7 @@
 import type React from "react"
-import { createContext, useContext, useState, useCallback, useEffect } from "react"
-import type { Purchasable } from "@/models/Purchasable"
-import { useAuth } from "@/hooks/use-auth.ts"
+import {createContext, useCallback, useContext, useEffect, useState} from "react"
+import type {Purchasable} from "@/models/Purchasable"
+import {useAuth} from "@/hooks/use-auth.ts"
 
 export interface CartItem {
     purchasable: Purchasable
@@ -92,15 +92,21 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
 
     const removeUnavailableItems = useCallback((outOfStockItems: Array<{id: number, name:string, amount: number}>) => {
         setItems((prev) => {
-            return prev.map((item) => {
-                const outOfStockItem = outOfStockItems.find(stockItem => stockItem.id === item.purchasable.id)
-                if (outOfStockItem) {
-                    updateQuantity(outOfStockItem.id, outOfStockItem.amount)
-                }
-                return item
-            }).filter(item => item.quantity > 0)
+            return prev
+                .map((item) => {
+                    const outOfStockItem = outOfStockItems.find(stockItem => stockItem.id === item.purchasable.id)
+                    if (outOfStockItem) {
+                        if (outOfStockItem.amount > 0 && outOfStockItem.amount < item.quantity) {
+                            return {...item, quantity: outOfStockItem.amount}
+                        } else if (outOfStockItem.amount === 0) {
+                            return null
+                        }
+                    }
+                    return item
+                })
+                .filter((item): item is CartItem => item !== null)
         })
-    }, [updateQuantity])
+    }, [])
 
     const restoreCart = useCallback((items: Array<{id: number, name: string, amount: number}>, allProducts: Purchasable[]) => {
         setItems((prev) => {

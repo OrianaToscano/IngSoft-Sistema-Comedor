@@ -1,75 +1,63 @@
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/Card"
-import {Table} from "@/components/ui/Table"
-import {LoadingInfo} from "@/components/LoadingInfo/LoadingInfo"
-import {StudentOrderRow} from "@/components/OrderInfo/StudentOrderRow"
-import type {Order} from "@/models/Order"
-import { type ColumnConfig, type SortableOrderKey, SortableTableHeader, type SortDirection } from "@/components/ui/SortableTableHeader"
+import { Order } from "@/models/Order";
+import { Table } from "@/components/ui/Table.tsx";
+import { getStudentActiveColumns, getStudentHistoricalColumns, SortableOrderKey, SortDirection
+} from "@/components/OrderInfo/OrderColumnDefinitions";
+import { useCart } from "@/contexts/CartContext";
+import { usePurchasableMenu } from "@/services/PurchasableServices";
+import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/Card.tsx";
 
 
-type StudentOrdersTableProps = {
-    title: string
-    description: string
-    columns: ColumnConfig[]
-    orders: Order[] | undefined
-    onCancel: (orderId: number, successTitle: string, errorTitle: string, errorDescription: string) => void
-    showActions: boolean
-    isLoading: boolean
-    sortKey: SortableOrderKey
-    sortDirection: SortDirection
-    onSort: (key: SortableOrderKey) => void
+interface StudentOrdersTableProps {
+    title: string;
+    description: string;
+    orders: Order[] | undefined;
+    onCancel: (orderId: number, successTitle: string, errorTitle: string, errorDescription: string) => void;
+    showActions: boolean;
+    isLoading: boolean;
+    sortKey: SortableOrderKey;
+    sortDirection: SortDirection;
+    onSort: (key: SortableOrderKey) => void;
+    variant: "active" | "historical";
 }
 
-export const StudentOrdersTable = ({
-                                       title,
-                                       description,
-                                       columns,
-                                       orders,
-                                       onCancel,
-                                       showActions,
-                                       isLoading,
-                                       sortKey,
-                                       sortDirection,
-                                       onSort,
-                                   }: StudentOrdersTableProps) => {
-    let tableContent
-    if (isLoading) {
-        tableContent = (
-            <tr>
-                <td colSpan={columns.length} className='px-6 py-4 text-sm font-mono text-muted-foreground text-center'>
-                    <LoadingInfo text="Cargando pedidos..."/>
-                </td>
-            </tr>
-        )
-    } else if (!orders || orders.length === 0) {
-        tableContent = (
-            <tr>
-                <td colSpan={columns.length} className="px-6 py-4 text-sm font-mono text-muted-foreground text-center">
-                    No se encontraron pedidos.
-                </td>
-            </tr>
-        )
-    } else {
-        tableContent = orders.map((order) =>
-            <StudentOrderRow key={order.id}
-                             order={order}
-                             onCancel={onCancel}
-                             showActions={showActions}
-                             />)
-    }
+
+export const StudentOrdersTable = (props: StudentOrdersTableProps) => {
+    const { data: allProducts } = usePurchasableMenu();
+    const { restoreCart } = useCart();
+
+    const handleCancel = (order: Order) => {
+        props.onCancel(order.id, "Pedido cancelado", "Error al cancelar el pedido", "El pedido ya está en preparación");
+    };
+
+    const handleRestore = (order: Order) => {
+        if (allProducts) {
+            restoreCart(order.purchasables, allProducts);
+        }
+    };
+
+    const columns = props.variant == "active"
+        ? getStudentActiveColumns(handleCancel, handleRestore)
+        : getStudentHistoricalColumns(handleRestore)
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                <p className="text-muted-foreground text-sm pt-1">{description}</p>
+                <CardTitle>{props.title}</CardTitle>
+                <p className="text-muted-foreground text-sm pt-1">{props.description}</p>
             </CardHeader>
             <CardContent>
-                <Table>
-                    <SortableTableHeader columns={columns} sortKey={sortKey} sortDirection={sortDirection}
-                                         onSort={onSort}/>
-                    <tbody>{tableContent}</tbody>
-                </Table>
+                <Table
+                    columns={columns}
+                    data={props.orders}
+                    isLoading={props.isLoading}
+                    sortConfig={{
+                        sortKey: props.sortKey,
+                        sortDirection: props.sortDirection,
+                        onSort: props.onSort,
+                    }}
+                />
             </CardContent>
         </Card>
-    )
-}
+
+    );
+};

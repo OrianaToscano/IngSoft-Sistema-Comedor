@@ -1,10 +1,7 @@
-import {useMutation, useQueryClient} from "@tanstack/react-query";
-
-import { BASE_API_URL } from "@/config/app-query-client";
-import { AuthResponseSchema, LoginRequest } from "@/models/User";
-import { useToken } from "../contexts/TokenContext.tsx";
-import { UserCreateSchema, UserCreate} from "@/models/User";
-
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AuthResponse, AuthResponseSchema, LoginRequest, UserCreate, UserCreateSchema, EmailSchema, VerifiedUserCreate, VerifiedUserCreateSchema, Email } from "@/models/User";
+import { useToken } from "@/contexts/TokenContext.tsx";
+import { ApiService } from "@/services/ApiServices";
 
 export function useLogin() {
     const [, setToken] = useToken();
@@ -17,7 +14,7 @@ export function useLogin() {
         },
         onSuccess: async () => {
             await qc.resetQueries();
-        }
+        },
     });
 }
 
@@ -26,9 +23,7 @@ export function useRefresh() {
 
     return useMutation({
         mutationFn: async () => {
-            if (tokenState.state !== "LOGGED_IN") {
-                return;
-            }
+            if (tokenState.state !== "LOGGED_IN") return;
 
             try {
                 const refreshToken = tokenState.tokens.refreshToken;
@@ -42,21 +37,10 @@ export function useRefresh() {
         },
     });
 }
-async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
-    const response = await fetch(BASE_API_URL + endpoint, {
-        method,
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-    });
 
-    if (response.ok) {
-        return AuthResponseSchema.parse(await response.json());
-    } else {
-        throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
-    }
+async function auth(method: "PUT" | "POST", endpoint: string, data: object): Promise<AuthResponse> {
+    const response = await ApiService.request<AuthResponse>(endpoint, {method, body: JSON.stringify(data),});
+    return AuthResponseSchema.parse(response);
 }
 
 export function useSignup() {
@@ -71,7 +55,29 @@ export function useSignup() {
         },
         onSuccess: async () => {
             await qc.resetQueries();
-        }
+        },
     });
 }
 
+export function useSendVerificationEmail() {
+    return useMutation({
+        mutationFn: async (req: Email) => {
+            const parsed = EmailSchema.parse(req);
+            await ApiService.request<AuthResponse>("/users/verification-requests", {method: "POST", body: JSON.stringify(parsed),});
+        },
+    });
+}
+
+export function useSignUpWithCode() {
+    const [, setToken] = useToken();
+    const qc = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (req: VerifiedUserCreate) => {
+            const parsed = VerifiedUserCreateSchema.parse(req);
+            const tokens = await auth("POST", "/users/v2", parsed);
+            setToken({ state: "LOGGED_IN", tokens });
+        },
+        onSuccess: async () => qc.resetQueries(),
+    });
+}

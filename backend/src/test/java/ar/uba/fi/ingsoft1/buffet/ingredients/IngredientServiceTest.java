@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -25,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 public class IngredientServiceTest {
     private static final String INGREDIENT_NOT_FOUND_MSG = "Ingredient not found";
     private static final String INGREDIENT_IN_USE_MSG = "Cannot delete Ingredient because it is used in Products.";
+
+    @MockitoBean
+    private JavaMailSender javaMailSender;
 
     @MockitoBean
     private PasswordResetService passwordResetService;

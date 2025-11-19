@@ -55,13 +55,17 @@ public class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
-        if (userRepository.findByUsername(data.username()).isPresent()) {
+        if (isUserInfoAlreadyInUse(data)) {
             return Optional.empty();
         } else {
             var user = data.asUser(passwordEncoder::encode);
             userRepository.save(user);
             return Optional.of(generateTokens(user));
         }
+    }
+
+    private boolean isUserInfoAlreadyInUse(UserCreateDTO data) {
+        return userRepository.findByUsername(data.username()).isPresent() || userRepository.findByEmail(data.email()).isPresent();
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {

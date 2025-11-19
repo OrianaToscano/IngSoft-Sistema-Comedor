@@ -2,12 +2,12 @@ package ar.uba.fi.ingsoft1.buffet.user.password.reset;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.user.dtos.EmailDto;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -23,14 +23,9 @@ public class PasswordResetRestController {
 
     @PostMapping
     public ResponseEntity<JsonResponse> forgotPassword(
-            @Valid @NonNull @RequestBody ResetPasswordRequestDTO data
-    ) throws MethodArgumentNotValidException {
-        try {
-            passwordResetService.processResetRequest(data.email());
-        } catch (MessagingException e) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("An error ocurred while sending the email. Please try again later.");
-            return ResponseEntity.internalServerError().body(response);
-        }
+            @Valid @NonNull @RequestBody EmailDto data
+    ) throws MessagingException {
+        passwordResetService.processResetRequest(data.email());
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("If an account exists, a reset link has been sent.");
 

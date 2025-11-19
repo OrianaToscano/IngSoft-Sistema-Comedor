@@ -2,7 +2,7 @@ import { useRole } from "@/hooks/use-role";
 import { LoggedOutNavbar } from "@/components/Navbars/LoggedOutNavbar";
 import { NavbarCreator } from "@/components/Navbars/NavbarCreator";
 import { NavbarDirector } from "@/lib/navbar/navbarDirector.ts";
-import { ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_USER } from "@/config/roles";
+import { ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_USER } from "@/config/constants/roles.ts";
 
 export const Navbar = () => {
   const role = useRole();

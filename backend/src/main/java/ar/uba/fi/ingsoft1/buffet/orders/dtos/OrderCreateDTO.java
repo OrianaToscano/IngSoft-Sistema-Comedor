@@ -8,6 +8,6 @@ import java.util.List;
 public record OrderCreateDTO(
         List<PurchasableItem> purchasables,
         @NonNull Float total,
-        @NonNull String username
+        @NonNull String paymentMethod
 ) {
 }

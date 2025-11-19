@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users", "/users/verification-requests", "users/v2").permitAll()
                         .requestMatchers("/users/profile").permitAll()
                         .requestMatchers("users/credit").permitAll()
 
@@ -60,6 +60,14 @@ public class SecurityConfig {
                         .requestMatchers("/purchasables/**").hasRole(ADMIN_ROLE)
                         .requestMatchers("/ingredients/**").hasRole(ADMIN_ROLE)
                         .requestMatchers("/users/**").hasRole(ADMIN_ROLE)
+
+                        // TODO: verificar permisos
+                        .requestMatchers(HttpMethod.GET, "/promos").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/promos/admin").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PUT, "/promos").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.POST, "/promos/applicables").hasAnyRole(USER_ROLE, EMPLOYEE_ROLE, ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.POST, "/promos").hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.PATCH, "/promos/**").hasRole(ADMIN_ROLE)
 
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
