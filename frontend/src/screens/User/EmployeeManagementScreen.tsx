@@ -7,7 +7,6 @@ import UpdateRoleForm from "@/components/form-components/EmployeeManagement/Upda
 
 export const EmployeeManagementScreen = () => {
     return (<CommonLayout>
-        <main className="min-h-screen bg-background">
             <InfoSection>
                 <InfoTitle>Gestión de empleados</InfoTitle>
                 <InfoBody>
@@ -16,7 +15,7 @@ export const EmployeeManagementScreen = () => {
                 </InfoBody>
             </InfoSection>
 
-            <section className="container mx-auto px-4 pb-16">
+            <section className="container mx-auto px-4 pb-16 bg-clip-content bg-background">
                 <div className="space-y-8">
                     <div>
                         <Card>
@@ -31,6 +30,5 @@ export const EmployeeManagementScreen = () => {
                     </div>
                 </div>
             </section>
-        </main>
     </CommonLayout>)
 }

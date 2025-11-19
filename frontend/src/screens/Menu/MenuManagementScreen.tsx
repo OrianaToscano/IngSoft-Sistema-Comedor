@@ -9,7 +9,6 @@ import UpdatePriceForm from "@/components/form-components/MenuManagement/UpdateP
 
 export const MenuManagementScreen = () => {
     return (<CommonLayout>
-        <main className="min-h-screen bg-background">
             <InfoSection>
                 <InfoTitle>Gestión del menú</InfoTitle>
                 <InfoBody>
@@ -20,7 +19,7 @@ export const MenuManagementScreen = () => {
 
             <section className="container mx-auto px-4 pb-16">
                 <div className="space-y-8">
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Agregar combo</h3>
@@ -31,7 +30,7 @@ export const MenuManagementScreen = () => {
                             </CardContent>
                         </Card>
                     </div>
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Agregar producto</h3>
@@ -42,7 +41,7 @@ export const MenuManagementScreen = () => {
                             </CardContent>
                         </Card>
                     </div>
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Eliminar combo o producto</h3>
@@ -53,7 +52,7 @@ export const MenuManagementScreen = () => {
                             </CardContent>
                         </Card>
                     </div>
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Actualizar precio</h3>
@@ -66,6 +65,5 @@ export const MenuManagementScreen = () => {
                     </div>
                 </div>
             </section>
-        </main>
     </CommonLayout>)
 }

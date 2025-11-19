@@ -50,7 +50,6 @@ export const StudentOrdersScreen = () => {
 
     return (
         <CommonLayout>
-            <main className="min-h-screen bg-background">
                 <InfoSection>
                     <InfoTitle>Seguimiento de Pedidos</InfoTitle>
                     <InfoBody>
@@ -60,7 +59,7 @@ export const StudentOrdersScreen = () => {
                 </InfoSection>
 
                 <section className="container mx-auto px-4 pb-16">
-                    <div className="space-y-8">
+                    <div className="space-y-8 bg-clip-content bg-background">
                         <StudentOrdersTable
                             title="Pedidos Activos"
                             description="Tus pedidos en proceso - pendientes de confirmación, aceptados o en preparación"
@@ -88,7 +87,6 @@ export const StudentOrdersScreen = () => {
                         />
                     </div>
                 </section>
-            </main>
         </CommonLayout>
     )
 }

@@ -8,7 +8,7 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(({variant = 'default', className = "", children, ...props}, ref) => {
     const baseClasses = variant === 'promo'
-        ? 'bg-emerald-900 border-emerald-700'
+        ? 'food-pattern border-emerald-700'
         : 'bg-slate-800/50 border-slate-700 rounded-lg'
 
     return (

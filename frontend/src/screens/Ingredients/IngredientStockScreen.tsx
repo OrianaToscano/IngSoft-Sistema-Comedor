@@ -53,7 +53,7 @@ export const IngredientStockScreen = () => {
 
             <IngredientAmount ingredients={ingredients} />
 
-            <section className="container mx-auto px-4 pb-6">
+            <section className="container mx-auto px-4 pb-6 bg-clip-content bg-background">
                 <div className="relative">
                     <svg
                         className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground"

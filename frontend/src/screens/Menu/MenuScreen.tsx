@@ -43,7 +43,9 @@ export const MenuScreen = () => {
                                 {purchasablesData.data
                                     ?.filter((item) => item.category === category)
                                     .map((item) => (
-                                        <MenuCard key={item.id} item={item} />
+                                        <div className="bg-clip-content bg-background">
+                                            <MenuCard key={item.id} item={item} />
+                                        </div>
                                     ))}
                             </div>
                         </section>

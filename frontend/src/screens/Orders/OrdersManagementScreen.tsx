@@ -43,7 +43,6 @@ export const OrdersManagementScreen = () => {
     }
 
     return (<CommonLayout>
-        <main className="min-h-screen bg-background">
             <InfoSection>
                 <InfoTitle>Gestión de pedidos</InfoTitle>
                 <InfoBody>
@@ -54,7 +53,7 @@ export const OrdersManagementScreen = () => {
             </InfoSection>
 
             <section className="container mx-auto px-4 pb-16">
-                <div className="space-y-8">
+                <div className="space-y-8 bg-clip-content bg-background">
                     <OrdersTable
                         title="Mis pedidos"
                         description="Pedidos que has aceptado y están en preparación"
@@ -101,6 +100,5 @@ export const OrdersManagementScreen = () => {
                     />
                 </div>
             </section>
-        </main>
     </CommonLayout>);
 };

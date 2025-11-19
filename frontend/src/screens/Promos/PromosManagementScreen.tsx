@@ -136,7 +136,7 @@ export const PromosManagementScreen = () => {
 
             <section className="container mx-auto px-4 pb-16">
                 <div className="space-y-8">
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <UpdatePromoStatusForm/>

@@ -8,7 +8,6 @@ import UpdateStockForm from "@/components/form-components/StockManagement/Update
 
 export const StockManagementScreen = () => {
     return (<CommonLayout>
-        <main className="min-h-screen bg-background">
             <InfoSection>
                 <InfoTitle>Gestión del inventario</InfoTitle>
                 <InfoBody>
@@ -19,7 +18,7 @@ export const StockManagementScreen = () => {
 
             <section className="container mx-auto px-4 pb-16">
                 <div className="space-y-8">
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Agregar ingrediente</h3>
@@ -30,7 +29,7 @@ export const StockManagementScreen = () => {
                             </CardContent>
                         </Card>
                     </div>
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Eliminar ingrediente</h3>
@@ -41,7 +40,7 @@ export const StockManagementScreen = () => {
                             </CardContent>
                         </Card>
                     </div>
-                    <div>
+                    <div className="bg-clip-content bg-background">
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="text-xl font-semibold mb-2 text-pretty">Actualizar stock</h3>
@@ -55,6 +54,5 @@ export const StockManagementScreen = () => {
                     </div>
                 </div>
             </section>
-        </main>
     </CommonLayout>)
 }
