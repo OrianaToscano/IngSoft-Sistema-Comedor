@@ -22,10 +22,10 @@ public class QuantityEvaluator {
                 return spends.equals(totalSpent);
             }
             case AT_LEAST -> {
-                return spends < totalSpent;
+                return spends <= totalSpent;
             }
             case AT_MOST -> {
-                return spends > totalSpent;
+                return spends >= totalSpent;
             }
         }
         return false;
@@ -40,10 +40,10 @@ public class QuantityEvaluator {
                 return amount.equals(amountBought);
             }
             case AT_LEAST -> {
-                return amount < amountBought;
+                return amount <= amountBought;
             }
             case AT_MOST -> {
-                return amount > amountBought;
+                return amount >= amountBought;
             }
         }
         return false;

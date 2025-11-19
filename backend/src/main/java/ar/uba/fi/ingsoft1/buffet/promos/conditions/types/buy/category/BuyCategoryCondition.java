@@ -35,11 +35,6 @@ public class BuyCategoryCondition extends Condition {
         return evaluator.evaluateAmount(counter) && evaluator.evaluateSpent(spent);
     }
 
-    // TODO ver si hay q borrar esto
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
     public BuyCategoryCondition(BuyCategoryConditionDTO dto) {
         category = dto.getCategory();
         operator = QuantityOperator.valueOf(dto.getOperator());
