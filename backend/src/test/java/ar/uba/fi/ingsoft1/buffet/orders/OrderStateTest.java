@@ -110,4 +110,19 @@ public class OrderStateTest {
 
         assertEquals(OrderStatus.CANCELED, state.getStatus());
     }
+
+    @Test
+    void stateCanBeCreatedThroughTheStatus() {
+
+        OrderStatus status = OrderStatus.CANCELED;
+        OrderState state = status.createState();
+
+        IllegalStateException ex1 = assertThrows(IllegalStateException.class, () -> state.nextStep(testOrder));
+        assertEquals(OrderState.ADVANCE_ERROR, ex1.getMessage());
+
+        IllegalStateException ex2 = assertThrows(IllegalStateException.class, () -> state.cancel(testOrder));
+        assertEquals(OrderState.CANCEL_ERROR, ex2.getMessage());
+
+        assertEquals(OrderStatus.CANCELED, state.getStatus());
+    }
 }

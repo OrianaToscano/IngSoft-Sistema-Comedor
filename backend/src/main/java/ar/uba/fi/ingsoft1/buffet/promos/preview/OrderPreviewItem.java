@@ -51,9 +51,3 @@ public class OrderPreviewItem {
         this.originalAmount = originalAmount;
     }
 }
-
-// order preview item attr original amount (si final chau).
-// en constructor, seteo como 0
-// agrego seter de original amount
-// en builder de order preview, en add item ademas de agregar el item a la lista de items, tiene que setear original amount al item que estoy seteando
-// tiro new a una variable, setea amount y agrega
