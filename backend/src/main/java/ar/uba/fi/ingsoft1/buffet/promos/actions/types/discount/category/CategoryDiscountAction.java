@@ -10,6 +10,7 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import jakarta.persistence.Entity;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -56,7 +57,7 @@ public class CategoryDiscountAction extends Action {
 
             float unitPrice = orderPreview.getPurchasablePriceById(item.getId());
 
-            float totalToDiscount = discountValue * unitPrice * currentAmount;
+            float totalToDiscount = (discountValue / 100F) * unitPrice * currentAmount;
 
             applier.applyDiscount(item, totalToDiscount);
 
@@ -86,15 +87,20 @@ public class CategoryDiscountAction extends Action {
     }
 
     private List<OrderPreviewItem> findItems(OrderPreview orderPreview) {
-        List<OrderPreviewItem> itemsWithCategoryRequired = orderPreview.getItems().stream()
+        List<OrderPreviewItem> filteredItems = orderPreview.getItems().stream()
                 .filter(orderPreviewItem -> {
                     PurchasableDTO purchasable = orderPreview.getPurchasableById(orderPreviewItem.getId());
                     return category.equals(purchasable.category());
                 })
                 .toList();
 
-        Comparator<OrderPreviewItem> comparator = new OrderPreviewItemComparator(orderPreview);
-        itemsWithCategoryRequired.sort(comparator);
+        List<OrderPreviewItem> itemsWithCategoryRequired = new ArrayList<>(filteredItems);
+
+        itemsWithCategoryRequired.sort(
+                Comparator.comparing((OrderPreviewItem item) ->
+                        orderPreview.getPurchasablePriceById(item.getId())
+                ).reversed()
+        );
 
         return itemsWithCategoryRequired;
     }
