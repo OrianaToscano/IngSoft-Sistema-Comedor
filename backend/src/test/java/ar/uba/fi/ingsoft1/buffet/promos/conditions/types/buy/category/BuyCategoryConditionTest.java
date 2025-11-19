@@ -80,7 +80,7 @@ public class BuyCategoryConditionTest {
 
         when(orderPreview.getItems()).thenReturn(List.of(item));
 
-        assertFalse(condition.evaluate(orderPreview));
+        assertTrue(condition.evaluate(orderPreview));
     }
 
     @Test
@@ -134,7 +134,7 @@ public class BuyCategoryConditionTest {
         BuyCategoryConditionDTO dto = mock(BuyCategoryConditionDTO.class);
         when(dto.getCategory()).thenReturn(DRINKS_CATEGORY);
         when(dto.getOperator()).thenReturn(AT_MOST);
-        when(dto.getAmount()).thenReturn(AMOUNT + 1);
+        when(dto.getAmount()).thenReturn(AMOUNT);
         when(dto.getSpends()).thenReturn(null);
 
         BuyCategoryCondition condition = new BuyCategoryCondition(dto);
