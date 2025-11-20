@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 
 public class OrderPreviewTest {
@@ -101,7 +100,8 @@ public class OrderPreviewTest {
         PurchasableItem stockItem = new PurchasableItem(ID, NAME, AMOUNT);
         OrderPreviewItem item = new OrderPreviewItem(stockItem, PRICE);
 
-        OrderPreview preview = new OrderPreview(mock(OrderCreateDTO.class), new HashMap<>(), List.of(item));
+        OrderCreateDTO orderDTO = new OrderCreateDTO(new ArrayList<>(), 0F, CASH);
+        OrderPreview preview = new OrderPreview(orderDTO, new HashMap<>(), List.of(item));
 
         preview.setTotal(PRICE * AMOUNT);
         preview.setPaymentMethod(PaymentMethod.CASH);
