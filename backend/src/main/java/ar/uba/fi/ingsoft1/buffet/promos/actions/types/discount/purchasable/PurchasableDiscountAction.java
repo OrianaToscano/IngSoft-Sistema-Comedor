@@ -40,11 +40,13 @@ public class PurchasableDiscountAction extends Action {
     private void applyPercentage(OrderPreview orderPreview) {
         OrderPreviewItem itemToDiscount = findItem(orderPreview);
 
+        if (itemToDiscount == null) return;
+
         float unitPrice = orderPreview.getPurchasablePriceById(itemToDiscount.getId());
 
         int actualAmountToDiscount = Math.min(amount, itemToDiscount.getAmount());
 
-        float totalToDiscountPerUnit = unitPrice * discountValue;
+        float totalToDiscountPerUnit = unitPrice * (discountValue / 100F);
 
         float totalToDiscount = totalToDiscountPerUnit * actualAmountToDiscount;
 

@@ -87,7 +87,7 @@ public class OrderPreview {
             }
 
             PurchasableItem purchasableItem = new PurchasableItem(purchasableId, purchasableDTO.name(), amount);
-            newItem = new OrderPreviewItem(purchasableItem, price);
+            newItem = new OrderPreviewItem(purchasableItem, price * amount);
 
         }
         this.total += newItem.getTotalPrice();

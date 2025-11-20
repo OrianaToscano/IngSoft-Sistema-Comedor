@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 
 import java.util.Comparator;
 
+// todo: chequear si quedó deprecado
 public class OrderPreviewItemComparator implements Comparator<OrderPreviewItem> {
 
     private OrderPreview order;

@@ -6,8 +6,17 @@ import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
 import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.ActionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.actions.types.add.purchasable.AddPurchasableActionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.category.CategoryDiscountActionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.purchasable.PurchasableDiscountActionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.total.TotalDiscountActionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.ConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.category.BuyCategoryConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.purchasable.BuyPurchasableConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.day.DayConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.payment.PaymentMethodConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.spends.total.SpendsTotalPriceConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.user.mail.UserMailConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.user.role.UserRoleConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
@@ -109,12 +118,56 @@ public class PromoRestControllerTest {
         return new PromosAppliedResultDTO(orderComp, List.of());
     }
 
+    private ConditionDTO createBuyCategoryCondition() {
+        return new BuyCategoryConditionDTO();
+    }
+
+    private ConditionDTO createBuyPurchasableCondition() {
+        return new BuyPurchasableConditionDTO();
+    }
+
+    private ConditionDTO createDayCondition() {
+        return new DayConditionDTO();
+    }
+
+    private ConditionDTO createPaymentMethodCondition() {
+        return new PaymentMethodConditionDTO();
+    }
+
+    private ConditionDTO createSpendsTotalPriceCondition() {
+        return new SpendsTotalPriceConditionDTO();
+    }
+
+    private ConditionDTO createUserMailCondition() {
+        return new UserMailConditionDTO();
+    }
+
+    private ConditionDTO createUserRoleCondition() {
+        return new UserRoleConditionDTO();
+    }
+
+    private ActionDTO createAddPurchasableAction() {
+        return new AddPurchasableActionDTO();
+    }
+
+    private ActionDTO createCategoryDiscountAction() {
+        return new CategoryDiscountActionDTO();
+    }
+
+    private ActionDTO createPurchasableDiscountAction() {
+        return new PurchasableDiscountActionDTO();
+    }
+
+    private ActionDTO createTotalDiscountAction() {
+        return new TotalDiscountActionDTO();
+    }
+
     private List<ConditionDTO> makeConditions() {
-        return List.of(new BuyCategoryConditionDTO());
+        return List.of(createSpendsTotalPriceCondition(), createPaymentMethodCondition(), createDayCondition());
     }
 
     private List<ActionDTO> makeActions() {
-        return List.of(new AddPurchasableActionDTO());
+        return List.of(createTotalDiscountAction(), createAddPurchasableAction());
     }
 
     private Promo createActivePromo(Long id) {
@@ -133,7 +186,7 @@ public class PromoRestControllerTest {
     @Test
     @WithMockUser(roles = {SecurityConfig.ADMIN_ROLE})
     public void testCreatePromoAsAdminReturnsCreated() throws Exception {
-        PromoCreateDTO dto = makePromoCreateDTO(makeConditions(), makeActions());
+        PromoCreateDTO dto = makePromoCreateDTO(List.of(createBuyCategoryCondition()), List.of(createCategoryDiscountAction()));
 
         mockMvc.perform(post("/promos")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -146,7 +199,7 @@ public class PromoRestControllerTest {
     @Test
     @WithMockUser(roles = {SecurityConfig.USER_ROLE})
     public void testCreatePromoAsUserReturnsForbidden() throws Exception {
-        PromoCreateDTO dto = makePromoCreateDTO(makeConditions(), makeActions());
+        PromoCreateDTO dto = makePromoCreateDTO(List.of(createBuyPurchasableCondition()), List.of(createPurchasableDiscountAction()));
 
         mockMvc.perform(post("/promos")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -187,7 +240,7 @@ public class PromoRestControllerTest {
     @Test
     @WithMockUser(roles = {SecurityConfig.ADMIN_ROLE})
     public void testCreatePromoNullActionsReturnsBadRequest() throws Exception {
-        PromoCreateDTO dto = new PromoCreateDTO(PROMO_NAME, PROMO_DESCRIPTION, makeConditions(), null);
+        PromoCreateDTO dto = new PromoCreateDTO(PROMO_NAME, PROMO_DESCRIPTION, List.of(createUserMailCondition()), null);
 
         doThrow(new IllegalArgumentException("A promo must have at leat one condition and one action"))
                 .when(promoService).createPromo(any());
@@ -201,7 +254,7 @@ public class PromoRestControllerTest {
     @Test
     @WithMockUser(roles = {SecurityConfig.ADMIN_ROLE})
     public void testCreatePromoEmptyActionsReturnsBadRequest() throws Exception {
-        PromoCreateDTO dto = new PromoCreateDTO(PROMO_NAME, PROMO_DESCRIPTION, makeConditions(), List.of());
+        PromoCreateDTO dto = new PromoCreateDTO(PROMO_NAME, PROMO_DESCRIPTION, List.of(createUserRoleCondition()), List.of());
 
         doThrow(new IllegalArgumentException("A promo must have at leat one condition and one action"))
                 .when(promoService).createPromo(any());
@@ -210,6 +263,18 @@ public class PromoRestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {SecurityConfig.ADMIN_ROLE})
+    public void testCreatePromoWithMixedTypesReturnsCreated() throws Exception {
+        PromoCreateDTO dto = makePromoCreateDTO(makeConditions(), makeActions());
+
+        mockMvc.perform(post("/promos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test
