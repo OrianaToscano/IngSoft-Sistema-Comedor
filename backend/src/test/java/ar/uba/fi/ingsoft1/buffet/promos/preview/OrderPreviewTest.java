@@ -15,7 +15,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 
 public class OrderPreviewTest {
@@ -42,9 +41,7 @@ public class OrderPreviewTest {
         purchasableMap = new HashMap<>();
         items = new ArrayList<>();
 
-        OrderCreateDTO orderDTO = mock(OrderCreateDTO.class);
-        when(orderDTO.total()).thenReturn(0F);
-
+        OrderCreateDTO orderDTO = new OrderCreateDTO(new ArrayList<>(), 0F, CASH);
         orderPreview = new OrderPreview(orderDTO, purchasableMap, items);
         assertEquals(0F, orderPreview.getOriginalTotal());
     }
