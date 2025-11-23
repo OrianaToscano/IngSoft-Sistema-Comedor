@@ -21,6 +21,7 @@ public class OrderPreviewBuilder {
 
     public OrderPreview build() {
         OrderPreview orderPreview = new OrderPreview(order, purchasablesById, items);
+        orderPreview.setUsername(username);
         orderPreview.setMail(mail);
         orderPreview.setRole(role);
         orderPreview.setPaymentMethod(paymentMethod);

@@ -43,13 +43,13 @@ public class PurchasableRepositoryTest {
         long meatId = ingredients.get(2).getId();
         long potatoId = ingredients.get(3).getId();
 
-        hamburger = new Product("hamburger", "chesseburger", "lunch", 10000.00f, Map.of(
+        hamburger = new Product("hamburger", "chesseburger", "lunch",  10000.00f, "url", Map.of(
                 cheeseId, 200,
                 hamburgerBreadId, 2,
                 meatId, 100
         ));
 
-        frenchFries = new Product("french fries", "classic french fries", "lunch", 2000.00f, Map.of(
+        frenchFries = new Product("french fries", "classic french fries", "lunch", 2000.00f, "url", Map.of(
                 potatoId, 200
         ));
 
@@ -125,7 +125,7 @@ public class PurchasableRepositoryTest {
         componentAmount.put(hamburger.getId(), 1);
         componentAmount.put(frenchFries.getId(), 1);
 
-        return new Combo("hamburger + french fries", "cheeseburger with french fries", "lunch", 11000.00f, componentAmount);
+        return new Combo("hamburger + french fries", "cheeseburger with french fries", "lunch", 11000.00f, "url", componentAmount);
     }
 
     private void findPurchasableAndCheckIfItWasSavedCorrectly(Purchasable purchasable) {

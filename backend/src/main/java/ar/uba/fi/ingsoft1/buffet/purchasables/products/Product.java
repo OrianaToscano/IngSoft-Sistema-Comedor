@@ -25,11 +25,12 @@ public class Product extends Purchasable {
     @Column(name = COMPONENT_AMOUNT)
     private Map<Long, Integer> ingredients;
 
-    public Product(String name, String description, String category, Float price, Map<Long, Integer> ingredients) {
+    public Product(String name, String description, String category, Float price, String photoUrl, Map<Long, Integer> ingredients) {
         this.name = name;
         this.description = description;
         this.category = category;
         this.price = price;
+        this.photoUrl = photoUrl;
         this.ingredients = ingredients;
         this.active = true;
     }

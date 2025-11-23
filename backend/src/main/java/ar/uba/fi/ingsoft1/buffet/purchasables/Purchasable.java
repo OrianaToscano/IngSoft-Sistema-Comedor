@@ -20,6 +20,7 @@ public abstract class Purchasable {
     protected String category;
     protected Float price;
     protected Boolean active;
+    protected String photoUrl;
 
     public Long getId() {
         return id;
@@ -40,6 +41,8 @@ public abstract class Purchasable {
     public Float getPrice() {
         return price;
     }
+
+    public String getPhotoUrl() { return photoUrl; }
 
     public void setPrice(float newPrice) {
         price = newPrice;

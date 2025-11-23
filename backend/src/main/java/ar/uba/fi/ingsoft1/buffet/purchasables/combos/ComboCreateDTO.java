@@ -9,9 +9,10 @@ public record ComboCreateDTO(
         String description,
         String category,
         @NonNull Float price,
+        @NonNull String photoUrl,
         @NonNull Map<Long, Integer> products
 ) {
     public Combo asCombo() {
-        return new Combo(name, description, category, price, products);
+        return new Combo(name, description, category, price, photoUrl, products);
     }
 }

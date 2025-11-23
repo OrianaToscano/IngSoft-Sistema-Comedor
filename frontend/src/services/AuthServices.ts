@@ -23,13 +23,19 @@ export function useRefresh() {
 
     return useMutation({
         mutationFn: async () => {
-            if (tokenState.state !== "LOGGED_IN") return;
+            if (tokenState.state !== "LOGGED_IN") {
+                throw new Error("Cannot refresh without being logged in");
+            }
+
+            const refreshToken = tokenState.tokens.refreshToken;
+            const tokenPromise = auth("PUT", "/sessions", { refreshToken });
+
+            setToken({ state: "REFRESHING", tokenPromise });
 
             try {
-                const refreshToken = tokenState.tokens.refreshToken;
-                const tokenPromise = auth("PUT", "/sessions", { refreshToken });
-                setToken({ state: "REFRESHING", tokenPromise });
-                setToken({ state: "LOGGED_IN", tokens: await tokenPromise });
+                const newTokens = await tokenPromise;
+                setToken({ state: "LOGGED_IN", tokens: newTokens });
+                return newTokens;
             } catch (err) {
                 setToken({ state: "LOGGED_OUT" });
                 throw err;

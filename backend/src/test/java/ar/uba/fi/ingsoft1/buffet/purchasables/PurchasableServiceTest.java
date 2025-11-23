@@ -71,18 +71,18 @@ public class PurchasableServiceTest {
         long lettuceId = ingredients.get(5).getId();
 
         products = purchasableRepository.saveAll(new ArrayList<>(List.of(
-                new Product("cheeseburger", "one burger with two cheese slices, the perfect combination!", "burger", 11000.0f, Map.of(
+                new Product("cheeseburger", "one burger with two cheese slices, the perfect combination!", "burger", 11000.0f, "url", Map.of(
                         cheeseId, 20,
                         hamburgerBreadId, 2,
                         meatId, 100
                 )),
-                new Product("vegetals hamburger", "one burger with two tomato slices and two lettuce leaves! (non-vegetarian)", "burger", 10000.0f, Map.of(
+                new Product("vegetals hamburger", "one burger with two tomato slices and two lettuce leaves! (non-vegetarian)", "burger", 10000.0f, "url", Map.of(
                         hamburgerBreadId, 2,
                         meatId, 100,
                         tomatoId, 30,
                         lettuceId, 2
                 )),
-                new Product("french fries", "a normal sized portion of french fries!", "side", 2299.99f, Map.of(
+                new Product("french fries", "a normal sized portion of french fries!", "side", 2299.99f, "url", Map.of(
                         potatoId, 200
                 ))
         )));
@@ -92,11 +92,11 @@ public class PurchasableServiceTest {
         long frenchFriesId = products.get(2).getId();
 
         combos = purchasableRepository.saveAll(new ArrayList<>(List.of(
-                new Combo("cheeseburger + french fries", "the perfect combination!", "combo", 12999.99f, Map.of(
+                new Combo("cheeseburger + french fries", "the perfect combination!", "combo", 12999.99f, "url",  Map.of(
                         cheeseburgerId, 1,
                         frenchFriesId, 1
                 )),
-                new Combo("two vegetal burgers with fries", "the perfect combo to share with anyone!", "combo", 19999.99f, Map.of(
+                new Combo("two vegetal burgers with fries", "the perfect combo to share with anyone!", "combo", 19999.99f, "url", Map.of(
                         vegetalBurgerId, 2,
                         frenchFriesId, 2
                 ))
@@ -163,9 +163,9 @@ public class PurchasableServiceTest {
                 ingredients.get(4).getId(), 120,
                 ingredients.get(5).getId(), 4
         );
-        Purchasable salad = new Product("classic salad", "lettuce and tomato salad", "salad", 8000.0f, productIngredients);
+        Purchasable salad = new Product("classic salad", "lettuce and tomato salad", "salad", 8000.0f, "url", productIngredients);
 
-        ProductCreateDTO saladDTO = new ProductCreateDTO(salad.getName(), salad.getDescription(), salad.getCategory(), salad.getPrice(), productIngredients);
+        ProductCreateDTO saladDTO = new ProductCreateDTO(salad.getName(), salad.getDescription(), salad.getCategory(), salad.getPrice(), "url", productIngredients);
         PurchasableDTO savedSalad = purchasableService.createPurchasable(saladDTO);
 
         assertPurchasableIsEqualToAPurchasableDTO(salad, savedSalad);
@@ -177,9 +177,9 @@ public class PurchasableServiceTest {
                 products.get(0).getId(), 1,
                 products.get(1).getId(), 1
         );
-        Purchasable doubleBurger = new Combo("double burger combo", "cheeseburger and vegetals burger", "combo", 17999.99f, comboProducts);
+        Purchasable doubleBurger = new Combo("double burger combo", "cheeseburger and vegetals burger", "combo", 17999.99f, "url", comboProducts);
 
-        ComboCreateDTO doubleBurgerDTO = new ComboCreateDTO(doubleBurger.getName(), doubleBurger.getDescription(), doubleBurger.getCategory(), doubleBurger.getPrice(), comboProducts);
+        ComboCreateDTO doubleBurgerDTO = new ComboCreateDTO(doubleBurger.getName(), doubleBurger.getDescription(), doubleBurger.getCategory(), doubleBurger.getPrice(), "url", comboProducts);
         PurchasableDTO savedDoubleBurger = purchasableService.createPurchasable(doubleBurgerDTO);
 
         assertPurchasableIsEqualToAPurchasableDTO(doubleBurger, savedDoubleBurger);
@@ -291,7 +291,7 @@ public class PurchasableServiceTest {
 
     @Test
     void testANonDependedOnProductHasNoDependentCombos() {
-        Product product = new Product("new product", "some description", "some category", 1.01f, Map.of(ingredients.getFirst().getId(), 1));
+        Product product = new Product("new product", "some description", "some category", 1.01f, "url", Map.of(ingredients.getFirst().getId(), 1));
         Product savedProduct = purchasableRepository.save(product);
 
         List<Long> retrievedCombosIds = purchasableService.getProductDependentCombosIds(savedProduct.getId());

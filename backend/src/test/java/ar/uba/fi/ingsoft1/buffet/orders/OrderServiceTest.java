@@ -91,8 +91,7 @@ public class OrderServiceTest {
                 TEST_TOTAL,
                 TEST_PAYMENT_METHOD
         );
-        testPurchasable = new Product(TEST_PURCHASABLE_NAME, "Test Description", "Test Category", 50.0f,
-                Map.of(TEST_INGREDIENT_ID, 5));
+        testPurchasable = new Product(TEST_PURCHASABLE_NAME, "Test Description", "Test Category", 50.0f, "url", Map.of(TEST_INGREDIENT_ID, 5));
 
         testIngredient = mock();
         when(testIngredient.getId()).thenReturn(TEST_INGREDIENT_ID);
