@@ -1,4 +1,6 @@
-import {useToast} from "@/hooks/use-toast"
+import {useToast, BackendError} from "@/hooks/use-toast"
+import { getErrorMessage } from "@/config/constants/error-map.ts"
+
 
 
 export const useFormToasts = () => {
@@ -12,9 +14,13 @@ export const useFormToasts = () => {
         toast({variant: "destructive", title: "Error de validación", description})
     }
 
-    const showApiError = (error: Error, title: string = "Error en la operación") => {
+    const showApiError = (error: BackendError, title: string = "Error en la operación") => {
+        const backendMessage = error?.response?.data?.message || error?.message
+        const translatedMessage = getErrorMessage(backendMessage || "Error desconocido")
         toast({
-            variant: "destructive", title, description: String(error?.message ?? "No se pudo conectar al servidor")
+            variant: "destructive",
+            title,
+            description: translatedMessage
         })
     }
 
@@ -24,7 +30,9 @@ export const useFormToasts = () => {
 
     const showErrorToast = (title: string, description: string) => {
         toast({
-            variant: "destructive", title, description
+            variant: "destructive",
+            title,
+            description
         })
     }
 

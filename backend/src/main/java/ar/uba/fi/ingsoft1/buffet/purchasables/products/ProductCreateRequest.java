@@ -11,6 +11,7 @@ public record ProductCreateRequest(
         String description,
         String category,
         @NonNull Float price,
+        @NonNull String photoUrl,
         @NonNull List<IngredientAmount> ingredients
 ) {
     public Map<Long, Integer> formatIngredientsAmount() {

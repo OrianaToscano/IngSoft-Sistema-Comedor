@@ -23,6 +23,7 @@ public class OrderPreviewTest {
     private static final String DESCRIPTION = "a delicious burger";
     private static final String CATEGORY = "burgers";
     private static final Float PRICE = 1000F;
+    private static final String PHOTO_URL = "url";
     private static final Integer AVAILABLE = 10;
 
     private static final Long NONEXISTENT_ID = 99L;
@@ -47,7 +48,7 @@ public class OrderPreviewTest {
 
     @Test
     public void testGetPurchasablePriceByIdReturnsPriceWhenExists() {
-        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, AVAILABLE));
+        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, PHOTO_URL, AVAILABLE));
         assertEquals(PRICE, orderPreview.getPurchasablePriceById(ID));
     }
 
@@ -58,7 +59,7 @@ public class OrderPreviewTest {
 
     @Test
     public void testAddPurchasableByIdNewItemAddsItemAndUpdatesTotal() {
-        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, AVAILABLE));
+        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, PHOTO_URL, AVAILABLE));
 
         orderPreview.addPurchasableById(ID, PRICE, AMOUNT);
 
@@ -69,7 +70,7 @@ public class OrderPreviewTest {
 
     @Test
     public void testAddPurchasableByIdUpdatesAmountAndPriceWhenExists() {
-        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, AVAILABLE));
+        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, PHOTO_URL, AVAILABLE));
 
         PurchasableItem existingItem = new PurchasableItem(ID, NAME, AMOUNT);
         items.add(new OrderPreviewItem(existingItem, PRICE));
@@ -87,7 +88,7 @@ public class OrderPreviewTest {
 
     @Test
     public void testAddPurchasableByIdDoesNothingWhenNotEnoughStock() {
-        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, 1));
+        purchasableMap.put(ID, new PurchasableDTO(ID, NAME, DESCRIPTION, CATEGORY, PRICE, PHOTO_URL, 1));
 
         orderPreview.addPurchasableById(ID, PRICE, AMOUNT);
 

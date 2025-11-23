@@ -125,11 +125,11 @@ public class PurchasableRestController {
     // helpers to format create requests to DTOs
     private ComboCreateDTO formatPurchasableCreateRequestDataToDTO(ComboCreateRequest comboData) {
         Map<Long, Integer> productsAmount = comboData.formatProductsAmount();
-        return new ComboCreateDTO(comboData.name(), comboData.description(), comboData.category(), comboData.price(), productsAmount);
+        return new ComboCreateDTO(comboData.name(), comboData.description(), comboData.category(), comboData.price(), comboData.photoUrl(), productsAmount);
     }
 
     private ProductCreateDTO formatPurchasableCreateRequestDataToDTO(ProductCreateRequest productData) {
         Map<Long, Integer> ingredientsAmount = productData.formatIngredientsAmount();
-        return new ProductCreateDTO(productData.name(), productData.description(), productData.category(), productData.price(), ingredientsAmount);
+        return new ProductCreateDTO(productData.name(), productData.description(), productData.category(), productData.price(),productData.photoUrl(), ingredientsAmount);
     }
 }

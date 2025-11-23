@@ -6,6 +6,7 @@ import {IngredientsAutocompletePill} from "../AutoCompleteInputs/IngredientsAuto
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useCreateProduct} from "@/services/PurchasableServices"
 import {ProductInput, ProductInputSchema} from "@/models/Purchasable"
+import {supabase} from "@/lib/supabase.ts";
 
 
 interface Product {
@@ -13,11 +14,16 @@ interface Product {
     description: string
     category: string
     price: string
+    photoUrl: string
+    photoFile: File | null
     ingredients: IngredientWithQuantity[]
 }
 
 
 const validateBusinessRules = (product: Product): string | null => {
+    if (!product.photoFile) {
+        return "Se debe subir una foto para el producto"
+    }
     if (isNaN(Number.parseFloat(product.price)) || product.price.trim() === "") {
         return "Se debe ingresar un precio válido"
     }
@@ -43,6 +49,7 @@ const buildSchema = (product: Product): { payload: ProductInput | null, errorMes
         description: product.description,
         category: product.category,
         price: Number.parseFloat(product.price),
+        photoUrl: product.photoUrl,
         ingredients: product.ingredients.map(ingredient => ({
             ingredientId: ingredient.id, neededAmount: Math.round(Number(ingredient.quantity))
         })),
@@ -57,6 +64,7 @@ const buildSchema = (product: Product): { payload: ProductInput | null, errorMes
 
 
 export default function AddProductForm() {
+    const [photoFile, setPhotoFile] = useState<File|null>(null);
     const [productName, setProductName] = useState("")
     const [productDescription, setProductDescription] = useState("")
     const [productCategory, setProductCategory] = useState("")
@@ -64,6 +72,23 @@ export default function AddProductForm() {
     const [ingredients, setIngredients] = useState<IngredientWithQuantity[]>([])
     const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const create = useCreateProduct()
+
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            setPhotoFile(e.target.files[0])
+        }
+    }
+    const uploadPhoto = async (file: File): Promise<string> => {
+        const fileName = `${Date.now()}_${file.name}`
+
+        const { error: uploadError } = await supabase.storage
+            .from("product-photos")
+            .upload(fileName, file)
+        if (uploadError) throw uploadError
+
+        const { data } = supabase.storage.from("product-photos").getPublicUrl(fileName)
+        return data.publicUrl
+    }
 
     const resetForm = () => {
         setProductName("")
@@ -73,7 +98,7 @@ export default function AddProductForm() {
         setIngredients([])
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
         const product: Product = {
@@ -81,6 +106,8 @@ export default function AddProductForm() {
             description: productDescription,
             category: productCategory,
             price: price,
+            photoUrl: "",
+            photoFile: photoFile,
             ingredients: ingredients
         }
 
@@ -90,6 +117,7 @@ export default function AddProductForm() {
             return
         }
 
+        product.photoUrl = await uploadPhoto(product.photoFile!)
         const {payload, errorMessage: schemaError} = buildSchema(product)
         if (schemaError) {
             showSchemaError(schemaError)
@@ -162,6 +190,17 @@ export default function AddProductForm() {
             label="Ingredientes y cantidad necesaria"
             placeholder="Buscar y agregar ingredientes..."
         />
+
+        <div>
+            <label className="block mb-2 text-sm font-medium text-foreground">Foto del producto (no puede ser cambiada luego)</label>
+            <input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="w-full"
+                required
+            />
+        </div>
 
         <div>
             <button

@@ -5,6 +5,17 @@ import type {ToastActionElement, ToastProps} from '@/components/ui/toast'
 const TOAST_LIMIT = 1
 const TOAST_REMOVE_DELAY = 5000
 
+export interface BackendError {
+    response?: {
+        data?: {
+            message: string;
+            success?: boolean;
+        };
+        status?: number;
+    };
+    message?: string;
+}
+
 type ToasterToast = ToastProps & {
     id: string
     title?: React.ReactNode

@@ -66,6 +66,7 @@ public class PromoRestControllerTest {
     private static final String PURCHASABLE_DESCRIPTION = "purchasable_description";
     private static final String PURCHASABLE_CATEGORY = "purchasable_category";
     private static final Float PURCHASABLE_PRICE = 1000F;
+    private static final String PURCHASABLE_PHOTO_URL = "purchasable_photo_url";
     private static final Integer PURCHASABLE_AVAILABLE = 1;
 
     private static final Integer TEST_AMOUNT = 2;
@@ -109,7 +110,7 @@ public class PromoRestControllerTest {
     }
 
     private PromosAppliedResultDTO makePromosAppliedResultDTO() {
-        PurchasableDTO purchasableDTO = new PurchasableDTO(PURCHASABLE_ID, PURCHASABLE_NAME, PURCHASABLE_DESCRIPTION, PURCHASABLE_CATEGORY, PURCHASABLE_PRICE, PURCHASABLE_AVAILABLE);
+        PurchasableDTO purchasableDTO = new PurchasableDTO(PURCHASABLE_ID, PURCHASABLE_NAME, PURCHASABLE_DESCRIPTION, PURCHASABLE_CATEGORY, PURCHASABLE_PRICE, PURCHASABLE_PHOTO_URL, PURCHASABLE_AVAILABLE);
 
         OrderItemComparisonDTO orderItemComparisonDTO = new OrderItemComparisonDTO(purchasableDTO, TEST_AMOUNT, TEST_AMOUNT, NEW_TOTAL, TEST_TOTAL);
         OrderCreateDTO newOrder = new OrderCreateDTO(List.of(new PurchasableItem(PURCHASABLE_ID, PURCHASABLE_NAME, TEST_AMOUNT)), NEW_TOTAL, PAYMENT_METHOD);

@@ -27,11 +27,12 @@ public class Combo extends Purchasable {
     @Column(name = COMPONENT_AMOUNT)
     private Map<Long, Integer> products;
 
-    public Combo(String name, String description, String category, Float price, Map<Long, Integer> products) {
+    public Combo(String name, String description, String category, Float price, String photoUrl, Map<Long, Integer> products) {
         this.name = name;
         this.description = description;
         this.category = category;
         this.price = price;
+        this.photoUrl = photoUrl;
         this.products = products;
         this.active = true;
     }

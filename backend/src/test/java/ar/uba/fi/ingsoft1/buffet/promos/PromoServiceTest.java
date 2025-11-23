@@ -57,6 +57,7 @@ public class PromoServiceTest {
     private static final Integer PURCHASABLE_AVAILABLE = 100;
     private static final Integer PURCHASABLE_AMOUNT = 2;
     private static final Float PURCHASABLE_PRICE = 1000F;
+    private static final String PURCHASABLE_PHOTO_URL = "url";
 
     private static final Float TOTAL = 1000F;
 
@@ -133,7 +134,7 @@ public class PromoServiceTest {
     }
 
     private PurchasableDTO createPurchasableDTO() {
-        return new PurchasableDTO(PURCHASABLE_ID, PURCHASABLE_NAME, PURCHASABLE_DESCRIPTION, PURCHASABLE_CATEGORY, PURCHASABLE_PRICE, PURCHASABLE_AVAILABLE);
+        return new PurchasableDTO(PURCHASABLE_ID, PURCHASABLE_NAME, PURCHASABLE_DESCRIPTION, PURCHASABLE_CATEGORY, PURCHASABLE_PRICE, PURCHASABLE_PHOTO_URL, PURCHASABLE_AVAILABLE);
     }
 
     private Promo mockPromo(Long id, boolean active) {

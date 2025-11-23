@@ -36,6 +36,7 @@ public class PurchasableRestControllerTest {
     private static final String TEST_DESCRIPTION = "description";
     private static final String TEST_CATEGORY = "category";
     private static final float TEST_PRICE_MULTIPLIER = 0.5f;
+    private static final String TEST_PHOTO_URL = "url";
     private static final String NOT_FOUND_ERR_MSG = "Purchasable not found";
 
     @Autowired
@@ -367,7 +368,8 @@ public class PurchasableRestControllerTest {
             "name": "%s",
             "description": "%s",
             "category": "%s",
-            "price": %.2f,""".formatted(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER);
+            "price": %.2f,
+            "photoUrl": "%s",""".formatted(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, TEST_PHOTO_URL);
     }
 
     private void mockGetPurchasables(List<PurchasableDTO> dtos) {
@@ -375,16 +377,16 @@ public class PurchasableRestControllerTest {
     }
 
     private PurchasableDTO mockCreateProduct(long id, Integer is_available) {
-        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, is_available);
+        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, TEST_PHOTO_URL, is_available);
 
-        when(purchasableService.createPurchasable(new ProductCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
+        when(purchasableService.createPurchasable(new ProductCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, TEST_PHOTO_URL, Map.of(2L, 10, 3L, 5))))
                 .thenReturn(dto);
 
         return dto;
     }
 
     private PurchasableDTO mockUpdateProduct (long id, float newPrice, int availableQuantity) {
-        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, newPrice, availableQuantity);
+        PurchasableDTO dto = new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, newPrice, TEST_PHOTO_URL, availableQuantity);
         
         when(purchasableService.updatePurchasable(id, new PurchasableUpdateDTO(Optional.of(newPrice)))).thenReturn(Optional.of(dto));
 
@@ -392,8 +394,8 @@ public class PurchasableRestControllerTest {
     }
 
     private void mockCreateCombo(long id, int availableQuantity) {
-        when(purchasableService.createPurchasable(new ComboCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, Map.of(2L, 10, 3L, 5))))
-                .thenReturn(new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, availableQuantity));
+        when(purchasableService.createPurchasable(new ComboCreateDTO(TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, TEST_PHOTO_URL, Map.of(2L, 10, 3L, 5))))
+                .thenReturn(new PurchasableDTO(id, TEST_NAME, TEST_DESCRIPTION, TEST_CATEGORY, TEST_PRICE_MULTIPLIER, TEST_PHOTO_URL, availableQuantity));
     }
 
     private List<PurchasableDTO> createPurchasablesDTO(int amount) {
@@ -404,8 +406,9 @@ public class PurchasableRestControllerTest {
             final String description = "description" + i;
             final String category = "category" + i;
             final float price = i * 0.5f;
+            final String url = "url" + i;
             final int available = (i+1) % 2;
-            dtos.add(new PurchasableDTO((long) i, name, description, category, price, available));
+            dtos.add(new PurchasableDTO((long) i, name, description, category, price, url, available));
         }
 
         return dtos;

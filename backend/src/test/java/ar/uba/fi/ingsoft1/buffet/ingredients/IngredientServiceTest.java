@@ -219,7 +219,7 @@ public class IngredientServiceTest {
     }
 
     private Purchasable createOneIngredientProduct(Ingredient ingredient) {
-        return purchasableRepository.save(new Product("generic name", "generic description", "generic category", 123.4f, Map.of(ingredient.getId(), 1)));
+        return purchasableRepository.save(new Product("generic name", "generic description", "generic category", 123.4f, "url", Map.of(ingredient.getId(), 1)));
     }
 
     private static void assertIngredientIsEqualToAnIngredientDTO(Ingredient ingredient, IngredientDTO foundIngredient) {

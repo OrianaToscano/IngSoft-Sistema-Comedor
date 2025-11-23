@@ -6,7 +6,8 @@ import { SortableOrderKey, SortDirection } from "@/components/OrderInfo/OrderCol
 import { StudentOrdersTable } from "@/components/OrderInfo/StudentOrdersTable.tsx"
 import { sortData } from "@/components/ui/SortData.tsx"
 import { useFormToasts } from "@/hooks/use-form-toasts.ts";
-import { useToast } from "@/hooks/use-toast.ts";
+import { useToast, BackendError } from "@/hooks/use-toast.ts";
+import {getErrorMessage} from "@/config/constants/error-map.ts";
 
 export const StudentOrdersScreen = () => {
     const { data: activeOrders, isLoading: isLoadingActive } = useGetCurrentUserActiveOrders()
@@ -28,15 +29,18 @@ export const StudentOrdersScreen = () => {
         }
     }
 
-    const handleCancel = (orderId: number, successTitle: string, errorTitle: string, errorDescription: string) => {
+    const handleCancel = (orderId: number, successTitle: string, errorTitle: string) => {
         cancel.mutate(orderId!, {
             onSuccess: () => showSuccessToast(successTitle),
-            onError: () => toast({
-                variant: "destructive",
-                title: errorTitle,
-                description: errorDescription
-            }),
-        });
+            onError: (error: BackendError) => {
+                const backendMessage = error?.response?.data?.message || error?.message
+                toast({
+                    variant: "destructive",
+                    title: errorTitle,
+                    description: getErrorMessage(backendMessage)
+                })
+            },
+        })
     }
 
     const sortedActiveOrders = useMemo(

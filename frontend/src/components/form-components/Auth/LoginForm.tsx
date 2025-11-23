@@ -3,11 +3,12 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useToast } from "@/hooks/use-toast"
+import { useToast, BackendError } from "@/hooks/use-toast"
 import { useLogin } from "@/services/AuthServices"
 import { LoginSchema } from "@/models/User"
 import { ZodError } from "zod"
 import { Link } from "wouter"
+import { getErrorMessage } from "@/config/constants/error-map.ts";
 
 export default function LoginForm() {
     const [form, setForm] = useState({ username: "", password: "" })
@@ -22,12 +23,14 @@ export default function LoginForm() {
             const parsed = LoginSchema.parse(form)
             login.mutate(parsed, {
                 onSuccess: () => toast({ title: "Inicio de sesión exitoso", duration: 2000 }),
-                onError: (err) =>
+                onError: (err: BackendError) => {
+                    const backendMessage = err?.response?.data?.message || err?.message
                     toast({
                         variant: "destructive",
                         title: "Error al iniciar sesión",
-                        description: String(err),
-                    }),
+                        description: getErrorMessage(backendMessage),
+                    })
+                },
             })
         } catch (err) {
             if (err instanceof ZodError) {

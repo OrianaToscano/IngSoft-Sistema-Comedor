@@ -1,7 +1,7 @@
 import type React from "react"
 import {createContext, useCallback, useContext, useEffect, useState} from "react"
 import type {Purchasable} from "@/models/Purchasable"
-import {useAuth} from "@/hooks/use-auth.ts"
+import {getUsernameFromToken, useToken} from "@/contexts/TokenContext.tsx"
 
 export interface CartItem {
     purchasable: Purchasable
@@ -28,13 +28,14 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 const getCartKey = (username: string) => `cart_${username}`
 
 export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
-    const { user, isLoggedIn } = useAuth()
+    const [tokenState] = useToken()
     const [items, setItems] = useState<CartItem[]>([])
     const [isCartOpen, setIsCartOpen] = useState(false)
 
     useEffect(() => {
-        if (isLoggedIn && user) {
-            const cartKey = getCartKey(user.username)
+        const username = getUsernameFromToken()
+        if (username) {
+            const cartKey = getCartKey(username)
             try {
                 const storedCart = localStorage.getItem(cartKey)
                 if (storedCart) {
@@ -49,19 +50,19 @@ export const CartProvider: React.FC<React.PropsWithChildren> = ({ children }) =>
         } else {
             setItems([])
         }
-    }, [user, isLoggedIn])
+    }, [tokenState])
 
     useEffect(() => {
-        if (isLoggedIn && user) {
-            const cartKey = getCartKey(user.username)
+        const username = getUsernameFromToken()
+        if (username) {
+            const cartKey = getCartKey(username)
             try {
                 localStorage.setItem(cartKey, JSON.stringify(items))
             } catch (error) {
                 console.error("Error saving cart to localStorage", error)
             }
         }
-    }, [items, user, isLoggedIn])
-
+    }, [items, tokenState])
 
     const addItem = useCallback((purchasable: Purchasable) => {
         setItems((prev) => {

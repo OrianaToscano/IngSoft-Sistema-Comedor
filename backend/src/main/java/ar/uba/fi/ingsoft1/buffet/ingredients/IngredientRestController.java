@@ -66,7 +66,7 @@ public class IngredientRestController {
             return ResponseEntity.created(locationHeader).body(response);
 
         } catch (Exception e) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request body.");
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Invalid request body");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
         }
     }

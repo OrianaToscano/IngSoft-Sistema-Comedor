@@ -11,6 +11,7 @@ public record ComboCreateRequest(
         String description,
         String category,
         @NonNull Float price,
+        @NonNull String photoUrl,
         @NonNull List<ProductAmount> products
 ) {
     public Map<Long, Integer> formatProductsAmount() {

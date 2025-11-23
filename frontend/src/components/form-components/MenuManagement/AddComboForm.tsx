@@ -6,6 +6,7 @@ import type {ProductWithQuantity} from "../AutoCompleteInputs/ProductsAutocomple
 import {ProductsAutocomplete} from "../AutoCompleteInputs/ProductsAutocomplete.tsx"
 import {useFormToasts} from "@/hooks/use-form-toasts"
 import {useCreateCombo} from "@/services/PurchasableServices"
+import {supabase} from "@/lib/supabase.ts";
 
 
 interface Combo {
@@ -13,11 +14,16 @@ interface Combo {
     description: string
     category: string
     price: string
+    photoUrl: string
+    photoFile: File | null
     products: ProductWithQuantity[]
 }
 
 
 const validateBusinessRules = (combo: Combo): string | null => {
+    if (!combo.photoFile) {
+        return "Se debe subir una foto para el producto"
+    }
     if (isNaN(Number.parseFloat(combo.price)) || combo.price.trim() === "") {
         return "Se debe ingresar un precio válido"
     }
@@ -43,6 +49,7 @@ const buildSchema = (combo: Combo): { payload: ComboInput | null, errorMessage: 
         description: combo.description,
         category: combo.category,
         price: Number.parseFloat(combo.price),
+        photoUrl: combo.photoUrl,
         products: combo.products.map(product => ({
             productId: product.id, neededAmount: Math.round(Number(product.quantity))
         })),
@@ -57,6 +64,7 @@ const buildSchema = (combo: Combo): { payload: ComboInput | null, errorMessage: 
 
 
 export default function AddComboForm() {
+    const [photoFile, setPhotoFile] = useState<File|null>(null);
     const [comboName, setComboName] = useState("")
     const [comboDescription, setComboDescription] = useState("")
     const [comboCategory, setComboCategory] = useState("")
@@ -64,6 +72,23 @@ export default function AddComboForm() {
     const [products, setProducts] = useState<ProductWithQuantity[]>([])
     const {showBusinessError, showSchemaError, showApiError, showSuccessToast} = useFormToasts()
     const create = useCreateCombo()
+
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            setPhotoFile(e.target.files[0])
+        }
+    }
+    const uploadPhoto = async (file: File): Promise<string> => {
+        const fileName = `${Date.now()}_${file.name}`
+
+        const { error: uploadError } = await supabase.storage
+            .from("product-photos")
+            .upload(fileName, file)
+        if (uploadError) throw uploadError
+
+        const { data } = supabase.storage.from("product-photos").getPublicUrl(fileName)
+        return data.publicUrl
+    }
 
     const resetForm = () => {
         setComboName("")
@@ -73,11 +98,17 @@ export default function AddComboForm() {
         setProducts([])
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
         const combo: Combo = {
-            name: comboName, description: comboDescription, category: comboCategory, price: price, products: products
+            name: comboName,
+            description: comboDescription,
+            category: comboCategory,
+            price: price,
+            photoUrl: "",
+            photoFile: photoFile,
+            products: products
         }
 
         const businessError = validateBusinessRules(combo)
@@ -86,6 +117,7 @@ export default function AddComboForm() {
             return
         }
 
+        combo.photoUrl = await uploadPhoto(combo.photoFile!)
         const {payload, errorMessage: schemaError} = buildSchema(combo)
         if (schemaError) {
             showSchemaError(schemaError)
@@ -158,6 +190,17 @@ export default function AddComboForm() {
             label="Productos y cantidad necesaria"
             placeholder="Buscar y agregar productos..."
         />
+
+        <div>
+            <label className="block mb-2 text-sm font-medium text-foreground">Foto del combo (no puede ser cambiada luego)</label>
+            <input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoChange}
+                className="w-full"
+                required
+            />
+        </div>
 
         <div>
             <button

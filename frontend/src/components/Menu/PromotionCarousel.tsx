@@ -36,7 +36,7 @@ export const PromotionCarousel = ({ promos }: Props) => {
 
     return (
         <section className="container mx-auto px-4 mb-12">
-            <div className="mb-4">
+            <div className="mb-4 p-4 bg-linear-to-r/srgb from-background/100 to-background/000">
                 <h2 className="text-2xl font-bold text-pretty flex items-center gap-3 text-emerald-600">
                     ¡Promociones disponibles!
                 </h2>
