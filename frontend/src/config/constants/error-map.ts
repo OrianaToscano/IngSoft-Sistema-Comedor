@@ -9,11 +9,11 @@ export type OrderState =
 
 const errorMessages: { [key: string]: string } = {
     // Order errors
-    "Balance is not enoguh to pay order": "Saldo insuficiente para pagar el pedido",
+    "Balance is not enough to pay order": "Saldo insuficiente para pagar el pedido",
     "Invalid order status: ": "Estado de pedido inválido: ",
     "Not enough stock to prepare the order": "No hay suficiente stock para preparar el pedido",
 
-    // Mangment errors
+    // Management errors
     "Purchasable not found": "Producto no encontrado",
     "Stock must be equal or greater than zero.": "El stock debe ser igual o mayor a cero",
     "Cannot delete Ingredient because it is used in Products.": "No se puede eliminar el ingrediente porque está siendo usado en productos",
@@ -40,7 +40,7 @@ const errorMessages: { [key: string]: string } = {
     "Invalid arguments supplied: ": "Argumentos inválidos: ",
     "The requested resource was not found.": "El recurso solicitado no fue encontrado",
     "Invalid request parameters: ": "Parámetros de solicitud inválidos: ",
-    "An error ocurred while sending the email. Please try again later.": "Ocurrió un error al enviar el correo. Por favor, intente más tarde",
+    "An error occurred while sending the email. Please try again later.": "Ocurrió un error al enviar el correo. Por favor, intente más tarde",
 
     // JWT errors
     "Unauthorized": "No autorizado",

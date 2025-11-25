@@ -56,7 +56,7 @@ public class GlobalControllerExceptionHandler {
 
     @ExceptionHandler(MessagingException.class)
     public ResponseEntity<JsonResponse> handleMessagingException() {
-        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("An error ocurred while sending the email. Please try again later.");
+        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("An error occurred while sending the email. Please try again later.");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }

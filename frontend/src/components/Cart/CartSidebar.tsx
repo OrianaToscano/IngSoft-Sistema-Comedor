@@ -82,7 +82,7 @@ export const CartSidebar = () => {
                                     onClick={() => setIsPromoOpen(true)}
                                     disabled={!selectedPayment}
                                 >
-                                    Aplicar promociones
+                                    Continuar con la compra
                                 </Button>
                             </div>
                         </div>
