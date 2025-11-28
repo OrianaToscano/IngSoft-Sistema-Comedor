@@ -44,8 +44,9 @@ public class PurchasableRestController {
             @PathVariable long purchasableId
     ) {
         Optional<PurchasableDTO> purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);
+        PurchasableDTO purchasableDTO = purchasableDTOContainer.orElseThrow(PurchasableNotFoundException::new);
 
-        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer.get()));
+        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(purchasableDTO));
         return ResponseEntity.ok().body(response);
     }
 
