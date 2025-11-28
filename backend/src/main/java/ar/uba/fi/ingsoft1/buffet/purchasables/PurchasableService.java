@@ -53,7 +53,13 @@ public class PurchasableService {
             throw new IllegalArgumentException("El precio no puede ser negativo");
         }
 
-        return purchasableRepository.findById(id)
+        Optional<Purchasable> maybePurchasable = purchasableRepository.findById(id);
+
+        if (cannotFindPurchasable(maybePurchasable)) {
+            throw new PurchasableNotFoundException("Purchasable not found");
+        }
+
+        return maybePurchasable
                 .map(purchasable -> {
                     updateDTO.newPrice().ifPresent(purchasable::setPrice);
                     return purchasable;
