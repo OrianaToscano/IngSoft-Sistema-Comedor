@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.buffet.config;
 
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
 import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+import ar.uba.fi.ingsoft1.buffet.common.exception.IngredientNotFoundException;
 import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
 import jakarta.mail.MessagingException;
 import org.springdoc.api.OpenApiResourceNotFoundException;
@@ -30,7 +31,7 @@ public class GlobalControllerExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 
-    @ExceptionHandler({OpenApiResourceNotFoundException.class, PurchasableNotFoundException.class})
+    @ExceptionHandler({OpenApiResourceNotFoundException.class, PurchasableNotFoundException.class, IngredientNotFoundException.class})
     public ResponseEntity<JsonResponse> handleNotFound() {
         JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("The requested resource was not found.");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);

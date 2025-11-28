@@ -44,11 +44,6 @@ public class IngredientRestController {
     public ResponseEntity<JsonResponse> getIngredientById(@PathVariable long ingredientId) {
         Optional<IngredientDTO> ingredient = ingredientService.getIngredientById(ingredientId);
 
-        if (ingredient.isEmpty()) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(ingredient));
         return ResponseEntity.ok(response);
     }
