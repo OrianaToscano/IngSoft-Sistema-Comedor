@@ -45,11 +45,6 @@ public class PurchasableRestController {
     ) {
         Optional<PurchasableDTO> purchasableDTOContainer = purchasableService.getPurchasableById(purchasableId);
 
-        if (purchasableDTOContainer.isEmpty()) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Purchasable not found");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-        }
-
         JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(List.of(purchasableDTOContainer.get()));
         return ResponseEntity.ok().body(response);
     }
@@ -91,8 +86,6 @@ public class PurchasableRestController {
             JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Cannot delete Product because it is used in Combos");
             response.buildField("dependentCombosIds", purchasableService.getProductDependentCombosIds(purchasableId));
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        } catch (PurchasableNotFoundException e) {
-            throw new OpenApiResourceNotFoundException(e.getMessage());
         }
 
         JsonResponse response = JsonResponseDirector.createSuccessfulResponse("Purchasable deleted successfully");
