@@ -1,0 +1,159 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AndAction</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos.actions.types</a>
+</div>
+
+<h1>Coverage Summary for Class: AndAction (ar.uba.fi.ingsoft1.buffet.promos.actions.types)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AndAction</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AndAction$HibernateInstantiator$J9BI4WTV</td>
+  </tr>
+  <tr>
+    <td class="name">AndAction$HibernateInstantiator$mTPZPIi9</td>
+  </tr>
+  <tr>
+    <td class="name">AndAction$HibernateProxy$FA6mx7lM</td>
+  </tr>
+  <tr>
+    <td class="name">AndAction$HibernateProxy$YaSVZXZ3</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos.actions.types;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Applicable;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+&nbsp;import jakarta.persistence.CascadeType;
+&nbsp;import jakarta.persistence.Entity;
+&nbsp;import jakarta.persistence.JoinColumn;
+&nbsp;import jakarta.persistence.ManyToOne;
+&nbsp;
+&nbsp;@Entity
+<b class="fc">&nbsp;public class AndAction extends Action {</b>
+&nbsp;
+&nbsp;    @ManyToOne(cascade = CascadeType.ALL)
+&nbsp;    @JoinColumn(name = &quot;left_action_id&quot;)
+&nbsp;    private Action left;
+&nbsp;
+&nbsp;    @ManyToOne(cascade = CascadeType.ALL)
+&nbsp;    @JoinColumn(name = &quot;right_action_id&quot;)
+&nbsp;    private Action right;
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void apply(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        right.apply(orderPreview);</b>
+<b class="fc">&nbsp;        left.apply(orderPreview);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRight(Action right) {
+<b class="fc">&nbsp;        this.right = right;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setLeft(Action left) {
+<b class="fc">&nbsp;        this.left = left;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

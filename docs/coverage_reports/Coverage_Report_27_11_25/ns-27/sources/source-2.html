@@ -1,0 +1,267 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > StockService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.stock</a>
+</div>
+
+<h1>Coverage Summary for Class: StockService (ar.uba.fi.ingsoft1.buffet.stock)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">StockService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (15/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95%
+  </span>
+  <span class="absValue">
+    (19/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (56/56)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.stock;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.PurchasableNotFoundException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.ingredients.Ingredient;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.ingredients.IngredientRepository;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.IngredientGetterVisitor;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@Service
+&nbsp;public class StockService implements StockOrderService, StockPurchasableService {
+&nbsp;
+&nbsp;    private final IngredientRepository ingredientRepository;
+&nbsp;    private final PurchasableRepository purchasableRepository;
+&nbsp;
+<b class="fc">&nbsp;    public StockService(IngredientRepository ingredientRepository, PurchasableRepository purchasableRepository) {</b>
+<b class="fc">&nbsp;        this.ingredientRepository = ingredientRepository;</b>
+<b class="fc">&nbsp;        this.purchasableRepository = purchasableRepository;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void validateThereIsEnoughStock(List&lt;PurchasableItem&gt; purchasables) {
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; requiredIngredients = getAllRequiredIngredients(purchasables);</b>
+<b class="fc">&nbsp;        List&lt;Ingredient&gt; ingredients = ingredientRepository.findAllById(requiredIngredients.keySet());</b>
+&nbsp;
+<b class="fc">&nbsp;        if (isOneIngredientNotAvailable(requiredIngredients, ingredients)) {</b>
+<b class="fc">&nbsp;            throw new NotEnoughStockException();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;PurchasableItem&gt; getPurchasablesWithNotEnoughIngredients(List&lt;PurchasableItem&gt; purchasables) {
+<b class="fc">&nbsp;        List&lt;PurchasableItem&gt; filteredPurchasables = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; ingredientStocks = getAllAvailableIngredientsFor(purchasables);</b>
+&nbsp;
+<b class="fc">&nbsp;        for (PurchasableItem item : purchasables) {</b>
+<b class="fc">&nbsp;            Purchasable purchasable = purchasableRepository.findById(item.id()).orElseThrow();</b>
+&nbsp;
+<b class="fc">&nbsp;            Map&lt;Long, Integer&gt; requiredIngredients = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));</b>
+&nbsp;
+<b class="fc">&nbsp;            int availablePurchasableAmount = computeAndConsumeAvailableQuantity(requiredIngredients, ingredientStocks, item.amount());</b>
+<b class="fc">&nbsp;            filteredPurchasables.add(new PurchasableItem(item.id(), item.name(), availablePurchasableAmount));</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return filteredPurchasables;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void discountStockFromIngredients(List&lt;PurchasableItem&gt; purchasables) {
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; requiredIngredients = getAllRequiredIngredients(purchasables);</b>
+<b class="fc">&nbsp;        List&lt;Ingredient&gt; ingredientsForUpdate = ingredientRepository.findAllById(requiredIngredients.keySet());</b>
+&nbsp;
+<b class="fc">&nbsp;        for (Ingredient ingredient : ingredientsForUpdate) {</b>
+<b class="fc">&nbsp;            Long id = ingredient.getId();</b>
+<b class="fc">&nbsp;            Integer stockNeeded = requiredIngredients.getOrDefault(id, 0);</b>
+&nbsp;
+<b class="fc">&nbsp;            int currentStock = ingredient.getStock();</b>
+<b class="fc">&nbsp;            ingredient.setStock(currentStock - stockNeeded);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        ingredientRepository.saveAll(ingredientsForUpdate);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int purchasableAvailabilityAmount(Purchasable purchasable) {
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; requiredIngredients = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));</b>
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; ingredientStocks = getAllIngredientsWithAvailabilityAmount(requiredIngredients);</b>
+&nbsp;
+<b class="fc">&nbsp;        return computeAndConsumeAvailableQuantity(requiredIngredients, ingredientStocks, Integer.MAX_VALUE);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Map&lt;Long, Integer&gt; getAllAvailableIngredientsFor(List&lt;PurchasableItem&gt; purchasables) {
+<b class="fc">&nbsp;        return getAllIngredientsWithAvailabilityAmount(getAllRequiredIngredients(purchasables));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Map&lt;Long, Integer&gt; getAllIngredientsWithAvailabilityAmount(Map&lt;Long, Integer&gt; requiredIngredients) {
+<b class="fc">&nbsp;        return ingredientRepository.findAllById(requiredIngredients.keySet())</b>
+<b class="fc">&nbsp;                .stream()</b>
+<b class="fc">&nbsp;                .collect(Collectors.toMap(Ingredient::getId, Ingredient::getStock));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Map&lt;Long, Integer&gt; getAllRequiredIngredients(List&lt;PurchasableItem&gt; purchasables) {
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; requiredIngredients = new HashMap&lt;&gt;();</b>
+&nbsp;
+<b class="fc">&nbsp;        for (PurchasableItem item : purchasables) {</b>
+<b class="fc">&nbsp;            updateRequiredIngredientsWith(requiredIngredients, item);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return requiredIngredients;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void updateRequiredIngredientsWith(Map&lt;Long, Integer&gt; requiredIngredients, PurchasableItem item) {
+<b class="fc">&nbsp;        Purchasable purchasable = purchasableRepository.findById(item.id())</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new PurchasableNotFoundException(&quot;Purchasable cannot be added because it does not exist.&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        Map&lt;Long, Integer&gt; purchasableIngredients = purchasable.accept(new IngredientGetterVisitor(purchasableRepository));</b>
+&nbsp;
+<b class="fc">&nbsp;        addAllIngredientsFrom(requiredIngredients, purchasableIngredients, item.amount());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean isOneIngredientNotAvailable(Map&lt;Long, Integer&gt; requiredIngredients, List&lt;Ingredient&gt; ingredients) {
+<b class="fc">&nbsp;        return ingredients.stream()</b>
+<b class="fc">&nbsp;                .anyMatch(ingredient -&gt; ingredient.getStock() &lt; requiredIngredients.getOrDefault(ingredient.getId(), ingredient.getStock() - 1));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void addAllIngredientsFrom(Map&lt;Long, Integer&gt; requiredIngredients, Map&lt;Long, Integer&gt; purchasableIngredients, Integer itemAmount) {
+<b class="fc">&nbsp;        for (Map.Entry&lt;Long, Integer&gt; ingredient : purchasableIngredients.entrySet()) {</b>
+<b class="fc">&nbsp;            Integer newAmount = requiredIngredients.getOrDefault(ingredient.getKey(), 0) + ingredient.getValue() * itemAmount;</b>
+<b class="fc">&nbsp;            requiredIngredients.put(ingredient.getKey(), newAmount);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private int computeAndConsumeAvailableQuantity(Map&lt;Long, Integer&gt; requiredIngredients, Map&lt;Long, Integer&gt; ingredientStocks, int requestedAmount) {
+<b class="fc">&nbsp;        int availablePurchasableAmount = 0;</b>
+&nbsp;
+<b class="pc">&nbsp;        while (availablePurchasableAmount &lt; requestedAmount) {</b>
+<b class="fc">&nbsp;            if (notEnoughIngredientsToMake(requiredIngredients, ingredientStocks)) {</b>
+&nbsp;                break;
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            availablePurchasableAmount++;</b>
+<b class="fc">&nbsp;            consumeIngredientsForPurchasable(requiredIngredients, ingredientStocks);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return availablePurchasableAmount;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean notEnoughIngredientsToMake(Map&lt;Long, Integer&gt; requiredIngredients, Map&lt;Long, Integer&gt; ingredientStocks) {
+<b class="fc">&nbsp;        for (Map.Entry&lt;Long, Integer&gt; required : requiredIngredients.entrySet()) {</b>
+<b class="fc">&nbsp;            Integer availableAmount = ingredientStocks.get(required.getKey());</b>
+&nbsp;
+<b class="fc">&nbsp;            if (availableAmount &lt; required.getValue()) {</b>
+<b class="fc">&nbsp;                return true;</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return false;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void consumeIngredientsForPurchasable(Map&lt;Long, Integer&gt; requiredIngredients, Map&lt;Long, Integer&gt; ingredientStocks) {
+<b class="fc">&nbsp;        requiredIngredients.forEach((id, amount) -&gt;</b>
+<b class="fc">&nbsp;                ingredientStocks.put(id, ingredientStocks.get(id) - amount)</b>
+&nbsp;        );
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

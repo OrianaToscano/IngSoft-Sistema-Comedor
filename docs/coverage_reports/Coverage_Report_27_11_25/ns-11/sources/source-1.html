@@ -1,0 +1,225 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > AddPurchasableAction</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos.actions.types.add.purchasable</a>
+</div>
+
+<h1>Coverage Summary for Class: AddPurchasableAction (ar.uba.fi.ingsoft1.buffet.promos.actions.types.add.purchasable)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AddPurchasableAction</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95%
+  </span>
+  <span class="absValue">
+    (19/20)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AddPurchasableAction$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">AddPurchasableAction$HibernateInstantiator$V8yzbYFw</td>
+  </tr>
+  <tr>
+    <td class="name">AddPurchasableAction$HibernateInstantiator$XVxhnK4l</td>
+  </tr>
+  <tr>
+    <td class="name">AddPurchasableAction$HibernateProxy$b3Q4sxfN</td>
+  </tr>
+  <tr>
+    <td class="name">AddPurchasableAction$HibernateProxy$R50gRjoW</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.2%
+  </span>
+  <span class="absValue">
+    (20/21)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos.actions.types.add.purchasable;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.enums.DiscountType;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+&nbsp;import jakarta.persistence.Entity;
+&nbsp;import lombok.NoArgsConstructor;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@NoArgsConstructor
+&nbsp;public class AddPurchasableAction extends Action {
+&nbsp;    private Long purchasableId;
+&nbsp;    private Integer amount;
+&nbsp;    private DiscountType discountType;
+&nbsp;    private Integer discountValue;
+&nbsp;
+<b class="fc">&nbsp;    public AddPurchasableAction(AddPurchasableActionDTO dto) {</b>
+<b class="fc">&nbsp;        purchasableId = dto.getPurchasableId();</b>
+<b class="pc">&nbsp;        if (dto.getAmount() != null) { amount = Math.abs(dto.getAmount()); }</b>
+&nbsp;
+<b class="fc">&nbsp;        discountType = DiscountType.valueOf(dto.getDiscountType());</b>
+<b class="fc">&nbsp;        if (discountType.equals(DiscountType.FIXED)) { discountValue = Math.abs(dto.getDiscountValue()); }</b>
+<b class="fc">&nbsp;        else { discountValue = Math.abs(dto.getDiscountValue()) % 101; }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void apply(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        float newPrice = orderPreview.getPurchasablePriceById(purchasableId);</b>
+&nbsp;
+<b class="pc">&nbsp;        switch (discountType) {</b>
+&nbsp;            case DiscountType.FIXED:
+<b class="fc">&nbsp;                newPrice = getFixedPrice(orderPreview);</b>
+&nbsp;                break;
+&nbsp;            case DiscountType.PERCENTAGE:
+<b class="fc">&nbsp;                newPrice = getPercentagePrice(orderPreview);</b>
+&nbsp;                break;
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        orderPreview.addPurchasableById(purchasableId, newPrice, amount);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Float getPercentagePrice(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        float purchasableUnitPrice = orderPreview.getPurchasablePriceById(purchasableId);</b>
+&nbsp;
+<b class="fc">&nbsp;        float discount = (purchasableUnitPrice/100) * discountValue;</b>
+<b class="fc">&nbsp;        return purchasableUnitPrice - discount;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Float getFixedPrice(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        float purchasableUnitPrice = orderPreview.getPurchasablePriceById(purchasableId);</b>
+<b class="fc">&nbsp;        float newPurchasablesPrice = purchasableUnitPrice*amount - discountValue;</b>
+&nbsp;
+<b class="pc">&nbsp;        if (newPurchasablesPrice &lt; 0F) {</b>
+<b class="nc">&nbsp;            newPurchasablesPrice = 0F;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        float newUnitPrice = newPurchasablesPrice/amount;</b>
+&nbsp;
+<b class="fc">&nbsp;        return newUnitPrice;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

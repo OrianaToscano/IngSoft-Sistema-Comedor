@@ -1,0 +1,165 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > SessionRestController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.user</a>
+</div>
+
+<h1>Coverage Summary for Class: SessionRestController (ar.uba.fi.ingsoft1.buffet.user)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">SessionRestController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (18/18)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.user;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.user.dtos.RefreshDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.user.dtos.UserLoginDTO;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.lang.NonNull;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/sessions&quot;)
+&nbsp;@Tag(name = &quot;2 - Sessions&quot;)
+&nbsp;class SessionRestController {
+&nbsp;
+&nbsp;    private final UserService userService;
+&nbsp;
+&nbsp;    @Autowired
+<b class="fc">&nbsp;    SessionRestController(UserService userService) {</b>
+<b class="fc">&nbsp;        this.userService = userService;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(produces = &quot;application/json&quot;)
+&nbsp;    @Operation(summary = &quot;Log in, creating a new session&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; login(
+&nbsp;            @Valid @NonNull @RequestBody UserLoginDTO data
+&nbsp;    ) {
+<b class="fc">&nbsp;        return userService</b>
+<b class="fc">&nbsp;                .loginUser(data)</b>
+<b class="fc">&nbsp;                .map(token -&gt; {</b>
+<b class="fc">&nbsp;                    JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithToken(&quot;Session created successfully. User can log in&quot;, token.accessToken(), token.refreshToken());</b>
+<b class="fc">&nbsp;                    return ResponseEntity.status(HttpStatus.CREATED).body(response);</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .orElseGet(() -&gt; {</b>
+<b class="fc">&nbsp;                    JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Invalid username or password supplied&quot;);</b>
+<b class="fc">&nbsp;                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);</b>
+&nbsp;                });
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(produces = &quot;application/json&quot;)
+&nbsp;    @Operation(summary = &quot;Refresh a session&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; refresh(
+&nbsp;            @Valid @NonNull @RequestBody RefreshDTO data
+&nbsp;    ) {
+<b class="fc">&nbsp;        return userService</b>
+<b class="fc">&nbsp;                .refresh(data)</b>
+<b class="fc">&nbsp;                .map(token -&gt; {</b>
+<b class="fc">&nbsp;                    JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithToken(&quot;Session refreshed&quot;, token.accessToken(), token.refreshToken());</b>
+<b class="fc">&nbsp;                    return ResponseEntity.ok(response);</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .orElseGet(() -&gt; {</b>
+<b class="fc">&nbsp;                    JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Invalid refresh token supplied&quot;);</b>
+<b class="fc">&nbsp;                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);</b>
+&nbsp;                });
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

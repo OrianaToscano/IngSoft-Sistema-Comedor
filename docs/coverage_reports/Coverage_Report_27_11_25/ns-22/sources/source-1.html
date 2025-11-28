@@ -1,0 +1,256 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > OrderPreview</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos.preview</a>
+</div>
+
+<h1>Coverage Summary for Class: OrderPreview (ar.uba.fi.ingsoft1.buffet.promos.preview)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">OrderPreview</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83.3%
+  </span>
+  <span class="absValue">
+    (10/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (47/47)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos.preview;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderComparisonDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.dtos.OrderItemComparisonDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
+&nbsp;import jakarta.persistence.criteria.CriteriaBuilder;
+&nbsp;import org.springdoc.api.OpenApiResourceNotFoundException;
+&nbsp;
+&nbsp;import java.util.*;
+&nbsp;
+&nbsp;public class OrderPreview {
+&nbsp;    private Map&lt;Long, PurchasableDTO&gt; purchasablesById;
+&nbsp;    private Float total;
+&nbsp;    private final Float originalTotal;
+&nbsp;    private PaymentMethod paymentMethod;
+&nbsp;    private String username;
+&nbsp;    private String mail;
+&nbsp;    private String role;
+&nbsp;    private List&lt;OrderPreviewItem&gt; items;
+&nbsp;
+<b class="fc">&nbsp;    public OrderPreview(OrderCreateDTO order, Map&lt;Long, PurchasableDTO&gt; purchasablesById, List&lt;OrderPreviewItem&gt; items) {</b>
+<b class="fc">&nbsp;        this.total = order.total();</b>
+<b class="fc">&nbsp;        this.originalTotal = order.total();</b>
+<b class="fc">&nbsp;        this.purchasablesById = purchasablesById;</b>
+<b class="fc">&nbsp;        this.items = items;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public OrderCreateDTO toOrderDTO() {
+<b class="fc">&nbsp;        List&lt;PurchasableItem&gt; purchasableItems = items</b>
+<b class="fc">&nbsp;                .stream()</b>
+<b class="fc">&nbsp;                .map(OrderPreviewItem::toPurchasableItem)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;
+<b class="fc">&nbsp;        return new OrderCreateDTO(purchasableItems, total, paymentMethod.toString());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;OrderPreviewItem&gt; getItems() {
+<b class="fc">&nbsp;        return items;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public PurchasableDTO getPurchasableById(Long purchasableId) {
+<b class="fc">&nbsp;        return purchasablesById.getOrDefault(purchasableId, null);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Float getPurchasablePriceById(Long purchasableId) {
+<b class="fc">&nbsp;        if (!purchasablesById.containsKey(purchasableId)) {</b>
+<b class="fc">&nbsp;            throw new OpenApiResourceNotFoundException(&quot;Purchasable Not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return purchasablesById.get(purchasableId).price();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void addPurchasableById(Long purchasableId, Float price, Integer amount) {
+<b class="fc">&nbsp;        OrderPreviewItem newItem = null;</b>
+<b class="fc">&nbsp;        for (OrderPreviewItem item : items) {</b>
+<b class="pc">&nbsp;            if (purchasableId.equals(item.getId())) {</b>
+<b class="fc">&nbsp;                newItem = item;</b>
+&nbsp;                break;
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if (newItem != null) {</b>
+<b class="fc">&nbsp;            Integer previousAmount = newItem.getAmount();</b>
+<b class="fc">&nbsp;            int newAmount = previousAmount + amount;</b>
+<b class="fc">&nbsp;            int quantityOfAvailablePurchasables = getPurchasableById(newItem.getId()).available();</b>
+&nbsp;
+<b class="pc">&nbsp;            if (newAmount &gt; quantityOfAvailablePurchasables) {</b>
+&nbsp;                return; // Not enough stock
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            this.items.remove(newItem);</b>
+<b class="fc">&nbsp;            this.total -= newItem.getTotalPrice();</b>
+&nbsp;
+<b class="fc">&nbsp;            newItem.setAmount(previousAmount + amount);</b>
+&nbsp;
+<b class="fc">&nbsp;            Float previousPrice = newItem.getTotalPrice();</b>
+<b class="fc">&nbsp;            Float addedPrice = price * amount;</b>
+<b class="fc">&nbsp;            newItem.setPrice(previousPrice + addedPrice);</b>
+&nbsp;        } else {
+<b class="fc">&nbsp;            PurchasableDTO purchasableDTO = purchasablesById.get(purchasableId);</b>
+&nbsp;
+<b class="fc">&nbsp;            if (amount &gt; purchasableDTO.available()) {</b>
+&nbsp;                return; // Not enough stock
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            PurchasableItem purchasableItem = new PurchasableItem(purchasableId, purchasableDTO.name(), amount);</b>
+<b class="fc">&nbsp;            newItem = new OrderPreviewItem(purchasableItem, price * amount);</b>
+&nbsp;
+&nbsp;        }
+<b class="fc">&nbsp;        this.total += newItem.getTotalPrice();</b>
+<b class="fc">&nbsp;        this.items.add(newItem);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setTotal(float newTotal) {
+<b class="fc">&nbsp;        total = newTotal;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public float getTotal() {
+<b class="fc">&nbsp;        return total;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPaymentMethod(PaymentMethod paymentMethod) {
+<b class="fc">&nbsp;        this.paymentMethod = paymentMethod;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public PaymentMethod getPaymentMethod() {
+<b class="fc">&nbsp;        return paymentMethod;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getMail() {
+<b class="fc">&nbsp;        return mail;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setMail(String mail) {
+<b class="fc">&nbsp;        this.mail = mail;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getRole() {
+<b class="fc">&nbsp;        return role;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRole(String role) {
+<b class="fc">&nbsp;        this.role = role;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Float getOriginalTotal() {
+<b class="fc">&nbsp;        return originalTotal;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUsername(String username) {
+<b class="fc">&nbsp;        this.username = username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getUsername() {
+<b class="fc">&nbsp;        return username;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

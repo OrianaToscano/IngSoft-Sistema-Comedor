@@ -1,0 +1,116 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > IngredientRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.ingredients</a>
+</div>
+
+<h1>Coverage Summary for Class: IngredientRepository (ar.uba.fi.ingsoft1.buffet.ingredients)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">IngredientRepository$MockitoMock$X10FYMB1</td>
+  </tr>
+  <tr>
+    <td class="name">IngredientRepository$MockitoMock$X10FYMB1$auxiliary$01Twy1MH</td>
+  </tr>
+  <tr>
+    <td class="name">IngredientRepository$MockitoMock$X10FYMB1$auxiliary$5BBqPv2K</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.ingredients;
+&nbsp;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public interface IngredientRepository extends JpaRepository&lt;Ingredient, Long&gt; {
+&nbsp;    @Query(
+&nbsp;            value = &quot;&quot;&quot;
+&nbsp;            SELECT COUNT(*) &gt; 0
+&nbsp;            FROM ingredients AS i
+&nbsp;            JOIN product_ingredients AS pi
+&nbsp;            ON i.id_ingredient = pi.id_ingredient
+&nbsp;            JOIN purchasables AS p
+&nbsp;            ON p.id_purchasable = pi.id_product
+&nbsp;            WHERE i.id_ingredient = :ingredientId
+&nbsp;            AND p.active = true
+&nbsp;            &quot;&quot;&quot;,
+&nbsp;            nativeQuery = true
+&nbsp;    )
+&nbsp;    boolean existsProductThatDependsOnIngredient(@Param(&quot;ingredientId&quot;) long ingredientId);
+&nbsp;
+&nbsp;    @Query(
+&nbsp;            value = &quot;&quot;&quot;
+&nbsp;            SELECT p.id_purchasable
+&nbsp;            FROM ingredients AS i
+&nbsp;            JOIN product_ingredients AS pi
+&nbsp;            ON i.id_ingredient = pi.id_ingredient
+&nbsp;            JOIN purchasables AS p
+&nbsp;            ON p.id_purchasable = pi.id_product
+&nbsp;            WHERE i.id_ingredient = :ingredientId
+&nbsp;            AND p.active = true
+&nbsp;            &quot;&quot;&quot;,
+&nbsp;            nativeQuery = true
+&nbsp;    )
+&nbsp;    List&lt;Long&gt; getProductsThatDependOnIngredient(@Param(&quot;ingredientId&quot;) long ingredientId);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

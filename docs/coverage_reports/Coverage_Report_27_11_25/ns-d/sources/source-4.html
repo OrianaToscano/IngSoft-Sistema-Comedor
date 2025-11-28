@@ -1,0 +1,177 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > OrderMailVisitor</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.orders.states</a>
+</div>
+
+<h1>Coverage Summary for Class: OrderMailVisitor (ar.uba.fi.ingsoft1.buffet.orders.states)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">OrderMailVisitor</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.orders.states;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.mail.MailContent;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.Order;
+&nbsp;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public class OrderMailVisitor implements OrderStateVisitor&lt;Optional&lt;MailContent&gt;&gt; {
+&nbsp;
+&nbsp;    private final Order order;
+&nbsp;
+<b class="fc">&nbsp;    public OrderMailVisitor(Order order) {</b>
+<b class="fc">&nbsp;        this.order = order;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;MailContent&gt; visit(PendingState state) {
+<b class="fc">&nbsp;        return Optional.empty();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;MailContent&gt; visit(PreparingState state) {
+<b class="fc">&nbsp;        String subject = &quot;Tu pedido comenzó a prepararse&quot;;</b>
+<b class="fc">&nbsp;        String mailBody = &quot;&quot;&quot;</b>
+&nbsp;                &lt;p&gt;Hola %s,
+&nbsp;                &lt;br&gt;Tu orden con id #&lt;strong&gt;%d&lt;/strong&gt; fue tomada por uno de nuestros empleados, por lo que estará lista en la brevedad.&lt;/p&gt;
+&nbsp;                &lt;p&gt;Te solicitamos que estés atento a tu correo para poder retirar tu pedido lo antes posibles.&lt;/p&gt;
+&nbsp;                &lt;p&gt;Saludos,&lt;br&gt;El equipo de Soporte&lt;/p&gt;
+<b class="fc">&nbsp;                &quot;&quot;&quot;.formatted(order.getUser().getName(), order.getId());</b>
+&nbsp;
+<b class="fc">&nbsp;        return filledMailContent(subject, mailBody);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;MailContent&gt; visit(CompletedState state) {
+<b class="fc">&nbsp;        String subject = &quot;Tu pedido ya está listo para ser retirado&quot;;</b>
+<b class="fc">&nbsp;        String mailBody = &quot;&quot;&quot;</b>
+&nbsp;                &lt;p&gt;Hola %s,
+&nbsp;                &lt;br&gt;Tu orden con id #&lt;strong&gt;%d&lt;/strong&gt; ya se completó, te pedimos que pases por el comedor para retirarla lo antes posible.&lt;/p&gt;
+&nbsp;                &lt;p&gt;En caso de haber seleccionado método de pago en efectivo, no olvides traerlo.&lt;/p&gt;
+&nbsp;                &lt;p&gt;Saludos,&lt;br&gt;El equipo de Soporte&lt;/p&gt;
+<b class="fc">&nbsp;                &quot;&quot;&quot;.formatted(order.getUser().getName(), order.getId());</b>
+&nbsp;
+<b class="fc">&nbsp;        return filledMailContent(subject, mailBody);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;MailContent&gt; visit(DeliveredState state) {
+<b class="fc">&nbsp;        return Optional.empty();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;MailContent&gt; visit(CanceledState state) {
+<b class="fc">&nbsp;        String subject = &quot;Tu pedido fue cancelado&quot;;</b>
+<b class="fc">&nbsp;        String mailBody = &quot;&quot;&quot;</b>
+&nbsp;                &lt;p&gt;Hola %s,
+&nbsp;                &lt;br&gt;Tu orden con id #&lt;strong&gt;%d&lt;/strong&gt; se canceló.&lt;/p&gt;
+&nbsp;                &lt;p&gt;Si lo canceló por propia cuenta entonces puede ignorar el resto de este correo.&lt;/p&gt;
+&nbsp;                &lt;p&gt;De no ser el caso, lamentamos informarle que alguno de los productos o combos solicitados se quedó sin stock
+&nbsp;                antes de poder ser aceptado por alguno de nuestros empleados.
+&nbsp;                &lt;br&gt;Si el pago fue hecho por métodos digitales, su dinero será devuelto en la brevedad a su cuenta.&lt;/p&gt;
+&nbsp;                &lt;p&gt;Nuevamente, lamentamos las inconveniencias.&lt;/p&gt;
+&nbsp;                &lt;p&gt;Saludos,&lt;br&gt;El equipo de Soporte&lt;/p&gt;
+<b class="fc">&nbsp;                &quot;&quot;&quot;.formatted(order.getUser().getName(), order.getId());</b>
+&nbsp;
+<b class="fc">&nbsp;        return filledMailContent(subject, mailBody);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Optional&lt;MailContent&gt; filledMailContent(String subject, String body) {
+<b class="fc">&nbsp;        return Optional.of(new MailContent(order.getUser().getEmail(), subject, body));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

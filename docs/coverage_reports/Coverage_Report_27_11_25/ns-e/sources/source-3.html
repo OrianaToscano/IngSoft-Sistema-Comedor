@@ -1,0 +1,208 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PromoRestController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos</a>
+</div>
+
+<h1>Coverage Summary for Class: PromoRestController (ar.uba.fi.ingsoft1.buffet.promos)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PromoRestController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (26/26)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import lombok.NonNull;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.core.Authentication;
+&nbsp;import org.springframework.security.core.context.SecurityContextHolder;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/promos&quot;)
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class PromoRestController {
+&nbsp;
+&nbsp;    private final PromoService promoService;
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; createPromo(
+&nbsp;            @Valid @RequestBody PromoCreateDTO data
+&nbsp;    ) {
+<b class="fc">&nbsp;        promoService.createPromo(data);</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;Promo created successfully&quot;);</b>
+<b class="fc">&nbsp;        return ResponseEntity.status(HttpStatus.CREATED).body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PatchMapping(&quot;/{promoId}&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; switchActivePromo(
+&nbsp;            @PathVariable long promoId
+&nbsp;    ) {
+<b class="fc">&nbsp;        promoService.switchActivePromo(promoId);</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;Promo updated successfully&quot;);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; applyPromo(
+<b class="pc">&nbsp;            @NonNull @RequestBody PromoApplyDTO data</b>
+&nbsp;    ) {
+<b class="fc">&nbsp;        String username = getUsernameFromContext();</b>
+<b class="fc">&nbsp;        PromosAppliedResultDTO results = promoService.applyPromos(data, username);</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(results);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/applicables&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; getApplicablePromos(
+<b class="pc">&nbsp;            @NonNull @RequestBody OrderCreateDTO data</b>
+&nbsp;    ) {
+<b class="fc">&nbsp;        String username = getUsernameFromContext();</b>
+<b class="fc">&nbsp;        List&lt;PromoShowDTO&gt; promosApplicables = promoService.getApplicablePromos(data, username);</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promosApplicables);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; getPublicPromos() {
+<b class="fc">&nbsp;        List&lt;PromoShowDTO&gt; promos = promoService.getPromos(null);</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/admin&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; getPromos() {
+<b class="fc">&nbsp;        String username = getUsernameFromContext();</b>
+&nbsp;
+<b class="fc">&nbsp;        List&lt;PromoShowDTO&gt; promos = promoService.getPromos(username);</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(promos);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private String getUsernameFromContext() {
+<b class="fc">&nbsp;        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</b>
+<b class="fc">&nbsp;        JwtUserDetails details = (JwtUserDetails) authentication.getPrincipal();</b>
+&nbsp;
+<b class="fc">&nbsp;        return details.username();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

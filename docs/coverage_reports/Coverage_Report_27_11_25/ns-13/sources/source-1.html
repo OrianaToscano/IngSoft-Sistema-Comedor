@@ -1,0 +1,269 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CategoryDiscountAction</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.category</a>
+</div>
+
+<h1>Coverage Summary for Class: CategoryDiscountAction (ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.category)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CategoryDiscountAction</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (12/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (41/41)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CategoryDiscountAction$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">CategoryDiscountAction$HibernateInstantiator$hKvRV1pi</td>
+  </tr>
+  <tr>
+    <td class="name">CategoryDiscountAction$HibernateInstantiator$u3KwjXF6</td>
+  </tr>
+  <tr>
+    <td class="name">CategoryDiscountAction$HibernateProxy$97zUga9i</td>
+  </tr>
+  <tr>
+    <td class="name">CategoryDiscountAction$HibernateProxy$o3PDUJ9N</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (12/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (42/42)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.category;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.types.discount.DiscountApplier;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.enums.DiscountType;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItem;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreviewItemComparator;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
+&nbsp;import jakarta.persistence.Entity;
+&nbsp;import lombok.NoArgsConstructor;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.Comparator;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@NoArgsConstructor
+&nbsp;public class CategoryDiscountAction extends Action {
+&nbsp;    private String category;
+&nbsp;    private Integer amount;
+&nbsp;    private DiscountType discountType;
+&nbsp;    private Integer discountValue;
+&nbsp;
+<b class="fc">&nbsp;    public CategoryDiscountAction(CategoryDiscountActionDTO dto) {</b>
+<b class="fc">&nbsp;        category = dto.getCategory();</b>
+<b class="pc">&nbsp;        if (dto.getAmount() != null) { amount = Math.abs(dto.getAmount()); }</b>
+&nbsp;
+<b class="fc">&nbsp;        discountType = DiscountType.valueOf(dto.getDiscountType());</b>
+<b class="fc">&nbsp;        if (discountType.equals(DiscountType.FIXED)) { discountValue = Math.abs(dto.getDiscountValue()); }</b>
+<b class="fc">&nbsp;        else { discountValue = Math.abs(dto.getDiscountValue()) % 101; }</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void apply(OrderPreview orderPreview) {
+<b class="pc">&nbsp;        switch (discountType) {</b>
+&nbsp;            case DiscountType.FIXED:
+<b class="fc">&nbsp;                applyFixed(orderPreview);</b>
+&nbsp;                break;
+&nbsp;            case DiscountType.PERCENTAGE:
+<b class="fc">&nbsp;                applyPercentage(orderPreview);</b>
+&nbsp;                break;
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void applyPercentage(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        List&lt;OrderPreviewItem&gt; itemsWithCategoryRequired = findItems(orderPreview);</b>
+&nbsp;
+<b class="fc">&nbsp;        int lastingAmount = amount;</b>
+<b class="fc">&nbsp;        DiscountApplier applier = new DiscountApplier(orderPreview);</b>
+<b class="fc">&nbsp;        for (OrderPreviewItem item : itemsWithCategoryRequired) {</b>
+<b class="fc">&nbsp;            int currentAmount = item.getAmount();</b>
+&nbsp;
+<b class="fc">&nbsp;            if (currentAmount &gt; lastingAmount) {</b>
+<b class="fc">&nbsp;                currentAmount = lastingAmount;</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            float unitPrice = orderPreview.getPurchasablePriceById(item.getId());</b>
+&nbsp;
+<b class="fc">&nbsp;            float totalToDiscount = (discountValue / 100F) * unitPrice * currentAmount;</b>
+&nbsp;
+<b class="fc">&nbsp;            applier.applyDiscount(item, totalToDiscount);</b>
+&nbsp;
+<b class="fc">&nbsp;            lastingAmount -= currentAmount;</b>
+<b class="pc">&nbsp;            if (lastingAmount &lt;= 0) break;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    private void applyFixed(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        List&lt;OrderPreviewItem&gt; itemsWithCategoryRequired = findItems(orderPreview);</b>
+&nbsp;
+<b class="fc">&nbsp;        DiscountApplier applier = new DiscountApplier(orderPreview);</b>
+&nbsp;
+<b class="fc">&nbsp;        float leftToDiscount = discountValue;</b>
+<b class="pc">&nbsp;        for (OrderPreviewItem item : itemsWithCategoryRequired) {</b>
+<b class="fc">&nbsp;            float currentItemPrice = item.getTotalPrice();</b>
+&nbsp;
+<b class="fc">&nbsp;            float totalToDiscount = Math.min(leftToDiscount, currentItemPrice);</b>
+&nbsp;
+<b class="fc">&nbsp;            applier.applyDiscount(item, totalToDiscount);</b>
+&nbsp;
+<b class="fc">&nbsp;            leftToDiscount -= totalToDiscount;</b>
+<b class="pc">&nbsp;            if (leftToDiscount &lt;= 0) break;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    private List&lt;OrderPreviewItem&gt; findItems(OrderPreview orderPreview) {
+<b class="fc">&nbsp;        List&lt;OrderPreviewItem&gt; filteredItems = orderPreview.getItems().stream()</b>
+<b class="fc">&nbsp;                .filter(orderPreviewItem -&gt; {</b>
+<b class="fc">&nbsp;                    PurchasableDTO purchasable = orderPreview.getPurchasableById(orderPreviewItem.getId());</b>
+<b class="fc">&nbsp;                    return category.equals(purchasable.category());</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;
+<b class="fc">&nbsp;        List&lt;OrderPreviewItem&gt; itemsWithCategoryRequired = new ArrayList&lt;&gt;(filteredItems);</b>
+&nbsp;
+<b class="fc">&nbsp;        itemsWithCategoryRequired.sort(</b>
+<b class="fc">&nbsp;                Comparator.comparing((OrderPreviewItem item) -&gt;</b>
+<b class="fc">&nbsp;                        orderPreview.getPurchasablePriceById(item.getId())</b>
+<b class="fc">&nbsp;                ).reversed()</b>
+&nbsp;        );
+&nbsp;
+<b class="fc">&nbsp;        return itemsWithCategoryRequired;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

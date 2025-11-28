@@ -1,0 +1,284 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > UserRestController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.user</a>
+</div>
+
+<h1>Coverage Summary for Class: UserRestController (ar.uba.fi.ingsoft1.buffet.user)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">UserRestController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81.8%
+  </span>
+  <span class="absValue">
+    (9/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (4/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    79.2%
+  </span>
+  <span class="absValue">
+    (42/53)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.user;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponse;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.api.response.JsonResponseDirector;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.mail.EmailService;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.mail.MailContent;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.config.security.JwtUserDetails;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.user.dtos.*;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.user.verification.VerificationCodeService;
+&nbsp;import io.swagger.v3.oas.annotations.Operation;
+&nbsp;import io.swagger.v3.oas.annotations.media.Content;
+&nbsp;import io.swagger.v3.oas.annotations.responses.ApiResponse;
+&nbsp;import io.swagger.v3.oas.annotations.tags.Tag;
+&nbsp;import jakarta.mail.MessagingException;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.lang.NonNull;
+&nbsp;import org.springframework.security.core.Authentication;
+&nbsp;import org.springframework.security.core.context.SecurityContextHolder;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/users&quot;)
+&nbsp;@Tag(name = &quot;1 - Users&quot;)
+&nbsp;class UserRestController {
+&nbsp;    private final UserService userService;
+&nbsp;    private final VerificationCodeService verificationCodeService;
+&nbsp;    private final EmailService emailService;
+&nbsp;
+&nbsp;    @Autowired
+<b class="fc">&nbsp;    UserRestController(UserService userService, VerificationCodeService verificationCodeService, EmailService emailService) {</b>
+<b class="fc">&nbsp;        this.userService = userService;</b>
+<b class="fc">&nbsp;        this.verificationCodeService = verificationCodeService;</b>
+<b class="fc">&nbsp;        this.emailService = emailService;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(produces = &quot;application/json&quot;)
+&nbsp;    @Operation(summary = &quot;Create a new user&quot;)
+&nbsp;    @ResponseStatus(HttpStatus.CREATED)
+&nbsp;    @ApiResponse(responseCode = &quot;409&quot;, description = &quot;User already exists&quot;, content = @Content)
+&nbsp;    ResponseEntity&lt;JsonResponse&gt; signUp(
+&nbsp;            @Valid @NonNull @RequestBody UserCreateDTO data
+&nbsp;    ) {
+<b class="fc">&nbsp;        return userService.createUser(data)</b>
+<b class="fc">&nbsp;                .map(this::createSuccessResponse)</b>
+<b class="fc">&nbsp;                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).body(JsonResponseDirector.createUnsuccessfulResponse(&quot;User already exists&quot;)));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private ResponseEntity&lt;JsonResponse&gt; createSuccessResponse(TokenDTO tk) {
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithToken(&quot;User created successfully&quot;, tk.accessToken(), tk.refreshToken());</b>
+<b class="fc">&nbsp;        return ResponseEntity.status(HttpStatus.CREATED).body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/verification-requests&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; sendVerificationCode(
+&nbsp;            @Valid @RequestBody EmailDto data
+&nbsp;    ) throws MessagingException {
+<b class="nc">&nbsp;        String code = verificationCodeService.generateAndSaveCodeFor(data.email());</b>
+<b class="nc">&nbsp;        MailContent content = verificationCodeService.getMailContent(data.email(), code);</b>
+&nbsp;
+<b class="nc">&nbsp;        emailService.send(content);</b>
+&nbsp;
+<b class="nc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;The code was sent&quot;);</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/v2&quot;)
+&nbsp;    ResponseEntity&lt;JsonResponse&gt; signUpWithVerificationCode(
+&nbsp;            @Valid @NonNull @RequestBody UserCreateDTO data
+&nbsp;    ) {
+<b class="nc">&nbsp;        if (verificationCodeService.validateCode(data.email(), data.code())) {</b>
+<b class="nc">&nbsp;            return userService.createUser(data)</b>
+<b class="nc">&nbsp;                .map(this::createSuccessResponse)</b>
+<b class="nc">&nbsp;                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).body(JsonResponseDirector.createUnsuccessfulResponse(&quot;User already exists&quot;)));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Invalid or expired code&quot;);</b>
+<b class="nc">&nbsp;        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; listUsers() {
+<b class="fc">&nbsp;        List&lt;UserDTO&gt; userDTOS = userService.getUsers();</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(userDTOS);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PatchMapping(&quot;/{username}&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; updateUserRole(
+&nbsp;            @PathVariable String username
+&nbsp;    ) {
+<b class="fc">&nbsp;        UserDTO user = userService.getUserByUsername(username).get();</b>
+&nbsp;
+&nbsp;        try{
+<b class="fc">&nbsp;            user = userService.updateRole(user);</b>
+&nbsp;
+&nbsp;        }catch (IllegalArgumentException ex){
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Cannot demote neither promote user&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(user);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/profile&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; getProfileData() {
+<b class="fc">&nbsp;        String username = getUsernameFromContext();</b>
+<b class="fc">&nbsp;        UserDTO user = userService.getUserByUsername(username).get();</b>
+&nbsp;
+<b class="fc">&nbsp;        UserProfileDTO userProfileDTO = new UserProfileDTO(user.name(), user.surname(), user.credit(), user.photoUrl());</b>
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponseWithResults(userProfileDTO);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PatchMapping(&quot;/credit&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; updateUserCredit(
+&nbsp;            @Valid @RequestBody UserCreditUpdateDTO updateDTO
+&nbsp;    ) {
+&nbsp;        try{
+<b class="fc">&nbsp;            String username = getUsernameFromContext();</b>
+<b class="fc">&nbsp;            Optional&lt;UserDTO&gt; updatedUser = userService.updateCredit(username, updateDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;            if (updatedUser.isEmpty()) {</b>
+<b class="fc">&nbsp;                JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;User not found&quot;);</b>
+<b class="fc">&nbsp;                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;User credit updated successfully&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.ok().body(response);</b>
+&nbsp;
+&nbsp;        }catch (IllegalArgumentException e){
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;Price must be equal or greater than zero.&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @PatchMapping(&quot;/profile&quot;)
+&nbsp;    public ResponseEntity&lt;JsonResponse&gt; updateUserPhoto(
+&nbsp;            @Valid @RequestBody UserPhotoUpdateDTO updateDTO
+&nbsp;    ) {
+<b class="fc">&nbsp;        String username = getUsernameFromContext();</b>
+<b class="fc">&nbsp;        Optional&lt;UserDTO&gt; updatedUser = userService.updatePhoto(username, updateDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;        if (updatedUser.isEmpty()) {</b>
+<b class="fc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;User not found&quot;);</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        JsonResponse response = JsonResponseDirector.createSuccessfulResponse(&quot;User photo updated successfully&quot;);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok().body(response);</b>
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    private String getUsernameFromContext() {
+<b class="fc">&nbsp;        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</b>
+<b class="fc">&nbsp;        JwtUserDetails details = (JwtUserDetails) authentication.getPrincipal();</b>
+&nbsp;
+<b class="fc">&nbsp;        return details.username();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>
