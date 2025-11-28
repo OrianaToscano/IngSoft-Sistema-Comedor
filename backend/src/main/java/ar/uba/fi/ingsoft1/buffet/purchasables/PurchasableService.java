@@ -41,6 +41,12 @@ public class PurchasableService {
     }
 
     public PurchasableDTO createPurchasable(ComboCreateDTO data) {
+        for (Long productId : data.products().keySet()) {
+            Optional<Purchasable> maybePurchasable = purchasableRepository.findById(productId);
+            if (cannotFindPurchasable(maybePurchasable)) {
+                throw new IllegalArgumentException("Product with id " + productId + " does not exist");
+            }
+        }
         return getPurchasableWithAvailability(purchasableRepository.save(data.asCombo()));
     }
 
