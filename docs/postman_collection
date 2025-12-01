@@ -1,0 +1,1482 @@
+{
+	"info": {
+		"_postman_id": "eceaab81-9ee1-477b-aad7-620f35e4c695",
+		"name": "G02 - TP 2c2025 - Sistema comedor",
+		"description": "Collection de requests a la API REST implementada por el grupo 02.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "35323490",
+		"_collection_link": "https://g02-ingeniera-de-software-2c2025.postman.co/workspace/G02-Ingenier%25C3%25ADa-de-Software-2c20~d6929d50-5fe1-4ae7-864a-3510df0480b3/collection/35323490-eceaab81-9ee1-477b-aad7-620f35e4c695?action=share&source=collection_link&creator=35323490"
+	},
+	"item": [
+		{
+			"name": "/users",
+			"item": [
+				{
+					"name": "Send verification request",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{email}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/users/verification-requests",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users",
+								"verification-requests"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const accessTokenVariable = \"access_token\";",
+									"const refreshTokenVariable = \"refresh_token\";",
+									"",
+									"let response = pm.response.json();",
+									"",
+									"pm.collectionVariables.set(accessTokenVariable, response.accessToken);",
+									"pm.collectionVariables.set(refreshTokenVariable, response.refreshToken);",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"{{verification_code}}\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"John\",\n  \"surname\": \"Tester\",\n  \"email\": \"{{email}}\",\n  \"age\": 21,\n  \"gender\": \"test\",\n  \"address\": \"Av. Test 742\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/users/v2",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users",
+								"v2"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List all users",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/users",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get profile data",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/users/profile",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Switch user role",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/users/{{username}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users",
+								"{{username}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update user credits",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"addedCredit\": {{credits}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/users/credit",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users",
+								"credit"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update user photo",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const photoUrlVariable = \"photo_url\";",
+									"",
+									"pm.variables.set(photoUrlVariable, \"https://hosxzydkpstptmwjnhzh.supabase.co/storage/v1/object/public/user-photos/1762535739187_saul_goodman.jpeg\");",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"newUrl\": \"{{photo_url}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/users/profile",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "/sessions",
+			"item": [
+				{
+					"name": "Create ADMIN Session / Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const accessTokenVariable = \"access_token\";",
+									"const refreshTokenVariable = \"refresh_token\";",
+									"",
+									"let response = pm.response.json();",
+									"pm.collectionVariables.set(accessTokenVariable, response.accessToken);",
+									"pm.collectionVariables.set(refreshTokenVariable, response.refreshToken);",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const adminUsernameVariable = \"admin_username\";",
+									"const adminPasswordVariable = \"admin_password\";",
+									"",
+									"if (pm.variables.get(adminPasswordVariable) == null || pm.variables.get(adminPasswordVariable) == null) {",
+									"    pm.variables.set(adminUsernameVariable, \"admin\");",
+									"    pm.variables.set(adminPasswordVariable, \"admin-password\");",
+									"}",
+									"",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{admin_username}}\",\n    \"password\": \"{{admin_password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/sessions",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Session / Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const accessTokenVariable = \"access_token\";",
+									"const refreshTokenVariable = \"refresh_token\";",
+									"",
+									"let response = pm.response.json();",
+									"pm.collectionVariables.set(accessTokenVariable, response.accessToken);",
+									"pm.collectionVariables.set(refreshTokenVariable, response.refreshToken);",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/sessions",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh a Session",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/sessions",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"sessions"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "/purchasables",
+			"item": [
+				{
+					"name": "List all purchasables",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/purchasables",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"purchasables"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Find a purchasable by its ID",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, 1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{api_url}}/purchasables/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"purchasables",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Hamburguesa con queso\",\n    \"description\": \"Hamburguesa con un único medallon de carne y queso cheddar.\",\n    \"category\": \"Comidas rápidas\",\n    \"price\": 9600.00,\n    \"photoUrl\": \"https://t4.ftcdn.net/jpg/05/42/03/95/360_F_542039547_HWxq6bCIDHoH5BiQNyPwC2Kp4NBQL2qL.jpg\",\n    \"ingredients\": [\n        {\n            \"ingredientId\": 1,\n            \"neededAmount\": 1\n        },\n        {\n            \"ingredientId\": 3,\n            \"neededAmount\": 2\n        },\n        {\n            \"ingredientId\": 2,\n            \"neededAmount\": 1\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{api_url}}/purchasables/products",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"purchasables",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Combo",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\";",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Combo doble Hamburguesa\",\n    \"description\": \"Dos cheeseburguers para compartir.\",\n    \"category\": \"Comidas rápidas\",\n    \"price\": 17000.00,\n    \"photoUrl\": \"https://c8.alamy.com/comp/KR7KA3/two-cheeseburgers-KR7KA3.jpg\",\n    \"products\": [\n        {\n            \"productId\": {{id}},\n            \"neededAmount\": 2\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/purchasables/combos",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"purchasables",
+								"combos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove a Purchasable",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\";",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/purchasables/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"purchasables",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update the price of a Purchasable",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\";",
+									"const priceVariable = \"price\";",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									"",
+									"if (pm.variables.get(priceVariable) == null) {",
+									"    pm.variables.set(priceVariable, 5000);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"newPrice\": {{price}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/purchasables/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"purchasables",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "/orders",
+			"item": [
+				{
+					"name": "Make Order",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"purchasables\": [\n        {\n            \"id\": 1,\n            \"name\": \"Hamburguesa completa\",\n            \"amount\": 2\n        }\n    ],\n    \"total\": 10400.00,\n    \"paymentMethod\": \"CASH\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/orders",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel order",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/orders/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"orders",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List all orders",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/orders",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Find an order by its ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/orders/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"orders",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update the state of an order",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{api_url}}/orders/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"orders",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "/ingredients",
+			"item": [
+				{
+					"name": "List all ingredients",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/ingredients",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"ingredients"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Find ingredient by its ID",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, 1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/ingredients/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"ingredients",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Ingredient",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Morrón\",\n    \"stock\": 50,\n    \"unit\": \"kg\",\n    \"minimumStock\": 30 \n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/ingredients",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"ingredients"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update the stock of an Ingredient",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\";",
+									"const stockVariable = \"stock\";",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									"",
+									"if (pm.variables.get(stockVariable) == null) {",
+									"    pm.variables.set(stockVariable, 30);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"stock\": {{stock}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/ingredients/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"ingredients",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove an Ingredient",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{api_url}}/ingredients/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"ingredients",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "/promos",
+			"item": [
+				{
+					"name": "Get public promos",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/promos",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"promos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get all promos",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/promos/admin",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"promos",
+								"admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Switch active promo",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{api_url}}/promos/{{id}}",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"promos",
+								"{{id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Promo",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\":\"2x1 en Ensaladas\",\n    \"description\":\"Con la compra de dos Ensaladas, llevate una gratis\",\n    \"conditions\": [\n        {\n            \"type\": \"BUY_CATEGORY\",\n            \"category\": \"Ensaladas\",\n            \"operator\": \"EXACTLY\",\n            \"amount\": 2,\n            \"spends\": null\n        }\n    ],\n    \"actions\": [\n        {\n            \"type\": \"CATEGORY_DISCOUNT\",\n            \"category\": \"Ensaladas\",\n            \"amount\": 1,\n            \"discountType\": \"PERCENTAGE\",\n            \"discountValue\": 100\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/promos",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"promos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get applicable promos",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"purchasables\": [\n        {\n            \"id\": 12,\n            \"name\": \"Ensalada Clásica\",\n            \"amount\": 2\n        }\n    ],\n    \"total\": 12000.00,\n    \"paymentMethod\": \"CASH\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/promos/applicables",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"promos",
+								"applicables"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apply Promo",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const idVariable = \"id\"",
+									"",
+									"if (pm.variables.get(idVariable) == null) {",
+									"    pm.variables.set(idVariable, -1);",
+									"}",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order\": {\n        \"purchasables\": [\n            {\n                \"id\": 12,\n                \"name\": \"Ensalada Clásica\",\n                \"amount\": 2\n            }\n        ],\n        \"total\": 12000.00,\n        \"paymentMethod\": \"CASH\"\n    },\n    \"promoIds\": [\n        {{id}}\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{api_url}}/promos",
+							"host": [
+								"{{api_url}}"
+							],
+							"path": [
+								"promos"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "api_url",
+			"value": ""
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "refresh_token",
+			"value": ""
+		},
+		{
+			"key": "email",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "password",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "username",
+			"value": "",
+			"type": "default"
+		}
+	]
+}
