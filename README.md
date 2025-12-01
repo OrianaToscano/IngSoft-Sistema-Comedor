@@ -12,7 +12,6 @@ TP GRUPO 02 INGENIERÍA DE SOFTWARE I
 * [Endpoints de la API](https://www.notion.so/Endpoints-API-G02-2806f2351c4f80758f41f0f303bd948b?source=copy_link) 
 * [Resultados de los Tests](https://docs.google.com/document/d/14_GOBH4vpg-21AqLnnFTfknIS9y1P1VIiXu-7I21FNE/edit?usp=sharing)
 * [Collection de Postman](https://app.getpostman.com/join-team?invite_code=0f78f2156c9a122c21934ee7f29be86499c9f0bbdeda156ce1b70c329a46e1e1&target_code=98cfb983c7f02cefcabde49840f64d32)
-* [Informe](https://docs.google.com/document/d/1tdD52WQqx9ogzuyDsE5loMLka3RDPhUO6vbfMq15MJw/edit?usp=sharing)
 
 ### Informes de Cobertura de Tests generados por IntelliJ
 * [Coverage al 22/10/25](docs/coverage_reports/Coverage_Report_22_10_25/index.html)
