@@ -58,7 +58,6 @@ export const PromotionCarousel = ({ promos }: Props) => {
                                 key={promo.id}
                                 className="flex-shrink-0 min-w-0 px-3"
                                 style={{
-                                    // Ancho flexible basado en la cantidad de items visibles
                                     width: `${100 / Math.min(promos.length, 4)}%`
                                 }}
                             >

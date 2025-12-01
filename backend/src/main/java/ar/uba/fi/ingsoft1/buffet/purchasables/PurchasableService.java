@@ -41,6 +41,12 @@ public class PurchasableService {
     }
 
     public PurchasableDTO createPurchasable(ComboCreateDTO data) {
+        for (Long productId : data.products().keySet()) {
+            Optional<Purchasable> maybePurchasable = purchasableRepository.findById(productId);
+            if (cannotFindPurchasable(maybePurchasable)) {
+                throw new IllegalArgumentException("Product with id " + productId + " does not exist");
+            }
+        }
         return getPurchasableWithAvailability(purchasableRepository.save(data.asCombo()));
     }
 
@@ -53,7 +59,13 @@ public class PurchasableService {
             throw new IllegalArgumentException("El precio no puede ser negativo");
         }
 
-        return purchasableRepository.findById(id)
+        Optional<Purchasable> maybePurchasable = purchasableRepository.findById(id);
+
+        if (cannotFindPurchasable(maybePurchasable)) {
+            throw new PurchasableNotFoundException("Purchasable not found");
+        }
+
+        return maybePurchasable
                 .map(purchasable -> {
                     updateDTO.newPrice().ifPresent(purchasable::setPrice);
                     return purchasable;

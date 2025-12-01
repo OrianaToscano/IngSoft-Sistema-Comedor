@@ -1,4 +1,12 @@
-import {PromoType, Operator, DiscountType, WeekDay, OperatorLabels, WeekDayLabels,} from "@/config/constants/promo-elements.ts"
+import {
+    PromoType,
+    Operator,
+    DiscountType,
+    WeekDay,
+    OperatorLabels,
+    WeekDayLabels,
+    TimeOperator, TimeOperatorLabels,
+} from "@/config/constants/promo-elements.ts"
 import {UserRole, UserRoleLabels} from "@/config/constants/roles.ts";
 import {PaymentMethod, PaymentMethodLabels} from "@/config/constants/payment-methods.ts";
 
@@ -74,6 +82,18 @@ export class UserMailPayload extends BasePromoPayload {
     }
     toReadable(): string {
         return `dominio: ${this.domain}`
+    }
+}
+
+export class TimePayload extends BasePromoPayload {
+    type = PromoType.TIME
+    constructor(public hour: number, public minute: number, public operator: TimeOperator) {
+        super()
+    }
+    toReadable(): string {
+        const horaFormateada = this.hour.toString().padStart(2, '0');
+        const minutoFormateado = this.minute.toString().padStart(2, '0');
+        return `condición: ${TimeOperatorLabels[this.operator]}\nhora: ${horaFormateada}:${minutoFormateado}`
     }
 }
 

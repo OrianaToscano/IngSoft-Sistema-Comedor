@@ -1,0 +1,332 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > OrderService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.orders</a>
+</div>
+
+<h1>Coverage Summary for Class: OrderService (ar.uba.fi.ingsoft1.buffet.orders)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">OrderService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81.2%
+  </span>
+  <span class="absValue">
+    (13/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.7%
+  </span>
+  <span class="absValue">
+    (75/76)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">OrderService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81.2%
+  </span>
+  <span class="absValue">
+    (13/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98.7%
+  </span>
+  <span class="absValue">
+    (75/76)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.orders;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughCreditException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.common.exception.NotEnoughStockException;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.notifications.OrderStateChangeEvent;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderCreationResult;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasable;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasableId;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.purchasables.OrderPurchasablesRepository;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.states.OrderStatus;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.enums.PaymentMethod;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.Purchasable;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.purchasables.PurchasableRepository;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.stock.StockOrderService;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.user.User;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.user.UserRepository;
+&nbsp;import org.springdoc.api.OpenApiResourceNotFoundException;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.context.ApplicationEventPublisher;
+&nbsp;import org.springframework.security.access.AccessDeniedException;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+&nbsp;public class OrderService {
+&nbsp;
+&nbsp;    private final OrderRepository orderRepository;
+&nbsp;    private final UserRepository userRepository;
+&nbsp;    private final OrderPurchasablesRepository orderPurchasablesRepository;
+&nbsp;    private final PurchasableRepository purchasableRepository;
+&nbsp;    private final StockOrderService stockService;
+&nbsp;    private final ApplicationEventPublisher eventPublisher;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public OrderService(
+&nbsp;            OrderRepository orderRepository,
+&nbsp;            UserRepository userRepository,
+&nbsp;            OrderPurchasablesRepository orderPurchasablesRepository,
+&nbsp;            PurchasableRepository purchasableRepository,
+&nbsp;            StockOrderService stockService,
+&nbsp;            ApplicationEventPublisher eventPublisher
+<b class="fc">&nbsp;    ) {</b>
+<b class="fc">&nbsp;        this.orderRepository = orderRepository;</b>
+<b class="fc">&nbsp;        this.userRepository = userRepository;</b>
+<b class="fc">&nbsp;        this.orderPurchasablesRepository = orderPurchasablesRepository;</b>
+<b class="fc">&nbsp;        this.purchasableRepository = purchasableRepository;</b>
+<b class="fc">&nbsp;        this.stockService = stockService;</b>
+<b class="fc">&nbsp;        this.eventPublisher = eventPublisher;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public OrderCreationResult createOrder(OrderCreateDTO data, String username) {
+&nbsp;        try {
+<b class="fc">&nbsp;            saveOrder(data, username);</b>
+&nbsp;        } catch (NotEnoughStockException e) {
+<b class="fc">&nbsp;            List&lt;PurchasableItem&gt; filtered = stockService.getPurchasablesWithNotEnoughIngredients(data.purchasables());</b>
+<b class="fc">&nbsp;            return OrderCreationResult.createFailure(e.getMessage(), filtered);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return OrderCreationResult.createSuccess();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public OrderDTO getOrderById(long id) {
+<b class="fc">&nbsp;        Order order = orderRepository.findById(id)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new OpenApiResourceNotFoundException(&quot;Order not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        return new OrderDTO(order, getOrderPurchasables(order));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;OrderDTO&gt; getOrders(String username, OrderStatus status) {
+<b class="fc">&nbsp;        User user = userRepository.findByUsername(username).orElseThrow();</b>
+&nbsp;
+&nbsp;        List&lt;Order&gt; orders;
+<b class="fc">&nbsp;        if (user.getRole().equals(SecurityConfig.USER_ROLE)) {</b>
+<b class="fc">&nbsp;            orders = orderRepository.findUserOrdersByStatus(getStatusNameIfExits(status), username);</b>
+&nbsp;        } else {
+<b class="fc">&nbsp;            orders = orderRepository.findAllOrdersByStatus(getStatusNameIfExits(status));</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return orders.stream()</b>
+<b class="fc">&nbsp;                .map(order -&gt; {</b>
+<b class="fc">&nbsp;                    List&lt;PurchasableItem&gt; items = getOrderPurchasables(order);</b>
+<b class="fc">&nbsp;                    return new OrderDTO(order, items);</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private List&lt;PurchasableItem&gt; getOrderPurchasables(Order order) {
+<b class="fc">&nbsp;        List&lt;OrderPurchasable&gt; orderPurchasables = orderPurchasablesRepository.findByOrder(order);</b>
+<b class="fc">&nbsp;        return orderPurchasables.stream()</b>
+<b class="fc">&nbsp;                .map(item -&gt; new PurchasableItem(item.getPurchasable(), item.getAmount()))</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void cancelOrder(Long orderId) {
+<b class="fc">&nbsp;        Order order = orderRepository.findById(orderId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new OpenApiResourceNotFoundException(&quot;Order not found&quot;));</b>
+&nbsp;
+<b class="fc">&nbsp;        User user = userRepository.findByUsername(order.getUsername())</b>
+<b class="fc">&nbsp;                .orElseThrow();</b>
+&nbsp;
+<b class="fc">&nbsp;        PaymentMethod paymentMethod = PaymentMethod.valueOf(order.getPaymentMethod());</b>
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        order.cancel();</b>
+<b class="pc">&nbsp;        if (paymentMethod.equals(PaymentMethod.FIUBA_CREDITS)) {</b>
+<b class="fc">&nbsp;            restoreCredits(order, user);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        orderRepository.save(order);</b>
+&nbsp;
+<b class="fc">&nbsp;        eventPublisher.publishEvent(new OrderStateChangeEvent(order));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void saveOrder(OrderCreateDTO data, String username) {
+<b class="fc">&nbsp;        stockService.validateThereIsEnoughStock(data.purchasables());</b>
+&nbsp;
+<b class="fc">&nbsp;        User user = userRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow();</b>
+&nbsp;
+<b class="fc">&nbsp;        PaymentMethod paymentMethod = PaymentMethod.valueOf(data.paymentMethod());</b>
+&nbsp;
+<b class="pc">&nbsp;        if (paymentMethod.equals(PaymentMethod.FIUBA_CREDITS)) {</b>
+<b class="fc">&nbsp;            user = discountCredits(data, user);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Order order = new Order(user, data.total());</b>
+<b class="fc">&nbsp;        order.setPaymentMethod(data.paymentMethod());</b>
+<b class="fc">&nbsp;        order = orderRepository.save(order);</b>
+&nbsp;
+<b class="fc">&nbsp;        for (PurchasableItem item : data.purchasables()) {</b>
+<b class="fc">&nbsp;            OrderPurchasable orderItem = createOrderPurchasable(order, item);</b>
+<b class="fc">&nbsp;            orderPurchasablesRepository.save(orderItem);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        eventPublisher.publishEvent(new OrderStateChangeEvent(order));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private User discountCredits(OrderCreateDTO data, User user) {
+<b class="fc">&nbsp;        if (user.getCredit() &lt; data.total()) {</b>
+<b class="fc">&nbsp;            throw new NotEnoughCreditException();</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        user.setCredit(user.getCredit() - data.total());</b>
+<b class="fc">&nbsp;        return userRepository.save(user);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void restoreCredits(Order order, User user) {
+<b class="fc">&nbsp;        user.setCredit(user.getCredit() + order.getFinalPrice());</b>
+<b class="fc">&nbsp;        userRepository.save(user);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void updateOrderToNextStep(Long orderId, String username) {
+<b class="fc">&nbsp;        Order order = orderRepository.findById(orderId)</b>
+<b class="fc">&nbsp;                .orElseThrow(() -&gt; new OpenApiResourceNotFoundException(&quot;Order not found&quot;));</b>
+<b class="fc">&nbsp;        User employee = userRepository.findByUsername(username)</b>
+<b class="fc">&nbsp;                .orElseThrow();</b>
+&nbsp;
+<b class="fc">&nbsp;        if (order.getEmployee() == null) {</b>
+<b class="fc">&nbsp;            List&lt;PurchasableItem&gt; purchasables = getOrderPurchasables(order);</b>
+<b class="fc">&nbsp;            stockService.validateThereIsEnoughStock(purchasables);</b>
+&nbsp;
+<b class="fc">&nbsp;            stockService.discountStockFromIngredients(purchasables);</b>
+&nbsp;
+<b class="fc">&nbsp;            order.setEmployee(employee);</b>
+<b class="pc">&nbsp;        } else if (!order.getEmployee().getUsername().equals(username)) {</b>
+<b class="nc">&nbsp;            throw new AccessDeniedException(&quot;Employee requesting update did not accept this order&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        order.advanceToNextStep();</b>
+<b class="fc">&nbsp;        orderRepository.save(order);</b>
+&nbsp;
+<b class="fc">&nbsp;        eventPublisher.publishEvent(new OrderStateChangeEvent(order));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private OrderPurchasable createOrderPurchasable(Order order, PurchasableItem item) {
+<b class="fc">&nbsp;        Purchasable purchasable = purchasableRepository.findById(item.id())</b>
+<b class="fc">&nbsp;                .orElseThrow();</b>
+&nbsp;
+<b class="fc">&nbsp;        return new OrderPurchasable(</b>
+<b class="fc">&nbsp;                new OrderPurchasableId(order.getId(), item.id()),</b>
+&nbsp;                order,
+&nbsp;                purchasable,
+<b class="fc">&nbsp;                item.amount());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private String getStatusNameIfExits(OrderStatus status) {
+<b class="fc">&nbsp;        return status != null ? status.toString().toUpperCase() : null;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

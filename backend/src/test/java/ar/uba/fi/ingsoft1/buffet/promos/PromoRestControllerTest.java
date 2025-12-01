@@ -17,6 +17,7 @@ import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.payment.PaymentMethodCo
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.spends.total.SpendsTotalPriceConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.user.mail.UserMailConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.user.role.UserRoleConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.time.TimeConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
 import ar.uba.fi.ingsoft1.buffet.purchasables.dtos.PurchasableDTO;
 import ar.uba.fi.ingsoft1.buffet.stock.PurchasableItem;
@@ -147,6 +148,10 @@ public class PromoRestControllerTest {
         return new UserRoleConditionDTO();
     }
 
+    private ConditionDTO createTimeCondition() {
+        return new TimeConditionDTO();
+    }
+
     private ActionDTO createAddPurchasableAction() {
         return new AddPurchasableActionDTO();
     }
@@ -164,7 +169,7 @@ public class PromoRestControllerTest {
     }
 
     private List<ConditionDTO> makeConditions() {
-        return List.of(createSpendsTotalPriceCondition(), createPaymentMethodCondition(), createDayCondition());
+        return List.of(createSpendsTotalPriceCondition(), createPaymentMethodCondition(), createDayCondition(), createTimeCondition());
     }
 
     private List<ActionDTO> makeActions() {

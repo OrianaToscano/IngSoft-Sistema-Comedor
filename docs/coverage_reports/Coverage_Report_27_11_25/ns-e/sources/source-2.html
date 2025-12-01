@@ -1,0 +1,192 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Promo</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos</a>
+</div>
+
+<h1>Coverage Summary for Class: Promo (ar.uba.fi.ingsoft1.buffet.promos)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Promo</td>
+<td class="coverageStat">
+  <span class="percent">
+    71.4%
+  </span>
+  <span class="absValue">
+    (5/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (8/10)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Promo$HibernateInstantiator$ghyTJQ8n</td>
+  </tr>
+  <tr>
+    <td class="name">Promo$HibernateInstantiator$vomVl3Dh</td>
+  </tr>
+  <tr>
+    <td class="name">Promo$HibernateProxy$Kunj0Yam</td>
+  </tr>
+  <tr>
+    <td class="name">Promo$HibernateProxy$ZyGgGXQ3</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    71.4%
+  </span>
+  <span class="absValue">
+    (5/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (8/10)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Applicable;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.conditions.Evaluable;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import lombok.AllArgsConstructor;
+&nbsp;import lombok.Data;
+&nbsp;import lombok.NoArgsConstructor;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;promos&quot;)
+&nbsp;@Data
+&nbsp;@NoArgsConstructor
+&nbsp;@AllArgsConstructor
+&nbsp;public class Promo implements Evaluable, Applicable {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    @Column(name = &quot;id_promo&quot;)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    private String name;
+&nbsp;    private String description;
+&nbsp;    private boolean active;
+&nbsp;
+&nbsp;    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    @JoinColumn(name = &quot;condition_id&quot;)
+&nbsp;    private Condition condition;
+&nbsp;
+&nbsp;    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    @JoinColumn(name = &quot;action_id&quot;)
+&nbsp;    private Action action;
+&nbsp;
+<b class="fc">&nbsp;    public Promo(String name, String description) {</b>
+<b class="fc">&nbsp;        this.name = name;</b>
+<b class="fc">&nbsp;        this.description = description;</b>
+<b class="fc">&nbsp;        this.active = true;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void apply(OrderPreview orderPreview) {
+<b class="nc">&nbsp;        action.apply(orderPreview);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public boolean evaluate(OrderPreview orderPreview) {
+<b class="nc">&nbsp;        return condition.evaluate(orderPreview);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean isActive() {
+<b class="fc">&nbsp;        return active;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void switchActive() {
+<b class="fc">&nbsp;        this.active = !active;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCondition(Condition condition) {
+<b class="fc">&nbsp;        this.condition = condition;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setAction(Action action) {
+<b class="fc">&nbsp;        this.action = action;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

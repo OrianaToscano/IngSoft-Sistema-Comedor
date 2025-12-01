@@ -2,6 +2,7 @@ import { PaymentMethod, PaymentMethodLabels } from "@/config/constants/payment-m
 import { LoadingInfo} from "@/components/LoadingInfo/LoadingInfo.tsx";
 import { X, ArrowLeft, Percent, ShoppingCart, CheckCircle, XCircle } from "lucide-react"
 import {CheckoutFlowReturn} from "@/hooks/use-payment-flow.ts";
+import {getErrorMessage} from "@/config/constants/error-map.ts";
 
 interface UsePaymentStagesProps {
     checkout: CheckoutFlowReturn
@@ -173,21 +174,35 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
                             })}
 
                             <div className="border-t pt-4 space-y-2">
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Total original:</span>
-                                    <span className="line-through text-muted-foreground">
-                                    ${checkout.appliedPromoResult.order.oldTotal.toLocaleString("es-AR")}
-                                </span>
-                                </div>
-                                <div className="flex justify-between font-bold text-lg">
-                                    <span>Total con promociones:</span>
-                                    <span className="text-green-600">
-                                    ${checkout.appliedPromoResult.order.newTotal.toLocaleString("es-AR")}
-                                </span>
-                                </div>
-                                <div hidden={checkout.getSavedMoney() <= 0} className="text-sm text-muted-foreground text-right">
-                                    Ahorraste: ${checkout.getSavedMoney().toLocaleString("es-AR")}
-                                </div>
+                                {checkout.getSavedMoney() > 0 ? (
+                                    <>
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">Total original:</span>
+                                            <span className="line-through text-muted-foreground">
+                                                ${checkout.appliedPromoResult.order.oldTotal.toLocaleString("es-AR")}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between font-bold text-lg">
+                                            <span>Total con promociones:</span>
+                                            <span className="text-green-600">
+                                                ${checkout.appliedPromoResult.order.newTotal.toLocaleString("es-AR")}
+                                            </span>
+                                        </div>
+                                        <div hidden={checkout.getSavedMoney() <= 0}
+                                             className="text-sm text-muted-foreground text-right">
+                                            Ahorraste: ${checkout.getSavedMoney().toLocaleString("es-AR")}
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="flex justify-between font-bold text-lg">
+                                            <span>Total:</span>
+                                            <span>
+                                                ${checkout.appliedPromoResult.order.newTotal.toLocaleString("es-AR")}
+                                            </span>
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
 
@@ -278,7 +293,7 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
                 {checkout.result.status === "error" && (
                     <>
                         <h3 className="text-3xl font-bold">Ocurrió un error al procesar tu orden</h3>
-                        <p className="max-w-xl">Mensaje del servidor: {checkout.result.message}</p>
+                        <p className="max-w-xl">Mensaje del servidor: {getErrorMessage(checkout.result.message)}</p>
                         <button onClick={onClose} className="px-4 py-2 rounded-md border">Cerrar</button>
                     </>
                 )}
@@ -311,7 +326,7 @@ export const usePaymentStages = ({ checkout, paymentMethod, onClose }: UsePaymen
                             disabled={checkout.isLoadingPromos}
                             className="px-4 py-2 rounded-md bg-emerald-600 text-white font-medium disabled:opacity-60"
                         >
-                            Aplicar promociones
+                            Siguiente
                         </button>
                     )}
                     {checkout.stage === 2 && (

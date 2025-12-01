@@ -35,7 +35,7 @@ public class OrderRestController {
             String username = getUsernameFromContext();
             return createOrder(data, username);
         } catch (NotEnoughCreditException e) {
-            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Balance is not enoguh to pay order");
+            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse("Balance is not enough to pay order");
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);
         }
     }

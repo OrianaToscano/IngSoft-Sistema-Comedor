@@ -20,6 +20,16 @@ export const DiscountTypeLabels: Record<DiscountType, string> = {
     [DiscountType.FIXED]: "Fijo",
 }
 
+export enum TimeOperator {
+    BEFORE = "BEFORE",
+    AFTER = "AFTER"
+}
+
+export const TimeOperatorLabels: Record<TimeOperator, string> = {
+    [TimeOperator.BEFORE]: "Hasta cierto horario",
+    [TimeOperator.AFTER]: "Después de cierto horario"
+}
+
 export enum WeekDay {
     MON = "MONDAY",
     TUE = "TUESDAY",
@@ -48,6 +58,7 @@ export enum PromoType {
     DAY = "DAY",
     PAYMENT_METHOD = "PAYMENT_METHOD",
     USER_MAIL = "USER_MAIL",
+    TIME = "TIME",
     ADD_PURCHASABLE = "ADD_PURCHASABLE",
     TOTAL_DISCOUNT = "TOTAL_DISCOUNT",
     PURCHASABLE_DISCOUNT = "PURCHASABLE_DISCOUNT",
@@ -62,6 +73,7 @@ export enum PromoConditionType {
     DAY = "Cuando es un día específico",
     PAYMENT_METHOD = "Cuando paga con un método",
     USER_MAIL = "Cuando el correo del usuario termina en",
+    TIME = "Cuando es un horario específico"
 }
 
 export enum PromoActionType {
@@ -81,6 +93,7 @@ export const CONDITION_BUTTONS: PromoConditionType[] = [
     PromoConditionType.DAY,
     PromoConditionType.PAYMENT_METHOD,
     PromoConditionType.USER_MAIL,
+    PromoConditionType.TIME,
 ];
 
 export const ACTION_BUTTONS: PromoActionType[] = [

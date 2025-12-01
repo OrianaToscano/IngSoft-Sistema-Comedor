@@ -1,6 +1,5 @@
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 import { AuthResponse } from "@/models/User.ts";
-//import { useRefresh } from "@/services/AuthServices.ts";
 import { TokenService } from "@/services/TokenService.ts";
 
 const TOKEN_STORAGE_KEY = "tokens";
@@ -66,20 +65,6 @@ export function useAccessTokenGetter() {
     };
 }
 
-// export function useHandleResponse() {
-//     const { mutate } = useRefresh();
-//
-//     return async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
-//         if (response.status === 401) {
-//             mutate();
-//             throw new Error("Attempting token refresh");
-//         } else if (response.ok) {
-//             return parse(await response.json());
-//         } else {
-//             throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
-//         }
-//     };
-// }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function getUsernameFromToken(): string | null {

@@ -78,7 +78,7 @@ public class PurchasableRestControllerTest {
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.message").value(NOT_FOUND_ERR_MSG));
+                .andExpect(jsonPath("$.message").value("The requested resource was not found."));
     }
 
     @Test

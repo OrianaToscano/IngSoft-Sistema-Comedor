@@ -117,7 +117,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;        try {
 <b class="fc">&nbsp;            passwordResetService.processResetRequest(data.email());</b>
 &nbsp;        } catch (MessagingException e) {
-<b class="nc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;An error ocurred while sending the email. Please try again later.&quot;);</b>
+<b class="nc">&nbsp;            JsonResponse response = JsonResponseDirector.createUnsuccessfulResponse(&quot;An error occurred while sending the email. Please try again later.&quot;);</b>
 <b class="nc">&nbsp;            return ResponseEntity.internalServerError().body(response);</b>
 &nbsp;        }
 &nbsp;

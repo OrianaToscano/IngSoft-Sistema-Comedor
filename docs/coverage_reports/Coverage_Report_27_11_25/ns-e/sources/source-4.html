@@ -1,0 +1,285 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PromoService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">ar.uba.fi.ingsoft1.buffet.promos</a>
+</div>
+
+<h1>Coverage Summary for Class: PromoService (ar.uba.fi.ingsoft1.buffet.promos)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PromoService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.5%
+  </span>
+  <span class="absValue">
+    (21/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (63/63)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PromoService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    95.5%
+  </span>
+  <span class="absValue">
+    (21/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (63/63)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package ar.uba.fi.ingsoft1.buffet.promos;
+&nbsp;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.config.security.SecurityConfig;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.orders.dtos.OrderCreateDTO;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.actions.Action;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.conditions.Condition;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.dtos.*;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ActionFactory;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.ConditionFactory;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.preview.OrderPreview;
+&nbsp;import ar.uba.fi.ingsoft1.buffet.promos.factories.interfaces.OrderPreviewFactory;
+&nbsp;import jakarta.transaction.Transactional;
+&nbsp;import org.springdoc.api.OpenApiResourceNotFoundException;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@Service
+&nbsp;public class PromoService {
+&nbsp;
+&nbsp;    private final PromoRepository promoRepository;
+&nbsp;    private final ConditionFactory conditionFactory;
+&nbsp;    private final ActionFactory actionFactory;
+&nbsp;    private final OrderPreviewFactory orderPreviewFactory;
+&nbsp;    private final AuthValidator authValidator;
+&nbsp;
+<b class="fc">&nbsp;    public PromoService(PromoRepository promoRepository, OrderPreviewFactory orderPreviewFactory, ConditionFactory conditionFactory, ActionFactory actionFactory, AuthValidator authValidator) {</b>
+<b class="fc">&nbsp;        this.promoRepository = promoRepository;</b>
+<b class="fc">&nbsp;        this.orderPreviewFactory = orderPreviewFactory;</b>
+<b class="fc">&nbsp;        this.conditionFactory = conditionFactory;</b>
+<b class="fc">&nbsp;        this.actionFactory = actionFactory;</b>
+<b class="fc">&nbsp;        this.authValidator = authValidator;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public List&lt;PromoShowDTO&gt; getApplicablePromos(OrderCreateDTO data, String username) {
+<b class="fc">&nbsp;        List&lt;PromoShowDTO&gt; applicablePromos = new ArrayList&lt;PromoShowDTO&gt;();</b>
+&nbsp;
+<b class="fc">&nbsp;        OrderPreview order = orderPreviewFactory.createFrom(data, username);</b>
+<b class="fc">&nbsp;        List&lt;Promo&gt; promos = getAllActivePromos();</b>
+&nbsp;
+<b class="fc">&nbsp;        for (Promo promo : promos) {</b>
+<b class="fc">&nbsp;            if (promo.evaluate(order)) {</b>
+<b class="fc">&nbsp;                PromoShowDTO dto = new PromoShowDTO(promo);</b>
+<b class="fc">&nbsp;                applicablePromos.add(dto);</b>
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        return applicablePromos;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private List&lt;Promo&gt; getAllActivePromos() {
+<b class="fc">&nbsp;        return promoRepository.findAll()</b>
+<b class="fc">&nbsp;                .stream()</b>
+<b class="fc">&nbsp;                .filter(Promo::isActive)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public PromosAppliedResultDTO applyPromos(PromoApplyDTO dto, String username) {
+<b class="fc">&nbsp;        OrderPreview order = orderPreviewFactory.createFrom(dto.order(), username);</b>
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Promo&gt; promosNotApplied = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="fc">&nbsp;        for (Long promoId : dto.promoIds()) {</b>
+<b class="fc">&nbsp;            Promo promo = getPromoById(promoId);</b>
+&nbsp;
+<b class="fc">&nbsp;            if (promo == null) continue;</b>
+&nbsp;
+<b class="fc">&nbsp;            if (promo.evaluate(order)) {</b>
+<b class="fc">&nbsp;                promo.apply(order);</b>
+&nbsp;            } else {
+<b class="fc">&nbsp;                promosNotApplied.add(promo);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;PromoShowDTO&gt; promosNotAppliedDTOs = promosNotApplied</b>
+<b class="fc">&nbsp;                .stream()</b>
+<b class="fc">&nbsp;                .map(PromoShowDTO::new)</b>
+<b class="fc">&nbsp;                .toList();</b>
+<b class="fc">&nbsp;        OrderComparisonDTO comparisonDTO = new OrderComparisonDTO(order);</b>
+<b class="fc">&nbsp;        return new PromosAppliedResultDTO(comparisonDTO, promosNotAppliedDTOs );</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Promo getPromoById(Long promoId) {
+<b class="fc">&nbsp;        Optional&lt;Promo&gt; maybePromo = promoRepository.findById(promoId);</b>
+&nbsp;
+<b class="fc">&nbsp;        if (cannotFindPromo(maybePromo)) {</b>
+<b class="fc">&nbsp;            return null;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return maybePromo.get();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean cannotFindPromo(Optional&lt;Promo&gt; maybePromo) {
+<b class="fc">&nbsp;        return maybePromo.isEmpty() || !maybePromo.get().isActive();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void createPromo(PromoCreateDTO data) {
+<b class="fc">&nbsp;        Promo promo = new Promo(data.name(), data.description());</b>
+&nbsp;
+<b class="fc">&nbsp;        Condition mainCondition = conditionFactory.buildConditions(data.conditions());</b>
+<b class="fc">&nbsp;        promo.setCondition(mainCondition);</b>
+<b class="fc">&nbsp;        Action mainAction = actionFactory.buildActions(data.actions());</b>
+<b class="fc">&nbsp;        promo.setAction(mainAction);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (mainAction == null || mainCondition == null) {</b>
+<b class="fc">&nbsp;            throw new IllegalArgumentException(&quot;A promo must have at leat one condition and one action&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        promoRepository.save(promo);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void switchActivePromo(Long promoId) {
+<b class="fc">&nbsp;        if (!promoExists(promoId)) {</b>
+<b class="fc">&nbsp;            throw new OpenApiResourceNotFoundException(&quot;Promo not found&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        activateOrDeactivatePromo(promoId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean promoExists(Long promoId) {
+<b class="fc">&nbsp;        Optional&lt;Promo&gt; maybePromo = promoRepository.findById(promoId);</b>
+&nbsp;
+<b class="fc">&nbsp;        return maybePromo.isPresent();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void activateOrDeactivatePromo(Long promoId) {
+<b class="fc">&nbsp;        promoRepository.findById(promoId)</b>
+<b class="fc">&nbsp;                .map(promo -&gt; {</b>
+<b class="fc">&nbsp;                    promo.switchActive();</b>
+<b class="fc">&nbsp;                    return promo;</b>
+&nbsp;                })
+<b class="fc">&nbsp;                .map(promoRepository::save);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;PromoShowDTO&gt; getPromos(String username) {
+<b class="fc">&nbsp;        String role = authValidator.getRole(username);</b>
+&nbsp;
+<b class="fc">&nbsp;        if (SecurityConfig.ADMIN_ROLE.equals(role)) {</b>
+<b class="fc">&nbsp;            return promoRepository.findAll().stream()</b>
+<b class="fc">&nbsp;                    .map(PromoShowDTO::new)</b>
+<b class="fc">&nbsp;                    .toList();</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return getAllActivePromos().stream()</b>
+<b class="fc">&nbsp;                .map(PromoShowDTO::new)</b>
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-11-27 22:39</div>
+</div>
+</body>
+</html>

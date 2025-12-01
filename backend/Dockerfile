@@ -9,6 +9,6 @@ RUN mvn package -DskipTests
 # Stage 2 (runtime): Run the jar file in a minimal environment
 FROM eclipse-temurin:21-jre AS deploy
 WORKDIR /home/app
-COPY --from=build /home/app/target/product-template-0.0.1-SNAPSHOT.jar /home/app/product-template-0.0.1-SNAPSHOT.jar
+COPY --from=build /home/app/target/buffet-0.0.1-SNAPSHOT.jar /home/app/buffet-0.0.1-SNAPSHOT.jar
 EXPOSE 8080
-ENTRYPOINT ["java","-jar","/home/app/product-template-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java","-jar","/home/app/buffet-0.0.1-SNAPSHOT.jar"]
