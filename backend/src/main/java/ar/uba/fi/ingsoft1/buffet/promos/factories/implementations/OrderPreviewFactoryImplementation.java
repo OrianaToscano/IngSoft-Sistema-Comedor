@@ -38,6 +38,7 @@ public class OrderPreviewFactoryImplementation implements OrderPreviewFactory {
                 .collect(Collectors.toMap(PurchasableDTO::id, Function.identity()));
 
         for (PurchasableItem purchasableItem : dto.purchasables()) {
+            if (!allPurchasablesById.containsKey(purchasableItem.id())) continue;
             PurchasableDTO purchasableDTO = allPurchasablesById.get(purchasableItem.id());
             Float price = purchasableDTO.price();
 
