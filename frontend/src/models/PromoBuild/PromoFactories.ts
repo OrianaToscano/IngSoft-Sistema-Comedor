@@ -1,7 +1,9 @@
-import {Operator, DiscountType, WeekDay } from "@/config/constants/promo-elements.ts"
-import {BasePromoPayload, BuyPurchasablePayload, BuyCategoryPayload, SpendsTotalPricePayload,
-        UserRolePayload, DayPayload, PaymentMethodPayload, UserMailPayload, AddPurchasablePayload,
-        TotalDiscountPayload, PurchasableDiscountPayload, CategoryDiscountPayload,} from "@/models/PromoBuild/PromoPayloads"
+import {Operator, DiscountType, WeekDay, TimeOperator} from "@/config/constants/promo-elements.ts"
+import {
+    BasePromoPayload, BuyPurchasablePayload, BuyCategoryPayload, SpendsTotalPricePayload,
+    UserRolePayload, DayPayload, PaymentMethodPayload, UserMailPayload, AddPurchasablePayload,
+    TotalDiscountPayload, PurchasableDiscountPayload, CategoryDiscountPayload, TimePayload,
+} from "@/models/PromoBuild/PromoPayloads"
 
 import { PromoConditionType, PromoActionType, PromoButtonType } from "@/config/constants/promo-elements.ts";
 import {UserRole} from "@/config/constants/roles.ts";
@@ -44,6 +46,13 @@ export const PromoFactoryMap: Record<PromoButtonType, FactoryFn> = {
 
     [PromoConditionType.USER_MAIL]: (v: TempValues) =>
         new UserMailPayload(v.dominio as string),
+
+    [PromoConditionType.TIME]: (v: TempValues) =>
+        new TimePayload(
+            Number(v.hour),
+            Number(v.minute),
+            v.operator as TimeOperator
+        ),
 
     [PromoActionType.ADD_PURCHASABLE]: (v: TempValues) =>
         new AddPurchasablePayload(

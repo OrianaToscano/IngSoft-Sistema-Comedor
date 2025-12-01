@@ -12,6 +12,6 @@ export default defineConfig({
     test: {
         environment: 'happy-dom',
         setupFiles: ['./src/__tests__/setupTests.ts'],
-        globals: true,  // <- AÑADE ESTA LÍNEA
+        globals: true,
     },
 })

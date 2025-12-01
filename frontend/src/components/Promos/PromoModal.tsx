@@ -25,7 +25,6 @@ export const PromoModal: React.FC<PromoModalProps> = ({
                                                           onValidate,
                                                           categories
                                                       }) => {
-    // Usar el registro dinámico con las categorías
     const PromoModalRegistry = createPromoModalRegistry(categories);
     const fields = PromoModalRegistry[selectedButton] ?? [];
 
@@ -42,7 +41,6 @@ export const PromoModal: React.FC<PromoModalProps> = ({
         const field = fields.find(f => f.name === fieldName);
         let processedValue: string | number | null = value;
 
-        // Aplicar transformación numérica si el campo tiene validación numérica
         if (field?.validation?.some(rule => rule.type === "numeric") && value !== "") {
             const numericValue = value.replace(/[^\d.]/g, '');
             const parts = numericValue.split('.');

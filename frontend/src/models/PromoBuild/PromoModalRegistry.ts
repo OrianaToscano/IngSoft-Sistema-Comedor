@@ -1,4 +1,9 @@
-import { OperatorLabels, DiscountTypeLabels, WeekDayLabels } from "@/config/constants/promo-elements.ts"
+import {
+    OperatorLabels,
+    DiscountTypeLabels,
+    WeekDayLabels,
+    TimeOperatorLabels
+} from "@/config/constants/promo-elements.ts"
 import { UserRoleLabels } from "@/config/constants/roles.ts";
 import { PromoConditionType, PromoActionType, PromoButtonType } from "@/config/constants/promo-elements.ts";
 import {PaymentMethodLabels} from "@/config/constants/payment-methods.ts";
@@ -6,7 +11,7 @@ import {PaymentMethodLabels} from "@/config/constants/payment-methods.ts";
 export type FieldType = "input" | "select" | "autocomplete";
 
 export interface ValidationRule {
-    type: "required" | "numeric" | "percentage" | "domain" | "exclusive";
+    type: "required" | "numeric" | "percentage" | "domain" | "exclusive" | "range";
     message?: string;
     fields?: string[];
     params?: Record<string, unknown>;
@@ -75,6 +80,24 @@ const validationRules: Record<string, ValidatorFunction> = {
 
         return null;
     },
+
+    range: (value: string | number | null | undefined, field: FieldDefinition, _tempValues: TempValues, params?: Record<string, unknown>): string | null => {
+        if (value === undefined || value === null || value === "") return null;
+
+        const numValue = Number(value);
+        if (isNaN(numValue)) return "Debe ser un número";
+
+        const min = params?.min as number;
+        const max = params?.max as number;
+
+        if (min !== undefined && numValue < min) {
+            return `${field.label} debe ser al menos ${min}`;
+        }
+        if (max !== undefined && numValue > max) {
+            return `${field.label} debe ser máximo ${max}`;
+        }
+        return null;
+    }
 };
 
 export const createPromoModalRegistry = (categories: string[]): Record<PromoButtonType, FieldDefinition[]> => ({
@@ -223,6 +246,36 @@ export const createPromoModalRegistry = (categories: string[]): Record<PromoButt
             validation: [{ type: "required" }, { type: "domain" }]
         },
     ],
+    [PromoConditionType.TIME]: [
+        {
+            name: "operator",
+            label: "Condición",
+            type: "select",
+            options: Object.entries(TimeOperatorLabels).map(([k, v]) => ({ key: k, label: v })),
+            validation: [{ type: "required" }]
+        },
+        {
+            name: "hour",
+            label: "Hora (0-23)",
+            type: "input",
+            validation: [
+                { type: "required" },
+                { type: "numeric" },
+                { type: "range", params: { min: 0, max: 23 } }
+            ]
+        },
+        {
+            name: "minute",
+            label: "Minuto (0-59)",
+            type: "input",
+            validation: [
+                { type: "required" },
+                { type: "numeric" },
+                { type: "range", params: { min: 0, max: 59 } }
+            ]
+        }
+    ],
+
     [PromoActionType.ADD_PURCHASABLE]: [
         {
             name: "producto",
@@ -320,9 +373,8 @@ export const createPromoModalRegistry = (categories: string[]): Record<PromoButt
             validation: [{ type: "required" }, { type: "numeric" }, { type: "percentage" }]
         },
     ],
-});
 
-export const PromoModalRegistry = createPromoModalRegistry([]);
+});
 
 export const validatePromoFields = (selectedButton: PromoButtonType, tempValues: TempValues, categories: string[]): FieldErrors => {
     const registry = createPromoModalRegistry(categories);

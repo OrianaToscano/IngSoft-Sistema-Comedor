@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {DiscountType, Operator, WeekDay} from "@/config/constants/promo-elements.ts";
+import {DiscountType, Operator, TimeOperator, WeekDay} from "@/config/constants/promo-elements.ts";
 import {UserRole} from "@/config/constants/roles.ts";
 import {PaymentMethod} from "@/config/constants/payment-methods.ts";
 import {OrderCreateSchema} from "@/models/Order.ts";
@@ -9,7 +9,7 @@ import {PurchasableSchema} from "@/models/Purchasable.ts";
 export const BuyCategoryConditionSchema = z.object({
     type: z.literal("BUY_CATEGORY"),
     category: z.string(),
-    operator: z.nativeEnum(Operator),
+    operator: z.enum(Operator),
     amount: z.number().int().positive(),
     spends: z.number().positive().nullable().optional(),
 });
@@ -17,36 +17,43 @@ export const BuyCategoryConditionSchema = z.object({
 export const BuyPurchasableConditionSchema = z.object({
     type: z.literal("BUY_PURCHASABLE"),
     purchasableId: z.number().int().positive(),
-    operator: z.nativeEnum(Operator),
+    operator: z.enum(Operator),
     amount: z.number().int().positive(),
     spends: z.number().positive().nullable().optional(),
 });
 
 export const SpendsTotalPriceConditionSchema = z.object({
     type: z.literal("SPENDS_TOTAL_PRICE"),
-    operator: z.nativeEnum(Operator),
+    operator: z.enum(Operator),
     spends: z.number().positive(),
 });
 
 export const UserRoleConditionSchema = z.object({
     type: z.literal("USER_ROLE"),
-    role: z.nativeEnum(UserRole),
+    role: z.enum(UserRole),
 });
 
 export const DayConditionSchema = z.object({
     type: z.literal("DAY"),
-    day: z.nativeEnum(WeekDay),
+    day: z.enum(WeekDay),
 });
 
 export const PaymentMethodConditionSchema = z.object({
     type: z.literal("PAYMENT_METHOD"),
-    payment: z.nativeEnum(PaymentMethod),
+    payment: z.enum(PaymentMethod),
 });
 
 export const UserMailConditionSchema = z.object({
     type: z.literal("USER_MAIL"),
-    domain: z.email().or(z.string().regex(/^@/)), // Acepta email completo o solo dominio
+    domain: z.email().or(z.string().regex(/^@/)),
 });
+
+export const TimeConditionSchema = z.object({
+    type: z.literal("TIME"),
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+    operator: z.enum(TimeOperator)
+})
 
 export const ConditionSchema = z.discriminatedUnion("type", [
     BuyCategoryConditionSchema,
@@ -56,19 +63,20 @@ export const ConditionSchema = z.discriminatedUnion("type", [
     DayConditionSchema,
     PaymentMethodConditionSchema,
     UserMailConditionSchema,
+    TimeConditionSchema,
 ]);
 
 export const AddPurchasableActionSchema = z.object({
     type: z.literal("ADD_PURCHASABLE"),
     purchasableId: z.number().int().positive(),
     amount: z.number().int().positive(),
-    discountType: z.nativeEnum(DiscountType),
+    discountType: z.enum(DiscountType),
     discountValue: z.number().min(0),
 });
 
 export const TotalDiscountActionSchema = z.object({
     type: z.literal("TOTAL_DISCOUNT"),
-    discountType: z.nativeEnum(DiscountType),
+    discountType: z.enum(DiscountType),
     discountValue: z.number().min(0),
 });
 
@@ -76,7 +84,7 @@ export const PurchasableDiscountActionSchema = z.object({
     type: z.literal("PURCHASABLE_DISCOUNT"),
     purchasableId: z.number().int().positive(),
     amount: z.number().int().positive(),
-    discountType: z.nativeEnum(DiscountType),
+    discountType: z.enum(DiscountType),
     discountValue: z.number().min(0),
 });
 
@@ -84,7 +92,7 @@ export const CategoryDiscountActionSchema = z.object({
     type: z.literal("CATEGORY_DISCOUNT"),
     category: z.string(),
     amount: z.number().int().positive(),
-    discountType: z.nativeEnum(DiscountType),
+    discountType: z.enum(DiscountType),
     discountValue: z.number().min(0),
 });
 
@@ -94,6 +102,7 @@ export const ActionSchema = z.discriminatedUnion("type", [
     PurchasableDiscountActionSchema,
     CategoryDiscountActionSchema,
 ]);
+
 
 export const PromoSchema = z.object({
     id: z.number().int().positive(),
