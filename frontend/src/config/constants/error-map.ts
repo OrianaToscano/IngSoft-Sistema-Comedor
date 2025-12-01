@@ -1,17 +1,12 @@
 import {STATE_PENDING, STATE_PREPARING, STATE_DELIVERED, STATE_COMPLETED, STATE_CANCELED} from "@/config/constants/order-state.ts";
-
-export type OrderState =
-    | typeof STATE_CANCELED
-    | typeof STATE_PENDING
-    | typeof STATE_PREPARING
-    | typeof STATE_COMPLETED
-    | typeof STATE_DELIVERED;
+import {OrderState} from "@/models/Order.ts";
 
 const errorMessages: { [key: string]: string } = {
     // Order errors
     "Balance is not enough to pay order": "Saldo insuficiente para pagar el pedido",
-    "Invalid order status: ": "Estado de pedido inválido: ",
     "Not enough stock to prepare the order": "No hay suficiente stock para preparar el pedido",
+    "Employee requesting update did not accept this order": "Orden ya aceptada por otro empleado. No puede modificar una orden que no se haya asignado a sí mismo",
+    "Order cannot be canceled at this state":"La orden no puede ser cancelada en su estado actual",
 
     // Management errors
     "Purchasable not found": "Producto no encontrado",
@@ -66,6 +61,7 @@ const stateTranslations: Record<OrderState, string> = {
 };
 
 export const getErrorMessage = (backendError: string | undefined): string => {
+    console.log(backendError)
     if (!backendError) {
         return "Error desconocido, por favor contactar a soporte";
     }
@@ -87,8 +83,12 @@ export const getErrorMessage = (backendError: string | undefined): string => {
     }
 
     if (cleanError.startsWith("Invalid order status: ")) {
-        const state = cleanError.replace("Invalid order status: ", "") as OrderState;
-        const translatedState = stateTranslations[state] || state;
+        console.log("entre aca bien")
+        console.log(cleanError)
+        const state = cleanError.replace("Invalid order status: ", "");
+        const upperState = state.toUpperCase();
+
+        const translatedState = stateTranslations[upperState as OrderState] || state;
         return `Estado de pedido inválido: ${translatedState}`;
     }
 
