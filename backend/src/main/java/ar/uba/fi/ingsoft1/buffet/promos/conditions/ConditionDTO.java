@@ -6,6 +6,7 @@ import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.buy.purchasable.BuyPurc
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.day.DayConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.payment.PaymentMethodConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.spends.total.SpendsTotalPriceConditionDTO;
+import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.time.TimeConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.user.mail.UserMailConditionDTO;
 import ar.uba.fi.ingsoft1.buffet.promos.conditions.types.user.role.UserRoleConditionDTO;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -19,7 +20,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = UserRoleConditionDTO.class, name = "USER_ROLE"),
         @JsonSubTypes.Type(value = DayConditionDTO.class, name = "DAY"),
         @JsonSubTypes.Type(value = PaymentMethodConditionDTO.class, name = "PAYMENT_METHOD"),
-        @JsonSubTypes.Type(value = UserMailConditionDTO.class, name = "USER_MAIL")
+        @JsonSubTypes.Type(value = UserMailConditionDTO.class, name = "USER_MAIL"),
+        @JsonSubTypes.Type(value = TimeConditionDTO.class, name = "TIME")
 })
 public abstract class ConditionDTO { }
 
