@@ -9,6 +9,7 @@ import org.mockito.MockitoAnnotations;
 
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -44,7 +45,9 @@ public class TimeConditionTest {
     public void testEvaluateReturnsTrueWhenAfterTimeMatches() {
         TimeCondition condition = createCondition(HOUR - 1, MINUTE - 10, AFTER);
 
-        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class)) {
+        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class);
+             MockedStatic<ZoneId> mockedZone = mockStatic(ZoneId.class)) {
+            mockedZone.when(() -> ZoneId.of(anyString())).thenReturn(ZoneOffset.ofHours(-3));
             mockedTime.when(() -> LocalTime.now(any(ZoneId.class))).thenReturn(FIXED_TIME);
             assertTrue(condition.evaluate(orderPreview));
         }
@@ -54,7 +57,9 @@ public class TimeConditionTest {
     public void testEvaluateReturnsFalseWhenAfterTimeDoesNotMatch() {
         TimeCondition condition = createCondition(HOUR + 1, MINUTE + 10, AFTER);
 
-        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class)) {
+        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class);
+             MockedStatic<ZoneId> mockedZone = mockStatic(ZoneId.class)) {
+            mockedZone.when(() -> ZoneId.of(anyString())).thenReturn(ZoneOffset.ofHours(-3));
             mockedTime.when(() -> LocalTime.now(any(ZoneId.class))).thenReturn(FIXED_TIME);
             assertFalse(condition.evaluate(orderPreview));
         }
@@ -64,7 +69,9 @@ public class TimeConditionTest {
     public void testEvaluateReturnsTrueWhenBeforeTimeMatches() {
         TimeCondition condition = createCondition(HOUR + 1, MINUTE + 10, BEFORE);
 
-        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class)) {
+        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class);
+             MockedStatic<ZoneId> mockedZone = mockStatic(ZoneId.class)) {
+            mockedZone.when(() -> ZoneId.of(anyString())).thenReturn(ZoneOffset.ofHours(-3));
             mockedTime.when(() -> LocalTime.now(any(ZoneId.class))).thenReturn(FIXED_TIME);
             assertTrue(condition.evaluate(orderPreview));
         }
@@ -74,7 +81,9 @@ public class TimeConditionTest {
     public void testEvaluateReturnsFalseWhenBeforeTimeDoesNotMatch() {
         TimeCondition condition = createCondition(HOUR - 1, MINUTE - 10, BEFORE);
 
-        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class)) {
+        try (MockedStatic<LocalTime> mockedTime = mockStatic(LocalTime.class);
+             MockedStatic<ZoneId> mockedZone = mockStatic(ZoneId.class)) {
+            mockedZone.when(() -> ZoneId.of(anyString())).thenReturn(ZoneOffset.ofHours(-3));
             mockedTime.when(() -> LocalTime.now(any(ZoneId.class))).thenReturn(FIXED_TIME);
             assertFalse(condition.evaluate(orderPreview));
         }
